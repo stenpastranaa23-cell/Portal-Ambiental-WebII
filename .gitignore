@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+# Configuracion local del editor y de herramientas (por maquina)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.claude/settings.local.json
+
+# Basura de sistema operativo
+Thumbs.db
+.DS_Store

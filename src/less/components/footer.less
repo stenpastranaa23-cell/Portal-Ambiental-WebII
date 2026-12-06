@@ -1,0 +1,46 @@
+// Pie de pagina con redes (Footer.hbs)
+
+.pie-sitio {
+  padding: 40px;
+  background: @fondo-pie;
+
+  &__redes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+  }
+
+  &__red {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: @blanco;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+
+  &__red-icono {
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 480px) {
+  .pie-sitio {
+    padding: 30px 20px;
+
+    &__red {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}

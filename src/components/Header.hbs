@@ -1,0 +1,22 @@
+<header class="header-sitio">
+    <div class="header-sitio__badge">
+        <img src="{{sitio.logo}}" alt="Logo Ingeniería Ambiental" class="header-sitio__badge-icon">
+        <span class="header-sitio__badge-text">{{sitio.nombre}}</span>
+    </div>
+
+    <button class="header-sitio__menu-btn" id="btn-menu" aria-label="Abrir menú" aria-expanded="false"
+        aria-controls="menu-panel">
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu-panel" id="menu-panel">
+        {{#each menu}}
+        <div class="menu-panel__grupo">
+            <span class="menu-panel__categoria">{{categoria}}</span>
+            {{#each enlaces}}
+            <a href="{{href}}" class="menu-panel__link"{{#if actual}} aria-current="page"{{/if}}>{{texto}}</a>
+            {{/each}}
+        </div>
+        {{/each}}
+    </nav>
+</header>
