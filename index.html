@@ -1,87 +1,269 @@
 {{#> Layout titulo="Inicio"}}
 {{#with inicio}}
-<section class="inicio__hero">
-    <div class="inicio__carrusel" id="carrusel">
-        {{#each hero.imagenes}}
-        <img src="{{src}}" class="inicio__slide{{#if @first}} inicio__slide--activo{{/if}}" alt="{{alt}}">
+<section class="portada" id="portada" aria-roledescription="carrusel" aria-label="{{portada.titulo}}">
+    <div class="portada__fondos">
+        {{#each portada.diapositivas}}
+        <img src="{{imagen}}" alt="" class="portada__fondo{{#if @first}} portada__fondo--activo{{/if}}">
+        {{/each}}
+    </div>
+    <div class="portada__velo"></div>
+
+    <div class="portada__textos">
+        {{#each portada.diapositivas}}
+        <article class="portada__texto{{#if @first}} portada__texto--activo{{/if}}" {{#unless @first}}aria-hidden="true"{{/unless}}>
+            {{#if @first}}
+            <h1 class="portada__titulo">{{titulo}}</h1>
+            {{else}}
+            <h2 class="portada__titulo">{{titulo}}</h2>
+            {{/if}}
+            {{#if subtitulo}}
+            <p class="portada__subtitulo">{{subtitulo}} <span class="portada__resaltado">{{resaltado}}</span></p>
+            {{/if}}
+            <p class="portada__descripcion">{{texto}}</p>
+            <a href="{{href}}" class="portada__boton" {{#unless @first}}tabindex="-1"{{/unless}}>{{boton}} <span aria-hidden="true">→</span></a>
+        </article>
         {{/each}}
     </div>
 
-    <div class="inicio__overlay"></div>
-
-    <div class="inicio__contenido">
-        <h1 class="inicio__titulo">{{hero.titulo}}</h1>
-        <h2 class="inicio__subtitulo">{{hero.subtitulo}} <span class="inicio__resaltado">{{hero.resaltado}}</span></h2>
-        <p class="inicio__descripcion">{{hero.descripcion}}</p>
-        <a href="#sobre-la-carrera" class="inicio__cta">{{hero.boton}}</a>
-    </div>
-
-    <div class="inicio__controles">
-        <button class="inicio__flecha" id="flecha-izq" aria-label="Anterior">‹</button>
-        <div class="inicio__dots" id="dots">
-            {{#each hero.imagenes}}
-            <span class="inicio__dot{{#if @first}} inicio__dot--activo{{/if}}" data-index="{{@index}}"></span>
+    <div class="portada__lado">
+        <p class="portada__seccion"><span>{{portada.etiqueta}}</span> {{portada.titulo}}</p>
+        <div class="portada__tarjetas">
+            {{#each portada.diapositivas}}
+            <button class="portada__tarjeta" type="button" data-indice="{{@index}}" aria-label="Ver {{corto}}">
+                <img src="{{imagen}}" alt="" class="portada__tarjeta-imagen">
+                <span class="portada__tarjeta-lugar">{{lugar}}</span>
+                <span class="portada__tarjeta-nombre">{{corto}}</span>
+            </button>
             {{/each}}
         </div>
-        <button class="inicio__flecha" id="flecha-der" aria-label="Siguiente">›</button>
+        <div class="portada__navegacion">
+            <button class="portada__flecha" type="button" id="portada-anterior" aria-label="Anterior">‹</button>
+            <button class="portada__flecha" type="button" id="portada-siguiente" aria-label="Siguiente">›</button>
+            <div class="portada__progreso"><span class="portada__progreso-barra" id="portada-barra"></span></div>
+            <span class="portada__contador" id="portada-contador">01</span>
+        </div>
     </div>
 </section>
 
-<section class="caminos" id="sobre-la-carrera">
-    <div class="seccion__encabezado">
-        <span class="seccion__etiqueta">{{caminos.etiqueta}}</span>
-        <h2 class="seccion__titulo">{{caminos.titulo}}</h2>
+<section class="cifras">
+    <div class="seccion__encabezado revelar">
+        <span class="seccion__etiqueta">{{cifras.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{cifras.titulo}}</h2>
     </div>
-
-    <div class="caminos__wrapper">
-        <button class="caminos__flecha" id="caminos-flecha-izq" aria-label="Anterior">‹</button>
-        <div class="caminos__carrusel" id="caminos-carrusel">
-            {{#each caminos.tarjetas}}
-            <a href="{{href}}" class="caminos__tarjeta">
-                <img src="{{imagen}}" alt="{{nombre}}" class="caminos__imagen">
-                <div class="caminos__info">
-                    <h3 class="caminos__nombre">{{nombre}}</h3>
-                    <p class="caminos__descripcion">{{texto}}</p>
-                    <span class="caminos__link">VER MÁS →</span>
-                </div>
-            </a>
-            {{/each}}
+    <div class="cifras__grid">
+        {{#each cifras.items}}
+        <div class="cifras__item vidrio revelar" style="--retraso: {{@index}}">
+            <span class="cifras__numero" data-hasta="{{hasta}}" data-sufijo="{{sufijo}}">0</span>
+            <p class="cifras__texto">{{texto}}</p>
         </div>
-        <button class="caminos__flecha" id="caminos-flecha-der" aria-label="Siguiente">›</button>
+        {{/each}}
     </div>
-    <div class="caminos__dots" id="caminos-dots"></div>
 </section>
 
 <section class="eje">
-    <div class="seccion__encabezado">
-        <span class="seccion__etiqueta">{{eje.etiqueta}}</span>
-        <h2 class="seccion__titulo">{{eje.titulo}}</h2>
-        <p class="eje__texto">{{eje.texto}}</p>
-    </div>
-    <div class="eje__pilares">
-        {{#each eje.pilares}}
-        <div class="eje__pilar">
-            <h3 class="eje__nombre">{{nombre}}</h3>
-            <p class="eje__descripcion">{{texto}}</p>
+    <img src="{{eje.fondo}}" alt="" class="eje__fondo">
+    <div class="eje__contenido">
+        <div class="eje__intro revelar">
+            <span class="seccion__etiqueta">{{eje.etiqueta}}</span>
+            <h2 class="eje__titulo">{{eje.titulo}}</h2>
+            <p class="eje__texto">{{eje.texto}}</p>
         </div>
-        {{/each}}
+        <div class="eje__pilares">
+            {{#each eje.pilares}}
+            <article class="eje__pilar vidrio revelar" style="--retraso: {{@index}}">
+                <span class="eje__icono">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icono}}"/></svg>
+                </span>
+                <div>
+                    <h3 class="eje__nombre">{{nombre}}</h3>
+                    <p class="eje__descripcion">{{texto}}</p>
+                </div>
+                <span class="eje__numero" aria-hidden="true"></span>
+            </article>
+            {{/each}}
+        </div>
     </div>
 </section>
 
-<section class="decano">
-    <img src="{{decano.fondo}}" alt="{{decano.fondoAlt}}" class="decano__fondo">
-    <div class="decano__overlay"></div>
-    <div class="decano__tarjeta">
-        <img src="{{decano.perfil}}" alt="{{decano.perfilAlt}}" class="decano__perfil">
-        <div class="decano__texto">
-            <p class="decano__cita">{{decano.cita}}</p>
-            <p class="decano__autor"><strong>{{decano.autor}}</strong> · {{decano.cargo}}</p>
+<section class="centro" id="centro">
+    <img class="centro__fondo" src="img/galeria/galeria-05.jpg" alt="" aria-hidden="true" loading="lazy">
+    <div class="centro__burbujas" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="centro__intro revelar">
+        <span class="centro__etiqueta"><span class="centro__latido"></span>{{centro.etiqueta}}</span>
+        <h2 class="centro__titulo">{{centro.titulo}}</h2>
+        <p class="centro__texto">{{centro.texto}}</p>
+    </div>
+
+    <div class="consola revelar" id="consola" data-sensor="{{aire.sensor}}">
+        <div class="consola__mapa" id="centro-mapa" role="region" aria-label="Mapa 3D de Tegucigalpa y la cuenca del río Choluteca"></div>
+        <div class="consola__cargando" id="centro-cargando"><span></span>Cargando terreno 3D…</div>
+
+        <!-- Barra superior: modos y lecturas -->
+        <div class="consola__barra hud">
+            <div class="consola__modos" role="tablist" aria-label="Modo del centro de modelación">
+                {{#each centro.modos}}
+                <button class="consola__modo{{#if @first}} consola__modo--activo{{/if}}" type="button" role="tab" data-modo="{{clave}}" aria-selected="{{#if @first}}true{{else}}false{{/if}}">{{nombre}}</button>
+                {{/each}}
+            </div>
+            <div class="consola__derecha">
+                <dl class="consola__lecturas">
+                    <div><dt>Lat</dt><dd id="centro-lat">14.0723</dd></div>
+                    <div><dt>Lon</dt><dd id="centro-lon">-87.1921</dd></div>
+                    <div><dt>Altitud</dt><dd id="centro-alt">— m</dd></div>
+                    <div><dt>Hora local</dt><dd id="centro-hora">--:--</dd></div>
+                </dl>
+                <button class="consola__completa" type="button" id="centro-completa" aria-label="Ver en pantalla completa" title="Pantalla completa">
+                    <svg class="entrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    <svg class="salir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+                </button>
+            </div>
         </div>
+
+        <!-- Panel lateral -->
+        <aside class="consola__panel hud" id="centro-panel">
+
+            <!-- Modo SIG -->
+            <div class="panel" data-panel="sig">
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo">Sistema de información geográfica</span>
+                    <h3 class="panel__titulo">Capas del territorio</h3>
+                </header>
+                <div class="panel__capas">
+                    {{#each centro.capas}}
+                    <label class="interruptor">
+                        <input type="checkbox" data-capa="{{clave}}" {{#if activa}}checked{{/if}}>
+                        <span class="interruptor__pista"><span class="interruptor__muestra" style="--muestra: {{color}}"></span></span>
+                        <span class="interruptor__texto">{{nombre}}</span>
+                    </label>
+                    {{/each}}
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>Ríos mapeados</dt><dd id="sig-rios">—</dd></div>
+                    <div><dt>Río Choluteca</dt><dd id="sig-km">—</dd></div>
+                    <div><dt>Áreas protegidas</dt><dd id="sig-areas">—</dd></div>
+                    <div><dt>Exageración vertical</dt><dd>1.6×</dd></div>
+                </dl>
+                <div class="recorridos">
+                    <p class="panel__subtitulo">Recorre el territorio</p>
+                    <div class="recorridos__lista">
+                        {{#each centro.recorridos}}
+                        <button class="recorridos__boton" type="button" data-recorrido="{{@index}}">{{nombre}}</button>
+                        {{/each}}
+                    </div>
+                </div>
+                <p class="panel__nota">Arrastra para moverte; con clic derecho (o dos dedos) inclinas y giras; Ctrl + rueda acerca. Calles, edificios y nombres: OpenStreetMap.</p>
+            </div>
+
+            <!-- Modo derrame -->
+            <div class="panel" data-panel="derrame" hidden>
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo">Modelo de transporte de contaminantes</span>
+                    <h3 class="panel__titulo">Derrame en el río Choluteca</h3>
+                </header>
+                <div class="panel__campo">
+                    <label for="derrame-tipo">Contaminante</label>
+                    <select id="derrame-tipo" class="panel__select">
+                        {{#each centro.contaminantes}}
+                        <option value="{{@index}}">{{nombre}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="panel__campo">
+                    <label for="derrame-caudal">Caudal del río <output id="derrame-caudal-valor">12 m³/s</output></label>
+                    <input type="range" id="derrame-caudal" class="panel__rango" min="2" max="40" step="1" value="12">
+                </div>
+                <dl class="panel__metricas panel__metricas--cuatro" aria-label="Hidráulica del río con ese caudal">
+                    <div><dt>Velocidad</dt><dd id="hid-velocidad">—</dd></div>
+                    <div><dt>Ancho</dt><dd id="hid-ancho">—</dd></div>
+                    <div><dt>Profundidad</dt><dd id="hid-profundidad">—</dd></div>
+                    <div><dt>Dispersión</dt><dd id="hid-dispersion">—</dd></div>
+                </dl>
+                <div class="reproductor">
+                    <button class="reproductor__boton" type="button" id="derrame-iniciar" aria-label="Iniciar simulación">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="reproductor__play" d="M8 5v14l11-7z"/><path class="reproductor__pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                    </button>
+                    <div class="reproductor__linea">
+                        <input type="range" id="derrame-linea-tiempo" class="panel__rango" min="0" max="20" step="0.01" value="0" aria-label="Tiempo de la simulación">
+                        <div class="reproductor__datos">
+                            <span id="derrame-reloj">0 h 00 min después del derrame</span>
+                            <select id="derrame-velocidad" class="reproductor__velocidad" aria-label="Velocidad de reproducción">
+                                <option value="0.25">1 s = 15 min</option>
+                                <option value="0.5" selected>1 s = 30 min</option>
+                                <option value="1">1 s = 1 h</option>
+                                <option value="2">1 s = 2 h</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="reproductor__reinicio" type="button" id="derrame-reiniciar" aria-label="Reiniciar">↺</button>
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>Frente de la mancha</dt><dd id="derrame-distancia">0.0 km</dd></div>
+                    <div><dt>Concentración pico</dt><dd id="derrame-pico">—</dd></div>
+                    <div><dt>Masa que queda</dt><dd id="derrame-masa">100 %</dd></div>
+                    <div><dt>Estado</dt><dd id="derrame-estado">En espera</dd></div>
+                </dl>
+                <figure class="grafica">
+                    <figcaption class="grafica__titulo">Concentración a lo largo del río (mg/L)</figcaption>
+                    <svg class="grafica__svg" id="derrame-grafica" viewBox="0 0 320 150" role="img" aria-label="Concentración del contaminante según la distancia río abajo"></svg>
+                    <p class="grafica__lectura" id="derrame-lectura">Pasa el mouse sobre la curva</p>
+                </figure>
+                <div class="estaciones">
+                    <p class="panel__subtitulo">Estaciones de monitoreo río abajo</p>
+                    <table class="estaciones__tabla">
+                        <thead><tr><th>Estación</th><th>Llega el pico</th><th>Pico</th><th>Sobre la norma</th></tr></thead>
+                        <tbody id="derrame-estaciones"></tbody>
+                    </table>
+                </div>
+                <details class="explicacion">
+                    <summary>¿Qué estás viendo?</summary>
+                    <p>Se vierte de golpe el contaminante en el río Choluteca frente al centro de Tegucigalpa. El agua lo arrastra río abajo (advección), la mancha se estira (dispersión) y una parte se degrada. Con más caudal el río va más rápido y diluye más.</p>
+                    <p>El modelo resuelve la ecuación de advección-dispersión con decaimiento; la velocidad, el ancho y la profundidad salen del caudal y la dispersión con la fórmula de Fischer. Supone un tramo uniforme, sin afluentes y con el contaminante mezclado en todo el ancho, por eso es un modelo educativo: un estudio real calibra con mediciones del río.</p>
+                </details>
+            </div>
+
+            <!-- Modo calidad del aire -->
+            <div class="panel" data-panel="aire" hidden>
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo" id="aire-estacion">Estación UNICAH · {{aire.lugar}}</span>
+                    <h3 class="panel__titulo">Calidad del aire</h3>
+                    <span class="panel__estado" id="aire-estado"><span class="panel__luz"></span><span id="aire-estado-texto">Conectando…</span></span>
+                </header>
+                <div class="medidor">
+                    <svg class="medidor__svg" viewBox="0 0 220 128" aria-hidden="true">
+                        <g id="aire-segmentos"></g>
+                        <g id="aire-marcas"></g>
+                        <g class="medidor__aguja" id="aire-aguja"><path d="M110 112 L106 110 L110 34 L114 110 Z"/></g>
+                        <circle class="medidor__eje" cx="110" cy="110" r="7"/>
+                    </svg>
+                    <div class="medidor__lectura" aria-live="polite">
+                        <span class="medidor__numero" id="aire-indice">--</span>
+                        <span class="medidor__categoria" id="aire-categoria">Leyendo la estación…</span>
+                    </div>
+                </div>
+                <div class="panel__campo">
+                    <label for="aire-simulador">Simular otro nivel <output id="aire-sim-valor"></output></label>
+                    <input type="range" id="aire-simulador" class="panel__rango panel__rango--ica" min="0" max="300" step="1" value="0">
+                    <button class="panel__enlace" type="button" id="aire-real" hidden>Volver al dato real</button>
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>PM2.5</dt><dd id="aire-pm">--</dd></div>
+                    <div><dt>Humedad</dt><dd id="aire-humedad">--</dd></div>
+                    <div><dt>Temperatura</dt><dd id="aire-temperatura">--</dd></div>
+                    <div><dt>Presión</dt><dd id="aire-presion">--</dd></div>
+                </dl>
+                <figure class="grafica">
+                    <figcaption class="grafica__titulo">Promedios del sensor (ICA)</figcaption>
+                    <div class="barras" id="aire-barras"></div>
+                </figure>
+                <ul class="consejos" id="aire-consejos"></ul>
+                <p class="panel__nota"><span id="aire-hora"></span> <a href="{{aire.enlace}}" target="_blank" rel="noopener">Ver en PurpleAir →</a></p>
+            </div>
+        </aside>
     </div>
 </section>
 
 <section class="mapa">
-    <div class="seccion__encabezado">
+    <div class="seccion__encabezado revelar">
         <span class="seccion__etiqueta">{{mapa.etiqueta}}</span>
         <h2 class="seccion__titulo">{{mapa.titulo}}</h2>
         <p class="mapa__descripcion">{{mapa.descripcion}}</p>
@@ -90,8 +272,38 @@
     <div class="mapa__contenedor" id="mapa" data-mapa="{{mapaJson}}"></div>
 </section>
 
+<section class="decano">
+    <img src="{{decano.fondo}}" alt="{{decano.fondoAlt}}" class="decano__fondo">
+    <div class="decano__overlay"></div>
+    <div class="decano__tarjeta vidrio revelar">
+        <img src="{{decano.perfil}}" alt="{{decano.perfilAlt}}" class="decano__perfil">
+        <div class="decano__texto">
+            <p class="decano__cita">{{decano.cita}}</p>
+            <p class="decano__autor"><strong>{{decano.autor}}</strong> · {{decano.cargo}}</p>
+        </div>
+    </div>
+</section>
+
+<section class="descargas">
+    <div class="seccion__encabezado revelar">
+        <span class="seccion__etiqueta">{{descargas.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{descargas.titulo}}</h2>
+    </div>
+    <div class="descargas__grid">
+        {{#each descargas.archivos}}
+        <a href="{{href}}" class="descargas__tarjeta vidrio revelar" style="--retraso: {{@index}}" download>
+            <div class="descargas__icono">PDF</div>
+            <div class="descargas__info">
+                <h3 class="descargas__nombre">{{nombre}}</h3>
+                <p class="descargas__descripcion">{{texto}}</p>
+            </div>
+        </a>
+        {{/each}}
+    </div>
+</section>
+
 <section class="instagram">
-    <div class="seccion__encabezado">
+    <div class="seccion__encabezado revelar">
         <span class="seccion__etiqueta">{{instagram.etiqueta}}</span>
         <h2 class="seccion__titulo">{{instagram.titulo}}</h2>
     </div>
@@ -114,52 +326,40 @@
     </div>
 </section>
 
-<section class="descargas">
-    <div class="seccion__encabezado">
-        <span class="seccion__etiqueta">{{descargas.etiqueta}}</span>
-        <h2 class="seccion__titulo">{{descargas.titulo}}</h2>
-    </div>
-    <div class="descargas__grid">
-        {{#each descargas.archivos}}
-        <a href="{{href}}" class="descargas__tarjeta" download>
-            <div class="descargas__icono">PDF</div>
-            <div class="descargas__info">
-                <h3 class="descargas__nombre">{{nombre}}</h3>
-                <p class="descargas__descripcion">{{texto}}</p>
-            </div>
-        </a>
-        {{/each}}
-    </div>
-</section>
-
-<section class="cifras">
-    <div class="seccion__encabezado">
-        <span class="seccion__etiqueta">{{cifras.etiqueta}}</span>
-        <h2 class="seccion__titulo">{{cifras.titulo}}</h2>
-    </div>
-    <div class="cifras__grid">
-        {{#each cifras.items}}
-        <div class="cifras__item">
-            <span class="cifras__numero" data-hasta="{{hasta}}" data-sufijo="{{sufijo}}">0</span>
-            <p class="cifras__texto">{{texto}}</p>
-        </div>
-        {{/each}}
-    </div>
-</section>
-
 <section class="aliados">
-    <div class="seccion__encabezado">
+    <div class="seccion__encabezado revelar">
         <span class="seccion__etiqueta">{{aliados.etiqueta}}</span>
         <h2 class="seccion__titulo">{{aliados.titulo}}</h2>
     </div>
-    <div class="aliados__grid">
+    <ul class="aliados__fila revelar">
         {{#each aliados.lista}}
-        <div class="aliados__tarjeta">
-            <img src="{{logo}}" alt="{{nombre}}" class="aliados__logo">
-        </div>
+        <li class="aliados__caja" title="{{nombre}}">
+            <img src="{{logo}}" alt="{{nombre}}" class="aliados__logo" loading="lazy">
+        </li>
         {{/each}}
-    </div>
-    <p class="aliados__nota">{{aliados.nota}}</p>
+    </ul>
+    <p class="aliados__nota revelar">{{aliados.nota}}</p>
 </section>
+
+<!-- Mascota guia de la pagina (src/js/guia.js) -->
+<aside class="guia" id="guia" aria-label="{{guia.nombre}}, tu guía" data-saludo="{{guia.saludo}}" hidden>
+    <div class="guia__globo" id="guia-globo">
+        <p class="guia__nombre">{{guia.nombre}}</p>
+        <p class="guia__texto" id="guia-texto" aria-live="polite"></p>
+        <div class="guia__acciones">
+            <button class="guia__siguiente" type="button" id="guia-siguiente">Siguiente <span aria-hidden="true">↓</span></button>
+            <button class="guia__silenciar" type="button" id="guia-silenciar">Ahora no</button>
+        </div>
+    </div>
+    <button class="guia__ave" type="button" id="guia-ave" aria-label="Hablar con {{guia.nombre}}" aria-expanded="false" aria-controls="guia-globo">
+        <span class="guia__burbujas" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <img class="guia__imagen" src="{{guia.imagen}}" alt="" width="360" height="325">
+    </button>
+    <ul class="guia__mensajes" hidden>
+        {{#each guia.mensajes}}
+        <li data-seccion="{{seccion}}">{{texto}}</li>
+        {{/each}}
+    </ul>
+</aside>
 {{/with}}
 {{/Layout}}

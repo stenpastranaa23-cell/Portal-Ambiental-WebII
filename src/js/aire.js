@@ -1,0 +1,230 @@
+// Panel de calidad del aire del campus (modo "Calidad del aire" del centro de modelacion):
+// lee en vivo el sensor PurpleAir de la Facultad y permite simular otros niveles.
+// PurpleAir no deja leer sus datos con fetch desde otro sitio (CORS), pero si con JSONP,
+// que es lo mismo que usa su widget oficial. Cada cambio se anuncia con el evento
+// "aire:ica" para que el mapa 3D pinte la estacion. Sale sin hacer nada si no hay panel.
+
+const ACTUALIZAR_CADA = 2 * 60 * 1000;
+const SIN_CONEXION = 60 * 60; // segundos sin reportar para avisar que la estacion esta apagada
+const ICA_MAXIMO = 300; // el medidor y el simulador llegan hasta "Muy danina"
+
+// Indice de calidad del aire (ICA / AQI de la EPA de EE. UU., cortes de 2024) a partir de PM2.5.
+// `consejos`: ejercicio al aire libre, grupos sensibles y ventanas.
+const CORTES = [
+  { hasta: 9.0, rango: [0, 50], nombre: 'Buena', color: '#3fbf5a', consejos: ['si', 'si', 'si'] },
+  { hasta: 35.4, rango: [51, 100], nombre: 'Moderada', color: '#e3c51b', consejos: ['si', 'cuidado', 'si'] },
+  { hasta: 55.4, rango: [101, 150], nombre: 'Dañina para grupos sensibles', color: '#ff8a1f', consejos: ['cuidado', 'no', 'cuidado'] },
+  { hasta: 125.4, rango: [151, 200], nombre: 'Dañina', color: '#e8423f', consejos: ['no', 'no', 'no'] },
+  { hasta: 225.4, rango: [201, 300], nombre: 'Muy dañina', color: '#9b4fb0', consejos: ['no', 'no', 'no'] },
+  { hasta: Infinity, rango: [301, 500], nombre: 'Peligrosa', color: '#8a1131', consejos: ['no', 'no', 'no'] },
+];
+
+const CONSEJOS = [
+  { tema: 'Ejercicio al aire libre', si: 'Adelante', cuidado: 'Con moderación', no: 'Mejor bajo techo' },
+  { tema: 'Grupos sensibles', si: 'Sin riesgo', cuidado: 'Atentos a síntomas', no: 'Eviten salir' },
+  { tema: 'Ventanas', si: 'Abiertas', cuidado: 'Ventilar poco', no: 'Cerradas' },
+];
+
+// Promedios que PurpleAir guarda en "Stats" (v = ahora ... v6 = una semana).
+const PROMEDIOS = [
+  ['v', 'Ahora'],
+  ['v1', '10 min'],
+  ['v2', '30 min'],
+  ['v3', '1 h'],
+  ['v4', '6 h'],
+  ['v5', '24 h'],
+  ['v6', '7 días'],
+];
+
+export function categoriaPorIca(ica) {
+  return CORTES.find((corte) => ica <= corte.rango[1]) || CORTES.at(-1);
+}
+
+export function calcularIca(pm) {
+  let desde = 0;
+  for (const corte of CORTES) {
+    if (pm <= corte.hasta || corte.hasta === Infinity) {
+      const [icaMin, icaMax] = corte.rango;
+      const tope = corte.hasta === Infinity ? 500.4 : corte.hasta;
+      const ica = Math.round(((icaMax - icaMin) / (tope - desde)) * (Math.min(pm, tope) - desde) + icaMin);
+      return { ica, ...corte };
+    }
+    desde = corte.hasta + 0.1;
+  }
+}
+
+function jsonp(url) {
+  return new Promise((resolver, rechazar) => {
+    const nombre = `aireRespuesta${Date.now()}`;
+    const script = document.createElement('script');
+    const limpiar = () => {
+      delete window[nombre];
+      script.remove();
+    };
+    window[nombre] = (datos) => {
+      limpiar();
+      resolver(datos);
+    };
+    script.onerror = () => {
+      limpiar();
+      rechazar(new Error('sin respuesta'));
+    };
+    script.src = `${url}&callback=${nombre}`;
+    document.body.appendChild(script);
+    window.setTimeout(() => rechazar(new Error('tiempo agotado')), 15000);
+  });
+}
+
+// Promedio de los canales que PurpleAir no marca como fallidos, para una clave de Stats.
+function promedio(canales, clave) {
+  const valores = canales
+    .map((canal) => {
+      try {
+        return Number(JSON.parse(canal.Stats)[clave]);
+      } catch {
+        return clave === 'v' ? Number(canal.PM2_5Value) : NaN;
+      }
+    })
+    .filter((valor) => Number.isFinite(valor));
+  if (valores.length === 0) return null;
+  return valores.reduce((suma, valor) => suma + valor, 0) / valores.length;
+}
+
+const haceCuanto = (segundos) => {
+  const minutos = Math.max(0, Math.round((Date.now() / 1000 - segundos) / 60));
+  if (minutos < 1) return 'hace un momento';
+  if (minutos < 60) return `hace ${minutos} min`;
+  if (minutos < 48 * 60) return `hace ${Math.round(minutos / 60)} h`;
+  return `hace ${Math.round(minutos / 1440)} días`;
+};
+
+// Punto de un arco del medidor: 0 = izquierda, ICA_MAXIMO = derecha.
+const SVG = 'http://www.w3.org/2000/svg';
+const punto = (ica, radio) => {
+  const angulo = Math.PI * (1 - Math.min(ica, ICA_MAXIMO) / ICA_MAXIMO);
+  return [110 + radio * Math.cos(angulo), 110 - radio * Math.sin(angulo)];
+};
+
+function dibujarMedidor() {
+  const segmentos = document.getElementById('aire-segmentos');
+  CORTES.filter((corte) => corte.rango[0] < ICA_MAXIMO).forEach((corte) => {
+    const [x1, y1] = punto(corte.rango[0], 88);
+    const [x2, y2] = punto(Math.min(corte.rango[1] + 1, ICA_MAXIMO), 88);
+    const arco = document.createElementNS(SVG, 'path');
+    arco.setAttribute('d', `M${x1} ${y1} A88 88 0 0 1 ${x2} ${y2}`);
+    arco.setAttribute('stroke', corte.color);
+    arco.setAttribute('class', 'medidor__segmento');
+    segmentos.appendChild(arco);
+  });
+
+  const marcas = document.getElementById('aire-marcas');
+  [0, 50, 100, 150, 200, 300].forEach((valor) => {
+    const [x, y] = punto(valor, 66);
+    const texto = document.createElementNS(SVG, 'text');
+    texto.setAttribute('x', x);
+    texto.setAttribute('y', y + 3);
+    texto.setAttribute('class', 'medidor__marca');
+    texto.textContent = valor;
+    marcas.appendChild(texto);
+  });
+}
+
+export function iniciarAire() {
+  const consola = document.getElementById('consola');
+  if (!consola || !document.getElementById('aire-indice')) return;
+
+  const $ = (id) => document.getElementById(id);
+  const simulador = $('aire-simulador');
+  const botonReal = $('aire-real');
+  dibujarMedidor();
+  let icaReal = null;
+  let simulando = false;
+
+  // Muestra un indice en el medidor y los consejos, y lo avisa al mapa (real o simulado).
+  const mostrar = (ica) => {
+    const { nombre, color, consejos } = categoriaPorIca(ica);
+    consola.style.setProperty('--aire-color', color);
+    consola.dataset.ica = ica;
+    $('aire-indice').textContent = ica;
+    $('aire-categoria').textContent = nombre;
+    $('aire-aguja').style.transform = `rotate(${(Math.min(ica, ICA_MAXIMO) / ICA_MAXIMO) * 180 - 90}deg)`;
+    $('aire-sim-valor').textContent = simulando ? `ICA ${ica}` : '';
+    $('aire-consejos').innerHTML = CONSEJOS.map(
+      (consejo, i) =>
+        `<li class="consejos__item consejos__item--${consejos[i]}"><span>${consejo.tema}</span><strong>${consejo[consejos[i]]}</strong></li>`
+    ).join('');
+    document.dispatchEvent(new CustomEvent('aire:ica', { detail: { ica, color, nombre, simulando } }));
+  };
+
+  const pintarBarras = (canales) => {
+    $('aire-barras').innerHTML = PROMEDIOS.map(([clave, etiqueta]) => {
+      const pm = promedio(canales, clave);
+      if (pm === null) return '';
+      const { ica, color } = calcularIca(pm);
+      const alto = Math.max(4, (Math.min(ica, 150) / 150) * 100);
+      return `<div class="barras__barra" tabindex="0" data-tip="${etiqueta}: ICA ${ica} · PM2.5 ${pm.toFixed(1)} µg/m³">
+        <span class="barras__valor">${ica}</span>
+        <span class="barras__relleno" style="height:${alto}%;background:${color}"></span>
+        <span class="barras__etiqueta">${etiqueta}</span>
+      </div>`;
+    }).join('');
+  };
+
+  const pintar = (datos) => {
+    const canales = datos.results.filter((canal) => !canal.Flag);
+    const principal = datos.results.find((canal) => !canal.ParentID) || datos.results[0];
+    const pm = promedio(canales, 'v1');
+    if (pm === null) throw new Error('sin lectura valida');
+
+    icaReal = calcularIca(pm).ica;
+    if (!simulando) {
+      mostrar(icaReal);
+      simulador.value = icaReal;
+    }
+    pintarBarras(canales);
+
+    $('aire-estacion').textContent = `Estación ${principal.Label}`;
+    $('aire-pm').textContent = `${pm.toFixed(1)} µg/m³`;
+    if (principal.humidity) $('aire-humedad').textContent = `${principal.humidity} %`;
+    // El sensor mide dentro de su carcasa: PurpleAir sugiere restar unos 8 °F.
+    if (principal.temp_f) $('aire-temperatura').textContent = `${Math.round(((Number(principal.temp_f) - 8 - 32) * 5) / 9)} °C`;
+    if (principal.pressure) $('aire-presion').textContent = `${Math.round(Number(principal.pressure))} hPa`;
+
+    const desconectada = Date.now() / 1000 - principal.LastSeen > SIN_CONEXION;
+    consola.classList.toggle('consola--aire-sin-conexion', desconectada);
+    $('aire-estado-texto').textContent = desconectada ? `Sin conexión ${haceCuanto(principal.LastSeen)}` : 'En línea';
+    $('aire-hora').textContent = desconectada
+      ? `La estación no envía datos desde ${haceCuanto(principal.LastSeen)}: se muestra su última lectura.`
+      : `Última lectura ${haceCuanto(principal.LastSeen)} · promedio de 10 min.`;
+  };
+
+  const leer = () =>
+    jsonp(`https://www.purpleair.com/widget.json?show=${consola.dataset.sensor}`)
+      .then(pintar)
+      .catch(() => {
+        consola.classList.add('consola--aire-sin-conexion');
+        $('aire-estado-texto').textContent = 'Sin lectura';
+        $('aire-categoria').textContent = 'No pudimos leer la estación';
+        $('aire-hora').textContent = 'Intenta más tarde o revisa la estación en PurpleAir.';
+      });
+
+  // Simulador: mueve el medidor y el mapa sin tocar el dato real.
+  simulador.addEventListener('input', () => {
+    simulando = true;
+    botonReal.hidden = false;
+    mostrar(Number(simulador.value));
+  });
+
+  botonReal.addEventListener('click', () => {
+    simulando = false;
+    botonReal.hidden = true;
+    if (icaReal !== null) {
+      mostrar(icaReal);
+      simulador.value = icaReal;
+    }
+  });
+
+  mostrar(0);
+  leer();
+  window.setInterval(leer, ACTUALIZAR_CADA);
+}

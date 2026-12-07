@@ -1,92 +1,161 @@
-// Comportamiento de la pagina de Inicio: carrusel del hero, carrusel de caminos,
+// Comportamiento de la pagina de Inicio: portada con tarjetas que se abren,
 // contadores de cifras y coverflow de Instagram. Sale sin hacer nada si la pagina no es Inicio.
 
-function iniciarCarruselHero() {
-  const slides = document.querySelectorAll('.inicio__slide');
-  const dots = document.querySelectorAll('.inicio__dot');
-  if (slides.length === 0) return;
+const DURACION = 7000;
+const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Portada: las tarjetas de la derecha son las siguientes diapositivas. Al avanzar, la
+// primera tarjeta se agranda hasta cubrir la pantalla y pasa a ser el fondo.
+function iniciarPortada() {
+  const portada = document.getElementById('portada');
+  if (!portada) return;
+
+  const fondos = portada.querySelectorAll('.portada__fondo');
+  const textos = portada.querySelectorAll('.portada__texto');
+  const tarjetas = [...portada.querySelectorAll('.portada__tarjeta')];
+  const barra = document.getElementById('portada-barra');
+  const contador = document.getElementById('portada-contador');
+  const total = fondos.length;
   let actual = 0;
-  const mostrar = (indice) => {
-    slides[actual].classList.remove('inicio__slide--activo');
-    dots[actual].classList.remove('inicio__dot--activo');
-    actual = (indice + slides.length) % slides.length;
-    slides[actual].classList.add('inicio__slide--activo');
-    dots[actual].classList.add('inicio__dot--activo');
+  let ocupado = false;
+  let temporizador;
+
+  // Coloca cada tarjeta segun cuantos pasos falten para que sea la activa.
+  const ordenar = () => {
+    const ancho = tarjetas[0].offsetWidth + 18;
+    tarjetas.forEach((tarjeta, i) => {
+      const paso = (i - actual + total) % total; // 0 = activa
+      tarjeta.style.setProperty('--x', `${(paso - 1) * ancho}px`);
+      tarjeta.classList.toggle('portada__tarjeta--activa', paso === 0);
+      tarjeta.classList.toggle('portada__tarjeta--lejos', paso > 4);
+      tarjeta.tabIndex = paso === 0 ? -1 : 0;
+    });
   };
 
-  document.getElementById('flecha-der').addEventListener('click', () => mostrar(actual + 1));
-  document.getElementById('flecha-izq').addEventListener('click', () => mostrar(actual - 1));
-  dots.forEach((dot) => dot.addEventListener('click', () => mostrar(Number(dot.dataset.index))));
+  const mostrarTexto = (indice) => {
+    textos.forEach((texto, i) => {
+      const activo = i === indice;
+      texto.classList.toggle('portada__texto--activo', activo);
+      texto.toggleAttribute('aria-hidden', !activo);
+      texto.querySelector('a').tabIndex = activo ? 0 : -1;
+    });
+    contador.textContent = String(indice + 1).padStart(2, '0');
+  };
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.setInterval(() => mostrar(actual + 1), 6000);
+  const reiniciarBarra = () => {
+    barra.classList.remove('portada__progreso-barra--corriendo');
+    void barra.offsetWidth; // reinicia la animacion CSS
+    if (!sinMovimiento()) barra.classList.add('portada__progreso-barra--corriendo');
+  };
+
+  const programar = () => {
+    window.clearTimeout(temporizador);
+    reiniciarBarra();
+    if (!sinMovimiento()) temporizador = window.setTimeout(() => irA(actual + 1), DURACION);
+  };
+
+  const cambiarFondo = (de, a) => {
+    fondos[de].classList.remove('portada__fondo--activo');
+    fondos[a].classList.add('portada__fondo--activo');
+  };
+
+  // Agranda la tarjeta elegida hasta el tamano de la portada (tecnica FLIP).
+  const abrirTarjeta = (indice) => {
+    const marco = portada.getBoundingClientRect();
+    const origen = tarjetas[indice].getBoundingClientRect();
+    const copia = document.createElement('img');
+    copia.src = fondos[indice].getAttribute('src');
+    copia.className = 'portada__expansion';
+    portada.appendChild(copia);
+
+    const animacion = copia.animate(
+      [
+        { top: `${origen.top - marco.top}px`, left: `${origen.left - marco.left}px`, width: `${origen.width}px`, height: `${origen.height}px`, borderRadius: '18px' },
+        { top: '0px', left: '0px', width: `${marco.width}px`, height: `${marco.height}px`, borderRadius: '0px' },
+      ],
+      { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
+    );
+    return animacion.finished.then(() => copia.remove());
+  };
+
+  async function irA(destino, { abrir = true } = {}) {
+    const indice = (destino + total) % total;
+    if (ocupado || indice === actual) return;
+    ocupado = true;
+    window.clearTimeout(temporizador);
+
+    const anterior = actual;
+    actual = indice;
+    mostrarTexto(indice);
+    ordenar();
+
+    if (abrir && !sinMovimiento()) await abrirTarjeta(indice);
+    cambiarFondo(anterior, indice);
+
+    ocupado = false;
+    programar();
   }
+
+  tarjetas.forEach((tarjeta, i) => tarjeta.addEventListener('click', () => irA(i)));
+  document.getElementById('portada-siguiente').addEventListener('click', () => irA(actual + 1));
+  document.getElementById('portada-anterior').addEventListener('click', () => irA(actual - 1, { abrir: false }));
+
+  // Pausa cuando la pestana no se ve.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.clearTimeout(temporizador);
+    else programar();
+  });
+
+  window.addEventListener('resize', ordenar);
+  ordenar();
+  programar();
 }
 
-function iniciarZoomHero() {
-  const hero = document.querySelector('.inicio__hero');
-  const carrusel = document.querySelector('.inicio__carrusel');
-  if (!hero || !carrusel) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+// Al bajar, la portada se acerca un poco (efecto de profundidad).
+function iniciarZoomPortada() {
+  const portada = document.getElementById('portada');
+  if (!portada || sinMovimiento()) return;
+  const fondos = portada.querySelector('.portada__fondos');
 
-  const escalaMaxima = 0.15;
-  const actualizar = () => {
-    const progreso = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight));
-    carrusel.style.transform = `scale(${1 + progreso * escalaMaxima})`;
-  };
-
-  carrusel.addEventListener(
-    'animationend',
+  let pendiente = false;
+  window.addEventListener(
+    'scroll',
     () => {
-      carrusel.style.animation = 'none';
-      let pendiente = false;
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (pendiente) return;
-          pendiente = true;
-          requestAnimationFrame(() => {
-            actualizar();
-            pendiente = false;
-          });
-        },
-        { passive: true }
-      );
-      window.addEventListener('resize', actualizar);
-      actualizar();
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        const progreso = Math.min(1, Math.max(0, window.scrollY / portada.offsetHeight));
+        fondos.style.transform = `scale(${1 + progreso * 0.12})`;
+        pendiente = false;
+      });
     },
-    { once: true }
+    { passive: true }
   );
 }
 
-function iniciarCaminos() {
-  const carrusel = document.getElementById('caminos-carrusel');
-  if (!carrusel) return;
+// Fondo del eje con movimiento lento al hacer scroll (parallax).
+function iniciarParallax() {
+  const fondo = document.querySelector('.eje__fondo');
+  if (!fondo || sinMovimiento()) return;
+  const seccion = fondo.parentElement;
 
-  const tarjetas = carrusel.querySelectorAll('.caminos__tarjeta');
-  const contenedorDots = document.getElementById('caminos-dots');
-  const porVista = 4;
-  const paginas = Math.ceil(tarjetas.length / porVista);
-  let actual = 0;
-
-  const dots = Array.from({ length: paginas }, (_, i) => {
-    const dot = document.createElement('span');
-    dot.className = 'caminos__dot';
-    dot.addEventListener('click', () => irA(i));
-    contenedorDots.appendChild(dot);
-    return dot;
-  });
-
-  function irA(pagina) {
-    actual = Math.min(Math.max(pagina, 0), paginas - 1);
-    carrusel.scrollTo({ left: (tarjetas[0].offsetWidth + 20) * porVista * actual, behavior: 'smooth' });
-    dots.forEach((dot, i) => dot.classList.toggle('caminos__dot--activo', i === actual));
-  }
-
-  document.getElementById('caminos-flecha-der').addEventListener('click', () => irA(actual + 1));
-  document.getElementById('caminos-flecha-izq').addEventListener('click', () => irA(actual - 1));
-  irA(0);
+  let pendiente = false;
+  const mover = () => {
+    const caja = seccion.getBoundingClientRect();
+    const avance = (caja.top + caja.height / 2 - window.innerHeight / 2) / window.innerHeight;
+    fondo.style.transform = `translateY(${avance * -60}px)`;
+    pendiente = false;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(mover);
+    },
+    { passive: true }
+  );
+  mover();
 }
 
 function iniciarContadores() {
@@ -156,9 +225,9 @@ function iniciarInstagram() {
 }
 
 export function iniciarInicio() {
-  iniciarCarruselHero();
-  iniciarZoomHero();
-  iniciarCaminos();
+  iniciarPortada();
+  iniciarZoomPortada();
+  iniciarParallax();
   iniciarContadores();
   iniciarInstagram();
 }

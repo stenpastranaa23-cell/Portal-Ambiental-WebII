@@ -23,9 +23,9 @@ export function iniciarMapa() {
     const tipo = tipos[sitio.tipo];
     const icono = L.divIcon({
       className: 'hm-marcador',
-      html: `<span class="hm-marcador__punto" style="background:${tipo.color}">${tipo.simbolo}</span><span class="hm-marcador__anillo" style="background:${tipo.color}"></span>`,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
+      html: `<span class="hm-marcador__punto" style="background:${tipo.color}"></span><span class="hm-marcador__anillo" style="background:${tipo.color}"></span>`,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
     });
 
     const popup = `
@@ -49,7 +49,7 @@ export function iniciarMapa() {
     const tipo = tipos[clave];
     const item = document.createElement('span');
     item.className = 'mapa__leyenda-item';
-    item.innerHTML = `<span class="mapa__leyenda-icono" style="background:${tipo.color}">${tipo.simbolo}</span>${escapar(tipo.etiqueta)}`;
+    item.innerHTML = `<span class="mapa__leyenda-punto" style="background:${tipo.color}"></span>${escapar(tipo.etiqueta)}`;
     leyenda.appendChild(item);
   });
 }
