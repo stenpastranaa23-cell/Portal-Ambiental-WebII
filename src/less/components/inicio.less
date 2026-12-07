@@ -1,0 +1,958 @@
+// Pagina de Inicio (index.html): hero, caminos, eje, decano, mapa, Instagram, descargas, cifras y aliados.
+
+// Encabezado comun a todas las secciones
+.seccion {
+  &__encabezado {
+    max-width: 700px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+
+  &__etiqueta {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: @dorado;
+  }
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: 3.4rem;
+    font-weight: 700;
+    color: @verde-oscuro;
+  }
+}
+
+// ---------- Hero ----------
+.inicio {
+  &__hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  &__carrusel {
+    position: absolute;
+    inset: 0;
+    transform-origin: center;
+    will-change: transform;
+    animation: inicio-imagen-entrada 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  &__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+
+    &--activo {
+      opacity: 1;
+    }
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.15));
+  }
+
+  &__contenido {
+    position: absolute;
+    bottom: 120px;
+    left: 40px;
+    right: 40px;
+    z-index: 5;
+    max-width: 700px;
+    color: @blanco;
+    transform-origin: left bottom;
+    animation: inicio-contenido-entrada 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  }
+
+  &__titulo {
+    margin-bottom: 10px;
+    font-size: 3rem;
+  }
+
+  &__subtitulo {
+    margin-bottom: 16px;
+    font-size: 1.8rem;
+  }
+
+  &__resaltado {
+    color: @resaltado;
+  }
+
+  &__descripcion {
+    max-width: 560px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  &__cta {
+    display: inline-block;
+    padding: 14px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: @blanco;
+    text-decoration: none;
+    transition: background 0.3s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  &__controles {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transform: translateX(-50%);
+  }
+
+  &__flecha {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 1.4rem;
+    color: @blanco;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.15);
+    }
+  }
+
+  &__dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: background 0.3s ease, width 0.3s ease;
+
+    &--activo {
+      width: 28px;
+      border-radius: 999px;
+      background: @blanco;
+    }
+  }
+}
+
+@keyframes inicio-imagen-entrada {
+  from { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+
+@keyframes inicio-contenido-entrada {
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio__carrusel,
+  .inicio__contenido {
+    animation: none;
+  }
+}
+
+// ---------- Caminos ----------
+.caminos {
+  padding: 80px 40px 60px;
+  background: @fondo-alterno;
+
+  &__wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  &__carrusel {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+
+    &:hover .caminos__tarjeta {
+      filter: brightness(0.55);
+      transform: scale(0.96);
+    }
+
+    &:hover .caminos__tarjeta:hover {
+      filter: brightness(1);
+      transform: scale(1.04);
+    }
+  }
+
+  &__tarjeta {
+    position: relative;
+    display: block;
+    flex: 0 0 calc(25% - 15px);
+    min-width: 260px;
+    height: 480px;
+    overflow: hidden;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: filter 0.4s ease, transform 0.4s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.1) 60%);
+    }
+  }
+
+  &__imagen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__info {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: 24px 20px;
+    color: @blanco;
+  }
+
+  &__nombre {
+    margin-bottom: 8px;
+    font-size: 1.3rem;
+  }
+
+  &__descripcion {
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    opacity: 0.9;
+  }
+
+  &__link {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  &__flecha {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: @verde-oscuro;
+    font-size: 1.3rem;
+    color: @blanco;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+
+    &:hover {
+      background: @verde-medio;
+      transform: scale(1.1);
+    }
+  }
+
+  &__dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c7cfc0;
+    cursor: pointer;
+    transition: background 0.3s ease;
+
+    &--activo {
+      background: @dorado;
+    }
+  }
+}
+
+// ---------- Eje: desarrollo sostenible ----------
+.eje {
+  padding: 80px 40px;
+  background: @verde-oscuro;
+
+  .seccion__titulo {
+    color: @blanco;
+  }
+
+  &__texto {
+    margin-top: 16px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  &__pilares {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  &__pilar {
+    padding: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 3px solid @resaltado;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &__nombre {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+    color: @resaltado;
+  }
+
+  &__descripcion {
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+// ---------- Decano ----------
+.decano {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  overflow: hidden;
+
+  &__fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0) 55%);
+  }
+
+  &__tarjeta {
+    position: absolute;
+    inset: auto 40px 40px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 36px;
+    border-radius: 16px;
+    background: rgba(20, 25, 20, 0.55);
+    backdrop-filter: blur(8px);
+  }
+
+  &__perfil {
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    border: 3px solid @blanco;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__texto {
+    color: @blanco;
+  }
+
+  &__cita {
+    margin-bottom: 10px;
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  &__autor {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+}
+
+// ---------- Mapa ----------
+.mapa {
+  padding: 80px 40px;
+  background: @fondo-alterno;
+
+  &__descripcion {
+    margin-top: 16px;
+    line-height: 1.5;
+    color: @texto-oscuro;
+  }
+
+  &__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    max-width: 1300px;
+    margin: 0 auto 20px;
+  }
+
+  &__leyenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: @texto-oscuro;
+  }
+
+  &__leyenda-icono {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.8rem;
+  }
+
+  &__contenedor {
+    width: 100%;
+    max-width: 1300px;
+    height: 550px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    z-index: 0;
+
+    .leaflet-tile-pane {
+      filter: grayscale(55%) sepia(35%) hue-rotate(50deg) saturate(140%);
+    }
+  }
+}
+
+.hm-marcador {
+  position: relative;
+
+  &__punto {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid @blanco;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    transform: translate(-50%, -50%);
+  }
+
+  &__anillo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    opacity: 0.5;
+    transform: translate(-50%, -50%);
+    animation: hm-pulso 1.8s ease-out infinite;
+  }
+}
+
+@keyframes hm-pulso {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+}
+
+.hm-popup-wrapper {
+  .leaflet-popup-content-wrapper {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: transparent;
+  }
+
+  .leaflet-popup-content {
+    width: 260px !important;
+    margin: 0;
+  }
+
+  .leaflet-popup-tip {
+    background: @verde-oscuro;
+  }
+
+  .leaflet-popup-close-button {
+    z-index: 3;
+    padding: 6px 8px 0 0 !important;
+    font-size: 1.2rem !important;
+    color: @blanco !important;
+  }
+}
+
+.hm-popup {
+  position: relative;
+  width: 100%;
+  height: 220px;
+
+  &__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__degradado-arriba,
+  &__degradado-abajo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+  }
+
+  &__degradado-arriba {
+    top: 0;
+    height: 60%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+  }
+
+  &__degradado-abajo {
+    bottom: 0;
+    height: 55%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  }
+
+  &__encabezado {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 2;
+    padding: 14px 16px;
+    color: @blanco;
+  }
+
+  &__nombre {
+    margin-bottom: 2px;
+    font-size: 1.1rem;
+  }
+
+  &__departamento {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: @dorado;
+  }
+
+  &__info {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: 14px 16px;
+    color: @blanco;
+  }
+
+  &__descripcion {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    opacity: 0.9;
+  }
+}
+
+// ---------- Instagram (coverflow) ----------
+.instagram {
+  padding: 80px 40px;
+  overflow: hidden;
+  background: @fondo-alterno;
+
+  &__escenario {
+    position: relative;
+    max-width: 1300px;
+    height: 560px;
+    margin: 0 auto;
+    perspective: 1400px;
+  }
+
+  &__tarjeta {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 340px;
+    height: 560px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: @blanco;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: transform 0.5s ease, opacity 0.5s ease, filter 0.5s ease;
+
+    iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+    }
+
+    &--activa { transform: translate(-50%, -50%) scale(1); z-index: 5; opacity: 1; }
+    &--izq1 { transform: translate(-50%, -50%) translateX(-290px) rotateY(35deg) scale(0.8); z-index: 4; opacity: 0.8; filter: brightness(0.55); pointer-events: none; }
+    &--izq2 { transform: translate(-50%, -50%) translateX(-480px) rotateY(35deg) scale(0.62); z-index: 3; opacity: 0.5; filter: brightness(0.45); pointer-events: none; }
+    &--der1 { transform: translate(-50%, -50%) translateX(290px) rotateY(-35deg) scale(0.8); z-index: 4; opacity: 0.8; filter: brightness(0.55); pointer-events: none; }
+    &--der2 { transform: translate(-50%, -50%) translateX(480px) rotateY(-35deg) scale(0.62); z-index: 3; opacity: 0.5; filter: brightness(0.45); pointer-events: none; }
+    &--oculta { transform: translate(-50%, -50%) scale(0.5); z-index: 1; opacity: 0; pointer-events: none; }
+  }
+
+  &__controles {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+  }
+
+  &__flecha {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: @verde-oscuro;
+    font-size: 1.4rem;
+    color: @blanco;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+
+    &:hover {
+      background: @verde-medio;
+      transform: scale(1.1);
+    }
+  }
+
+  &__cta-wrapper {
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  &__cta {
+    display: inline-block;
+    padding-bottom: 4px;
+    border-bottom: 2px solid @dorado;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: @verde-oscuro;
+    text-decoration: none;
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: @dorado;
+    }
+  }
+}
+
+// ---------- Descargas ----------
+.descargas {
+  padding: 80px 40px;
+  background: @fondo-alterno;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  &__tarjeta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 28px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 12px;
+    background: @tarjeta-fondo;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  &__icono {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    background: #d7ddc9;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #4a5a3f;
+  }
+
+  &__nombre {
+    margin-bottom: 6px;
+    font-size: 1.1rem;
+    color: @verde-oscuro;
+  }
+
+  &__descripcion {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: @texto-suave;
+  }
+}
+
+// ---------- Cifras ----------
+.cifras {
+  padding: 90px 40px;
+  background: @fondo-alterno;
+  text-align: center;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  &__numero {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: @dorado;
+  }
+
+  &__texto {
+    max-width: 260px;
+    margin: 0 auto;
+    line-height: 1.4;
+    color: @texto-oscuro;
+  }
+}
+
+// ---------- Aliados ----------
+.aliados {
+  padding: 80px 40px;
+  background: @fondo-alterno;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  &__tarjeta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 130px;
+    padding: 12px;
+    border-radius: 10px;
+    background: @blanco;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  &__logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  &__nota {
+    max-width: 600px;
+    margin: 30px auto 0;
+    font-size: 0.9rem;
+    text-align: center;
+    color: @texto-suave;
+  }
+}
+
+// ---------- Pantallas medianas y pequenas ----------
+@media (max-width: 900px) {
+  .caminos__tarjeta {
+    flex: 0 0 calc(50% - 10px);
+    height: 400px;
+  }
+
+  .instagram {
+    &__escenario { height: 460px; }
+    &__tarjeta { width: 260px; height: 460px; }
+    &__tarjeta--izq1 { transform: translate(-50%, -50%) translateX(-220px) rotateY(35deg) scale(0.78); }
+    &__tarjeta--izq2 { transform: translate(-50%, -50%) translateX(-360px) rotateY(35deg) scale(0.58); }
+    &__tarjeta--der1 { transform: translate(-50%, -50%) translateX(220px) rotateY(-35deg) scale(0.78); }
+    &__tarjeta--der2 { transform: translate(-50%, -50%) translateX(360px) rotateY(-35deg) scale(0.58); }
+  }
+}
+
+@media (max-width: @movil) {
+  .decano {
+    height: 500px;
+
+    &__tarjeta {
+      inset: auto 20px 20px;
+      padding: 24px 20px;
+    }
+
+    &__cita {
+      font-size: 1.1rem;
+    }
+  }
+
+  .mapa,
+  .eje {
+    padding: 50px 20px;
+  }
+
+  .mapa__contenedor {
+    height: 420px;
+  }
+
+  .eje__pilares,
+  .descargas__grid,
+  .cifras__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seccion__titulo {
+    font-size: 2.6rem;
+  }
+
+  .cifras__numero {
+    font-size: 2.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .inicio {
+    &__contenido {
+      inset: auto 20px 90px;
+      max-width: 100%;
+    }
+
+    &__titulo { font-size: 1.8rem; margin-bottom: 6px; }
+    &__subtitulo { font-size: 1.1rem; margin-bottom: 10px; }
+    &__descripcion { font-size: 0.8rem; line-height: 1.4; margin-bottom: 16px; }
+    &__cta { font-size: 0.7rem; padding: 10px 18px; }
+    &__controles { bottom: 20px; gap: 12px; }
+    &__flecha { width: 30px; height: 30px; font-size: 1.1rem; }
+  }
+
+  .caminos,
+  .instagram,
+  .descargas,
+  .aliados {
+    padding: 50px 20px;
+  }
+
+  .caminos {
+    &__wrapper { gap: 0; }
+    &__flecha { display: none; }
+
+    &__carrusel {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    &__tarjeta {
+      flex: 0 0 82%;
+      min-width: unset;
+      height: 380px;
+      scroll-snap-align: start;
+    }
+
+    &__nombre { font-size: 1.1rem; }
+    &__descripcion { font-size: 0.8rem; }
+  }
+
+  .decano {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+
+    &__fondo { position: static; height: 220px; }
+    &__overlay { display: none; }
+
+    &__tarjeta {
+      position: static;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 28px 20px;
+      border-radius: 0;
+      background: @verde-oscuro;
+      backdrop-filter: none;
+    }
+
+    &__perfil { width: 60px; height: 60px; margin-bottom: 16px; }
+    &__cita { font-size: 1rem; }
+  }
+
+  .instagram {
+    &__escenario { height: 360px; }
+    &__tarjeta { width: 180px; height: 360px; }
+    &__tarjeta--izq1 { transform: translate(-50%, -50%) translateX(-130px) rotateY(35deg) scale(0.75); }
+    &__tarjeta--izq2,
+    &__tarjeta--der2 { display: none; }
+    &__tarjeta--der1 { transform: translate(-50%, -50%) translateX(130px) rotateY(-35deg) scale(0.75); }
+  }
+
+  .aliados {
+    &__grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    &__tarjeta { height: 90px; }
+    &__nota { font-size: 0.8rem; }
+  }
+}

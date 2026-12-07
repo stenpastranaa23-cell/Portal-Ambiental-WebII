@@ -1,5 +1,165 @@
 {{#> Layout titulo="Inicio"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Inicio</h1>
+{{#with inicio}}
+<section class="inicio__hero">
+    <div class="inicio__carrusel" id="carrusel">
+        {{#each hero.imagenes}}
+        <img src="{{src}}" class="inicio__slide{{#if @first}} inicio__slide--activo{{/if}}" alt="{{alt}}">
+        {{/each}}
+    </div>
+
+    <div class="inicio__overlay"></div>
+
+    <div class="inicio__contenido">
+        <h1 class="inicio__titulo">{{hero.titulo}}</h1>
+        <h2 class="inicio__subtitulo">{{hero.subtitulo}} <span class="inicio__resaltado">{{hero.resaltado}}</span></h2>
+        <p class="inicio__descripcion">{{hero.descripcion}}</p>
+        <a href="#sobre-la-carrera" class="inicio__cta">{{hero.boton}}</a>
+    </div>
+
+    <div class="inicio__controles">
+        <button class="inicio__flecha" id="flecha-izq" aria-label="Anterior">‹</button>
+        <div class="inicio__dots" id="dots">
+            {{#each hero.imagenes}}
+            <span class="inicio__dot{{#if @first}} inicio__dot--activo{{/if}}" data-index="{{@index}}"></span>
+            {{/each}}
+        </div>
+        <button class="inicio__flecha" id="flecha-der" aria-label="Siguiente">›</button>
+    </div>
 </section>
+
+<section class="caminos" id="sobre-la-carrera">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{caminos.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{caminos.titulo}}</h2>
+    </div>
+
+    <div class="caminos__wrapper">
+        <button class="caminos__flecha" id="caminos-flecha-izq" aria-label="Anterior">‹</button>
+        <div class="caminos__carrusel" id="caminos-carrusel">
+            {{#each caminos.tarjetas}}
+            <a href="{{href}}" class="caminos__tarjeta">
+                <img src="{{imagen}}" alt="{{nombre}}" class="caminos__imagen">
+                <div class="caminos__info">
+                    <h3 class="caminos__nombre">{{nombre}}</h3>
+                    <p class="caminos__descripcion">{{texto}}</p>
+                    <span class="caminos__link">VER MÁS →</span>
+                </div>
+            </a>
+            {{/each}}
+        </div>
+        <button class="caminos__flecha" id="caminos-flecha-der" aria-label="Siguiente">›</button>
+    </div>
+    <div class="caminos__dots" id="caminos-dots"></div>
+</section>
+
+<section class="eje">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{eje.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{eje.titulo}}</h2>
+        <p class="eje__texto">{{eje.texto}}</p>
+    </div>
+    <div class="eje__pilares">
+        {{#each eje.pilares}}
+        <div class="eje__pilar">
+            <h3 class="eje__nombre">{{nombre}}</h3>
+            <p class="eje__descripcion">{{texto}}</p>
+        </div>
+        {{/each}}
+    </div>
+</section>
+
+<section class="decano">
+    <img src="{{decano.fondo}}" alt="{{decano.fondoAlt}}" class="decano__fondo">
+    <div class="decano__overlay"></div>
+    <div class="decano__tarjeta">
+        <img src="{{decano.perfil}}" alt="{{decano.perfilAlt}}" class="decano__perfil">
+        <div class="decano__texto">
+            <p class="decano__cita">{{decano.cita}}</p>
+            <p class="decano__autor"><strong>{{decano.autor}}</strong> · {{decano.cargo}}</p>
+        </div>
+    </div>
+</section>
+
+<section class="mapa">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{mapa.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{mapa.titulo}}</h2>
+        <p class="mapa__descripcion">{{mapa.descripcion}}</p>
+    </div>
+    <div class="mapa__leyenda" id="mapa-leyenda"></div>
+    <div class="mapa__contenedor" id="mapa" data-mapa="{{mapaJson}}"></div>
+</section>
+
+<section class="instagram">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{instagram.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{instagram.titulo}}</h2>
+    </div>
+
+    <div class="instagram__escenario" id="instagram-escenario">
+        {{#each instagram.publicaciones}}
+        <div class="instagram__tarjeta">
+            <blockquote class="instagram-media" data-instgrm-permalink="{{this}}?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"><a href="{{this}}">Ver publicación en Instagram</a></blockquote>
+        </div>
+        {{/each}}
+    </div>
+
+    <div class="instagram__controles">
+        <button class="instagram__flecha" id="instagram-flecha-izq" aria-label="Anterior">‹</button>
+        <button class="instagram__flecha" id="instagram-flecha-der" aria-label="Siguiente">›</button>
+    </div>
+
+    <div class="instagram__cta-wrapper">
+        <a href="{{instagram.perfil}}" target="_blank" rel="noopener" class="instagram__cta">Ver más en Instagram →</a>
+    </div>
+</section>
+
+<section class="descargas">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{descargas.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{descargas.titulo}}</h2>
+    </div>
+    <div class="descargas__grid">
+        {{#each descargas.archivos}}
+        <a href="{{href}}" class="descargas__tarjeta" download>
+            <div class="descargas__icono">PDF</div>
+            <div class="descargas__info">
+                <h3 class="descargas__nombre">{{nombre}}</h3>
+                <p class="descargas__descripcion">{{texto}}</p>
+            </div>
+        </a>
+        {{/each}}
+    </div>
+</section>
+
+<section class="cifras">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{cifras.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{cifras.titulo}}</h2>
+    </div>
+    <div class="cifras__grid">
+        {{#each cifras.items}}
+        <div class="cifras__item">
+            <span class="cifras__numero" data-hasta="{{hasta}}" data-sufijo="{{sufijo}}">0</span>
+            <p class="cifras__texto">{{texto}}</p>
+        </div>
+        {{/each}}
+    </div>
+</section>
+
+<section class="aliados">
+    <div class="seccion__encabezado">
+        <span class="seccion__etiqueta">{{aliados.etiqueta}}</span>
+        <h2 class="seccion__titulo">{{aliados.titulo}}</h2>
+    </div>
+    <div class="aliados__grid">
+        {{#each aliados.lista}}
+        <div class="aliados__tarjeta">
+            <img src="{{logo}}" alt="{{nombre}}" class="aliados__logo">
+        </div>
+        {{/each}}
+    </div>
+    <p class="aliados__nota">{{aliados.nota}}</p>
+</section>
+{{/with}}
 {{/Layout}}
