@@ -995,6 +995,26 @@ body:has(.plan) {
     .plan-curso__nombre {
       color: @texto-oscuro;
     }
+
+    .plan-curso__check {
+      cursor: not-allowed;
+
+      &:hover .plan-curso__aro {
+        border-color: fade(@texto-suave, 35%);
+        background: fade(@tarjeta-fondo, 80%);
+        color: transparent;
+      }
+
+      &:hover .plan-curso__check-icono {
+        opacity: 0;
+      }
+    }
+
+    .plan-curso__aro {
+      border-style: dashed;
+      border-color: fade(@texto-suave, 35%);
+      background: fade(@tarjeta-fondo, 80%);
+    }
   }
 
   &--aprobada {
@@ -1241,6 +1261,19 @@ body:has(.plan) {
       &:hover {
         border-color: @dorado;
         background: lighten(@dorado, 42%);
+      }
+    }
+
+    &--bloqueada,
+    &:disabled {
+      border-color: @tarjeta-borde;
+      background: @plan-superficie-bloqueada;
+      color: @texto-suave;
+      cursor: not-allowed;
+
+      &:hover {
+        border-color: @tarjeta-borde;
+        background: @plan-superficie-bloqueada;
       }
     }
   }

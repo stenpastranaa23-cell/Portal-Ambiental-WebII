@@ -11,9 +11,9 @@ test('la imagen de fondo del hero de plan de estudio existe en public/', () => {
   assert.ok(existsSync(resolve(raiz, 'public', resumen.heroImagen)), `no existe ${resumen.heroImagen}`);
 });
 
-test('el plan oficial tiene 71 asignaturas en 12 periodos y 214 creditos academicos', () => {
+test('el plan oficial tiene 72 asignaturas en 12 periodos y 214 creditos academicos', () => {
   assert.equal(periodos.length, 12);
-  assert.equal(resumen.totalAsignaturas, 71);
+  assert.equal(resumen.totalAsignaturas, 72);
   assert.equal(resumen.totalCreditos, 214);
   assert.equal(timeline.length, 13);
   assert.equal(practica.periodo, 13);
@@ -22,7 +22,7 @@ test('el plan oficial tiene 71 asignaturas en 12 periodos y 214 creditos academi
   const periodosSeis = periodos.filter((p) => p.esSeisColumnas).map((p) => p.romano);
   const periodosSiete = periodos.filter((p) => p.esSieteColumnas).map((p) => p.romano);
   const periodosOcho = periodos.filter((p) => p.esOchoColumnas).map((p) => p.romano);
-  assert.deepEqual(periodosSeis, ['I', 'V', 'VI', 'X']);
+  assert.deepEqual(periodosSeis, ['I', 'V', 'VI', 'X', 'XI']);
   assert.deepEqual(periodosSiete, ['III', 'IV']);
   assert.deepEqual(periodosOcho, ['II']);
 });
@@ -61,8 +61,17 @@ test('los requisitos oficiales coinciden con la malla curricular UNICAH', () => 
     ['ingenieria-hidraulica-ambiental', 'energia-ambiente']
   );
 
-  // Salto largo oficial: Etica Profesional (VI) -> Doctrina Social de la Iglesia (X).
+  // Salto largo oficial: Etica Profesional (VI) -> Doctrina Social de la Iglesia (X) -> Trabajo Educativo Social (XI).
   assert.equal(cursos.get('doctrina-social-iglesia').requisitoId, 'etica-profesional');
+  assert.deepEqual(
+    cursos.get('doctrina-social-iglesia').desbloquea.map((c) => c.id),
+    ['trabajo-educativo-social']
+  );
+  assert.equal(cursos.get('trabajo-educativo-social').periodo, 11);
+  assert.equal(cursos.get('trabajo-educativo-social').creditos, 0);
+  assert.equal(cursos.get('trabajo-educativo-social').creditosEtiqueta, 'Sin créditos');
+  assert.equal(cursos.get('trabajo-educativo-social').esTrabajoSocial, true);
+  assert.equal(cursos.get('trabajo-educativo-social').requisitoId, 'doctrina-social-iglesia');
 
   // Modulos de Lengua Externa I-IV (6 creditos, encadenados en periodos II-V) y los 4 seminarios sin creditos.
   assert.equal(cursos.get('seminario-iniciacion').periodo, 1);
@@ -112,7 +121,7 @@ test('los requisitos oficiales coinciden con la malla curricular UNICAH', () => 
 
 test('getPageContext entrega planEstudio y marca la pagina activa en el menu', () => {
   const ctx = getPageContext('/pagina-03-plan-estudio.html');
-  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 71);
+  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 72);
 
   const actuales = ctx.menu.flatMap((g) => g.enlaces).filter((e) => e.actual);
   assert.deepEqual(

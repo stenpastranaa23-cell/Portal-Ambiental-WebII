@@ -1,5 +1,5 @@
 // Datos oficiales del Plan de Estudio de Ingeniería Ambiental UNICAH.
-// Fuente: malla-curricular.pdf oficial (71 asignaturas: 60 de carrera + 4 niveles de lengua externa + 4 seminarios + 3 coprogramáticas en 12 períodos + Período XIII Práctica Profesional Supervisada).
+// Fuente: malla-curricular.pdf oficial (72 asignaturas: 60 de carrera + 4 niveles de lengua externa + 4 seminarios + 3 coprogramáticas + Trabajo Educativo Social en 12 períodos + Período XIII Práctica Profesional Supervisada).
 // Editar aquí actualiza automáticamente la página, contadores, requisitos y pruebas.
 
 const periodosBase = [
@@ -132,6 +132,13 @@ const periodosBase = [
       { id: 'evaluacion-impacto-ambiental-1', nombre: 'Evaluación de Impacto Ambiental I', creditos: 3 },
       { id: 'gestion-riesgo-vulnerabilidad', nombre: 'Gestión del Riesgo y Vulnerabilidad', creditos: 3 },
       { id: 'produccion-limpia', nombre: 'Producción Limpia', creditos: 3 },
+      {
+        id: 'trabajo-educativo-social',
+        nombre: 'Trabajo Educativo Social',
+        creditos: 0,
+        requisitoId: 'doctrina-social-iglesia',
+        esTrabajoSocial: true,
+      },
       { id: 'planeacion-diseno-modelo-calidad', nombre: 'Planeación y Diseño de un Modelo de Calidad', creditos: 3, requisitoId: 'control-estadistico-calidad' },
     ],
   },
@@ -156,6 +163,7 @@ const practicaBase = {
   creditos: null,
   esPractica: true,
   esCoprogramatica: false,
+  esTrabajoSocial: false,
   descripcion:
     'Etapa culminante de la carrera donde aplicas tus conocimientos de gestión, evaluación y diseño ambiental en un entorno institucional o productivo real.',
 };
@@ -226,6 +234,7 @@ export const periodos = periodosBase.map((periodo) => {
       periodoRomano: periodo.romano,
       esPractica: false,
       esCoprogramatica: Boolean(curso.esCoprogramatica),
+      esTrabajoSocial: Boolean(curso.esTrabajoSocial),
       requisitoId: requisito ? requisito.id : '',
       requisitoNombre: requisito ? requisito.nombre : '',
       requisitoPeriodo: requisito ? requisito.periodoRomano : '',
