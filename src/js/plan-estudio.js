@@ -3,6 +3,7 @@
 
 const STORAGE_KEY = 'plan-estudio-avance-v2';
 const LEGACY_STORAGE_KEY = 'plan-estudio-avance';
+const STORAGE_VISTA = 'plan-estudio-ambiental-vista-v1';
 const ANCHO_MINIMO_LINEAS = 1081;
 
 // Paleta editorial de alto contraste sobre fondo claro para flechas de clases aprobadas.
@@ -171,6 +172,29 @@ export function iniciarPlanEstudio() {
   let disparadorModal = null;
 
   const esAprobada = (id) => Boolean(avance[id]);
+
+  // ---------- Modo Lista / Mapa (mapa = malla de escritorio con scroll horizontal en pantallas chicas) ----------
+  const raizPlan = malla.closest('.plan');
+  const botonesVista = Array.from(document.querySelectorAll('.plan-vista__btn'));
+  let vistaPreferida = 'lista';
+  try {
+    vistaPreferida = localStorage.getItem(STORAGE_VISTA) === 'mapa' ? 'mapa' : 'lista';
+  } catch {
+    vistaPreferida = 'lista';
+  }
+
+  const esPantallaChica = () => window.innerWidth < ANCHO_MINIMO_LINEAS;
+  const esModoMapa = () => esPantallaChica() && vistaPreferida === 'mapa';
+  const lineasHabilitadas = () => !esPantallaChica() || esModoMapa();
+
+  function aplicarVista() {
+    raizPlan?.classList.toggle('plan--mapa', esModoMapa());
+    for (const boton of botonesVista) {
+      const activo = boton.dataset.vista === vistaPreferida;
+      boton.classList.toggle('plan-vista__btn--activo', activo);
+      boton.setAttribute('aria-pressed', String(activo));
+    }
+  }
 
   const academicasAprobadas = () =>
     tarjetas.filter((t) => t.dataset.practica !== 'true' && esAprobada(t.dataset.cursoId));
@@ -495,7 +519,7 @@ export function iniciarPlanEstudio() {
   function redibujarLineas(animarCursoId) {
     grupoLineas.replaceChildren();
 
-    if (window.innerWidth < ANCHO_MINIMO_LINEAS || malla.classList.contains('plan-malla--filtrada')) {
+    if (!lineasHabilitadas() || malla.classList.contains('plan-malla--filtrada')) {
       return;
     }
 
@@ -547,7 +571,7 @@ export function iniciarPlanEstudio() {
   function aplicarResaltadoCadena(cursoId) {
     cursoHoverId = cursoId;
 
-    if (!cursoId || window.innerWidth < ANCHO_MINIMO_LINEAS || malla.classList.contains('plan-malla--filtrada')) {
+    if (!cursoId || !lineasHabilitadas() || malla.classList.contains('plan-malla--filtrada')) {
       for (const tarjeta of tarjetas) {
         tarjeta.classList.remove('plan-curso--cadena', 'plan-curso--atenuada');
       }
@@ -680,6 +704,19 @@ export function iniciarPlanEstudio() {
     tarjeta.addEventListener('mouseleave', () => aplicarResaltadoCadena(null));
   }
 
+  for (const boton of botonesVista) {
+    boton.addEventListener('click', () => {
+      vistaPreferida = boton.dataset.vista === 'mapa' ? 'mapa' : 'lista';
+      try {
+        localStorage.setItem(STORAGE_VISTA, vistaPreferida);
+      } catch {
+        // Sin acceso a localStorage.
+      }
+      aplicarVista();
+      redibujarLineas(false);
+    });
+  }
+
   for (const boton of botonesFiltro) {
     boton.addEventListener('click', () => {
       filtroActivo = boton.dataset.filtro;
@@ -774,11 +811,15 @@ export function iniciarPlanEstudio() {
   let resizeTimer;
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => redibujarLineas(false), 140);
+    resizeTimer = window.setTimeout(() => {
+      aplicarVista();
+      redibujarLineas(false);
+    }, 140);
   });
 
   // Inicializacion
   registrarMarcadoresColores();
+  aplicarVista();
   actualizarEstadosTarjetas();
   aplicarFiltros();
   actualizarSombraSticky();

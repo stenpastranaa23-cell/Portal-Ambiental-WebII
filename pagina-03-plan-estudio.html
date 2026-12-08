@@ -67,6 +67,11 @@
                     </button>
                 </div>
 
+                <div class="plan-vista" role="group" aria-label="Modo de visualización">
+                    <button type="button" class="plan-vista__btn plan-vista__btn--activo" data-vista="lista" aria-pressed="true">Lista</button>
+                    <button type="button" class="plan-vista__btn" data-vista="mapa" aria-pressed="false">Mapa</button>
+                </div>
+
                 <div class="plan-filtros" role="group" aria-label="Filtrar asignaturas por estado">
                     <button type="button" class="plan-filtro plan-filtro--activo" data-filtro="todas" aria-pressed="true">
                         Todas <span class="plan-filtro__conteo" id="conteo-todas">{{resumen.totalAsignaturas}}</span>
@@ -118,6 +123,7 @@
         </div>
     </section>
 
+    <div class="plan-mapa-scroll" id="plan-mapa-scroll">
     <div
         class="plan-malla"
         id="plan-malla"
@@ -173,6 +179,7 @@
             <p class="plan-malla__vacio-texto" id="plan-vacio-texto">No se encontraron asignaturas con ese filtro.</p>
             <button type="button" class="plan-malla__vacio-btn" id="plan-vacio-limpiar">Ver todas las asignaturas</button>
         </div>
+    </div>
     </div>
 </div>
 

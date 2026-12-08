@@ -1271,6 +1271,96 @@ body:has(.plan) {
   }
 }
 
+// ---------- Selector Lista / Mapa (solo pantallas sin lineas de escritorio) ----------
+.plan-vista {
+  display: none;
+  padding: 3px;
+  border: 1px solid @tarjeta-borde;
+  border-radius: 999px;
+  background: @blanco;
+
+  &__btn {
+    .plan-pildora();
+    padding: 5px 14px;
+    border: none;
+    background: transparent;
+    color: @texto-oscuro;
+    font-size: 0.8rem;
+    cursor: pointer;
+    .plan-transicion();
+
+    &--activo {
+      background: @verde-oscuro;
+      color: @blanco;
+    }
+  }
+}
+
+@media (max-width: @plan-tablet) {
+  .plan-vista {
+    display: inline-flex;
+  }
+}
+
+// ---------- Modo Mapa: reproduce la malla de escritorio con scroll horizontal ----------
+.plan--mapa {
+  .plan-mapa-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .plan-malla {
+    width: 1240px;
+    max-width: none;
+    padding: 12px 32px 72px;
+  }
+
+  .plan-malla__lineas {
+    display: block;
+  }
+
+  .plan-periodo {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px 18px;
+
+    &--practica {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .plan-periodo__cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .plan-periodo--practica .plan-periodo__cabecera {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .plan-periodo__romano {
+    font-size: 1.85rem;
+  }
+
+  .plan-periodo__cursos {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .plan-periodo__cursos--practica {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-curso {
+    min-height: 108px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .plan *,
   .plan-modal * {
