@@ -1,0 +1,700 @@
+// Interactividad del Plan de Estudio: progreso persistente, filtros dinamicos,
+// buscador, timeline sticky, cadena de requisitos en SVG y modal accesible.
+
+const STORAGE_KEY = 'plan-estudio-avance-v2';
+const LEGACY_STORAGE_KEY = 'plan-estudio-avance';
+const ANCHO_MINIMO_LINEAS = 1081;
+
+const normalizarTexto = (texto) =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+function leerAvance(cursosPorLegacy) {
+  try {
+    const guardado = localStorage.getItem(STORAGE_KEY);
+    if (guardado) return JSON.parse(guardado);
+
+    // Migra progreso anterior de Web I ("1-Español": true) si existe.
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      const anterior = JSON.parse(legacy);
+      const migrado = {};
+      for (const [clave, valor] of Object.entries(anterior)) {
+        if (valor && cursosPorLegacy.has(clave)) {
+          migrado[cursosPorLegacy.get(clave)] = true;
+        }
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrado));
+      return migrado;
+    }
+  } catch {
+    return {};
+  }
+  return {};
+}
+
+function guardarAvance(avance) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(avance));
+  } catch {
+    // Sin acceso a localStorage (navegacion privada estricta).
+  }
+}
+
+export function iniciarPlanEstudio() {
+  const malla = document.getElementById('plan-malla');
+  if (!malla) return;
+
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 60;
+  const totalCreditos = Number(malla.dataset.totalCreditos) || 190;
+
+  const controles = document.getElementById('plan-controles');
+  const barraRol = document.getElementById('plan-barra-rol');
+  const barraFill = document.getElementById('plan-barra-fill');
+  const porcentajeEl = document.getElementById('plan-porcentaje');
+  const detalleEl = document.getElementById('plan-avance-detalle');
+  const botonReiniciar = document.getElementById('plan-reiniciar');
+
+  const inputBusqueda = document.getElementById('plan-busqueda');
+  const botonLimpiarBusqueda = document.getElementById('plan-busqueda-limpiar');
+  const botonesFiltro = Array.from(document.querySelectorAll('.plan-filtro'));
+  const filtroAprobadas = document.getElementById('filtro-aprobadas');
+  const conteoTodas = document.getElementById('conteo-todas');
+  const conteoDisponibles = document.getElementById('conteo-disponibles');
+  const conteoAprobadas = document.getElementById('conteo-aprobadas');
+
+  const timelineFill = document.getElementById('plan-timeline-fill');
+  const puntosTimeline = Array.from(document.querySelectorAll('.plan-timeline__punto'));
+  const seccionesPeriodo = Array.from(document.querySelectorAll('.plan-periodo'));
+
+  const grupoLineas = document.getElementById('plan-lineas-grupo');
+  const estadoVacio = document.getElementById('plan-vacio');
+  const estadoVacioTexto = document.getElementById('plan-vacio-texto');
+  const botonVacioLimpiar = document.getElementById('plan-vacio-limpiar');
+
+  const modal = document.getElementById('plan-modal');
+  const modalDialogo = modal.querySelector('.plan-modal__dialogo');
+  const modalCerrar = document.getElementById('plan-modal-cerrar');
+  const modalPeriodo = document.getElementById('plan-modal-periodo');
+  const modalEstado = document.getElementById('plan-modal-estado');
+  const modalNombre = document.getElementById('plan-modal-nombre');
+  const modalCreditos = document.getElementById('plan-modal-creditos');
+  const modalRequisito = document.getElementById('plan-modal-requisito');
+  const modalBloqueDesbloquea = document.getElementById('plan-modal-bloque-desbloquea');
+  const modalDesbloquea = document.getElementById('plan-modal-desbloquea');
+  const modalToggle = document.getElementById('plan-modal-toggle');
+
+  const tarjetas = Array.from(malla.querySelectorAll('.plan-curso'));
+  const tarjetaPorId = new Map();
+  const cursosPorLegacy = new Map();
+  const relaciones = [];
+  const dependientesPorId = new Map();
+
+  for (const tarjeta of tarjetas) {
+    const id = tarjeta.dataset.cursoId;
+    const nombre = tarjeta.dataset.nombre;
+    const periodo = Number(tarjeta.dataset.periodo);
+    const reqId = tarjeta.dataset.requisitoId || '';
+
+    tarjetaPorId.set(id, tarjeta);
+    cursosPorLegacy.set(`${periodo}-${nombre}`, id);
+
+    if (reqId) {
+      relaciones.push({ desde: reqId, hacia: id });
+      if (!dependientesPorId.has(reqId)) dependientesPorId.set(reqId, []);
+      dependientesPorId.get(reqId).push(id);
+    }
+  }
+
+  let avance = leerAvance(cursosPorLegacy);
+  let filtroActivo = 'todas';
+  let textoBusqueda = '';
+  let cursoHoverId = null;
+  let cursoModalId = null;
+  let disparadorModal = null;
+
+  const esAprobada = (id) => Boolean(avance[id]);
+
+  const academicasAprobadas = () =>
+    tarjetas.filter((t) => t.dataset.practica !== 'true' && esAprobada(t.dataset.cursoId));
+
+  const esDisponible = (tarjeta) => {
+    const id = tarjeta.dataset.cursoId;
+    if (esAprobada(id)) return false;
+
+    if (tarjeta.dataset.practica === 'true') {
+      return academicasAprobadas().length >= totalAsignaturas;
+    }
+
+    const reqId = tarjeta.dataset.requisitoId;
+    return !reqId || esAprobada(reqId);
+  };
+
+  // Obtiene toda la cadena de ancestros y descendientes de un curso para resaltar relaciones.
+  function obtenerCadena(cursoId) {
+    const nodos = new Set([cursoId]);
+    const aristas = new Set();
+
+    let actual = cursoId;
+    while (actual) {
+      const tarjeta = tarjetaPorId.get(actual);
+      const req = tarjeta?.dataset.requisitoId;
+      if (!req || nodos.has(req)) break;
+      nodos.add(req);
+      aristas.add(`${req}->${actual}`);
+      actual = req;
+    }
+
+    const cola = [cursoId];
+    while (cola.length > 0) {
+      const origen = cola.shift();
+      for (const destino of dependientesPorId.get(origen) || []) {
+        aristas.add(`${origen}->${destino}`);
+        if (!nodos.has(destino)) {
+          nodos.add(destino);
+          cola.push(destino);
+        }
+      }
+    }
+
+    return { nodos, aristas };
+  }
+
+  function actualizarEstadosTarjetas() {
+    let disponibles = 0;
+    let aprobadas = 0;
+    let creditosAprobados = 0;
+
+    for (const tarjeta of tarjetas) {
+      const id = tarjeta.dataset.cursoId;
+      const esPractica = tarjeta.dataset.practica === 'true';
+      const aprobada = esAprobada(id);
+      const disponible = esDisponible(tarjeta);
+      const bloqueada = !aprobada && !disponible;
+
+      tarjeta.classList.toggle('plan-curso--aprobada', aprobada);
+      tarjeta.classList.toggle('plan-curso--disponible', disponible);
+      tarjeta.classList.toggle('plan-curso--bloqueada', bloqueada);
+
+      const botonCheck = tarjeta.querySelector('.plan-curso__check');
+      botonCheck.setAttribute('aria-pressed', String(aprobada));
+      botonCheck.setAttribute(
+        'aria-label',
+        aprobada ? `Quitar ${tarjeta.dataset.nombre} de aprobadas` : `Marcar ${tarjeta.dataset.nombre} como aprobada`
+      );
+
+      if (!esPractica) {
+        if (aprobada) {
+          aprobadas += 1;
+          creditosAprobados += Number(tarjeta.dataset.creditos) || 0;
+        } else if (disponible) {
+          disponibles += 1;
+        }
+      }
+    }
+
+    const practicaAprobada = esAprobada('practica-profesional-supervisada');
+    const practicaDisponible = esDisponible(tarjetaPorId.get('practica-profesional-supervisada'));
+    const totalAprobadasFiltro = aprobadas + (practicaAprobada ? 1 : 0);
+    const totalDisponiblesFiltro = disponibles + (practicaDisponible ? 1 : 0);
+    const hayAprobadas = totalAprobadasFiltro > 0;
+    const porcentaje = Math.round((creditosAprobados / totalCreditos) * 100);
+
+    barraFill.style.width = `${porcentaje}%`;
+    barraRol.setAttribute('aria-valuenow', String(porcentaje));
+    porcentajeEl.textContent = `${porcentaje}%`;
+    detalleEl.textContent = `${aprobadas}/${totalAsignaturas} asignaturas · ${creditosAprobados}/${totalCreditos} créditos`;
+
+    // Controles dinamicos: Reiniciar y filtro Aprobadas aparecen al marcar al menos 1 clase.
+    botonReiniciar.hidden = !hayAprobadas;
+    filtroAprobadas.hidden = !hayAprobadas;
+    if (!hayAprobadas && filtroActivo === 'aprobadas') {
+      filtroActivo = 'todas';
+      sincronizarBotonesFiltro();
+    }
+
+    conteoTodas.textContent = String(tarjetas.length);
+    conteoDisponibles.textContent = String(totalDisponiblesFiltro);
+    conteoAprobadas.textContent = String(totalAprobadasFiltro);
+
+    actualizarTimeline();
+  }
+
+  function actualizarTimeline() {
+    let ultimoCompletado = 0;
+
+    for (const seccion of seccionesPeriodo) {
+      const numero = Number(seccion.dataset.semestre);
+      const punto = puntosTimeline.find((p) => Number(p.dataset.semestre) === numero);
+      if (!punto) continue;
+
+      const cursosSeccion = Array.from(seccion.querySelectorAll('.plan-curso'));
+      const completo = cursosSeccion.length > 0 && cursosSeccion.every((c) => esAprobada(c.dataset.cursoId));
+
+      punto.classList.toggle('plan-timeline__punto--completado', completo);
+      if (completo) ultimoCompletado = numero;
+    }
+
+    const totalPasos = Math.max(1, puntosTimeline.length - 1);
+    const porcentajeLinea = ultimoCompletado > 0 ? ((ultimoCompletado - 1) / totalPasos) * 100 : 0;
+    timelineFill.style.width = `${Math.max(0, Math.min(100, porcentajeLinea))}%`;
+  }
+
+  function sincronizarBotonesFiltro() {
+    for (const boton of botonesFiltro) {
+      const activo = boton.dataset.filtro === filtroActivo;
+      boton.classList.toggle('plan-filtro--activo', activo);
+      boton.setAttribute('aria-pressed', String(activo));
+    }
+  }
+
+  function aplicarFiltros() {
+    const termino = normalizarTexto(textoBusqueda);
+    const hayFiltroActivo = filtroActivo !== 'todas' || termino.length > 0;
+    malla.classList.toggle('plan-malla--filtrada', hayFiltroActivo);
+
+    let visiblesTotales = 0;
+
+    for (const seccion of seccionesPeriodo) {
+      const cursosSeccion = Array.from(seccion.querySelectorAll('.plan-curso'));
+      let visiblesEnPeriodo = 0;
+
+      for (const tarjeta of cursosSeccion) {
+        const id = tarjeta.dataset.cursoId;
+        const nombreNormalizado = normalizarTexto(tarjeta.dataset.nombre);
+        const requisitoNormalizado = normalizarTexto(tarjeta.dataset.requisitoNombre);
+
+        const coincideTexto = !termino || nombreNormalizado.includes(termino) || requisitoNormalizado.includes(termino);
+        let coincideEstado = true;
+
+        if (filtroActivo === 'disponibles') {
+          coincideEstado = esDisponible(tarjeta);
+        } else if (filtroActivo === 'aprobadas') {
+          coincideEstado = esAprobada(id);
+        }
+
+        const visible = coincideTexto && coincideEstado;
+        tarjeta.classList.toggle('plan-curso--oculta', !visible);
+        if (visible) {
+          visiblesEnPeriodo += 1;
+          visiblesTotales += 1;
+        }
+      }
+
+      seccion.classList.toggle('plan-periodo--oculto', visiblesEnPeriodo === 0);
+    }
+
+    if (visiblesTotales === 0) {
+      estadoVacio.hidden = false;
+      estadoVacioTexto.textContent = termino
+        ? `No hay asignaturas que coincidan con "${textoBusqueda.trim()}".`
+        : 'No hay asignaturas en esta categoría con tu avance actual.';
+    } else {
+      estadoVacio.hidden = true;
+    }
+
+    redibujarLineas(false);
+  }
+
+  // ---------- Lineas SVG de requisitos (desktop, usando <defs> intacto) ----------
+  // Convierte una polilinea ortogonal en un path con esquinas redondeadas limpias.
+  function construirPathRedondeado(puntos, radioBase = 8) {
+    if (puntos.length < 2) return '';
+    let d = `M ${puntos[0].x.toFixed(1)} ${puntos[0].y.toFixed(1)}`;
+
+    for (let i = 1; i < puntos.length - 1; i += 1) {
+      const anterior = puntos[i - 1];
+      const actual = puntos[i];
+      const siguiente = puntos[i + 1];
+
+      const dx1 = actual.x - anterior.x;
+      const dy1 = actual.y - anterior.y;
+      const dx2 = siguiente.x - actual.x;
+      const dy2 = siguiente.y - actual.y;
+
+      const len1 = Math.hypot(dx1, dy1);
+      const len2 = Math.hypot(dx2, dy2);
+      if (len1 < 0.5 || len2 < 0.5) continue;
+
+      const r = Math.min(radioBase, len1 / 2, len2 / 2);
+      const p1x = actual.x - (dx1 / len1) * r;
+      const p1y = actual.y - (dy1 / len1) * r;
+      const p2x = actual.x + (dx2 / len2) * r;
+      const p2y = actual.y + (dy2 / len2) * r;
+
+      d += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${actual.x.toFixed(1)} ${actual.y.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
+    }
+
+    const ultimo = puntos[puntos.length - 1];
+    d += ` L ${ultimo.x.toFixed(1)} ${ultimo.y.toFixed(1)}`;
+    return d;
+  }
+
+  function obtenerIndiceColumna(tarjeta) {
+    const lista = Array.from(tarjeta.parentElement.children);
+    return Math.max(0, lista.indexOf(tarjeta));
+  }
+
+  function crearRutaOrtogonal(origenEl, destinoEl) {
+    const mallaRect = malla.getBoundingClientRect();
+    const oRect = origenEl.getBoundingClientRect();
+    const dRect = destinoEl.getBoundingClientRect();
+
+    const salidaX = oRect.left + oRect.width / 2 - mallaRect.left;
+    const salidaY = oRect.bottom - mallaRect.top;
+    const entradaX = dRect.left + dRect.width / 2 - mallaRect.left;
+    const entradaY = dRect.top - mallaRect.top - 1;
+
+    const semOrigen = Number(origenEl.dataset.periodo);
+    const semDestino = Number(destinoEl.dataset.periodo);
+    const distancia = Math.abs(semDestino - semOrigen);
+
+    // Misma columna y periodos consecutivos -> linea recta directa.
+    if (distancia <= 1 && Math.abs(salidaX - entradaX) < 16) {
+      return `M ${salidaX.toFixed(1)} ${salidaY.toFixed(1)} L ${entradaX.toFixed(1)} ${entradaY.toFixed(1)}`;
+    }
+
+    // Periodos consecutivos con cambio de columna -> quiebre suave en la mitad del espacio libre.
+    if (distancia <= 1) {
+      const colOrigen = obtenerIndiceColumna(origenEl);
+      const colDestino = obtenerIndiceColumna(destinoEl);
+      const saltoColumnas = Math.abs(colDestino - colOrigen);
+      // Desplaza el nivel horizontal para evitar choques y dejar tramo vertical limpio antes de la punta.
+      const factor = saltoColumnas >= 2 ? 0.34 : 0.42;
+      const mitadY = salidaY + (entradaY - salidaY) * factor;
+
+      return construirPathRedondeado([
+        { x: salidaX, y: salidaY },
+        { x: salidaX, y: mitadY },
+        { x: entradaX, y: mitadY },
+        { x: entradaX, y: entradaY },
+      ]);
+    }
+
+    // Saltos largos (2+ periodos): usa el corredor libre izquierdo (cols 1-3) o derecho (cols 4-5).
+    const seccionOrigen = origenEl.closest('.plan-periodo');
+    const seccionDestino = destinoEl.closest('.plan-periodo');
+    const secOrigenRect = seccionOrigen.getBoundingClientRect();
+    const secDestinoRect = seccionDestino.getBoundingClientRect();
+    const cabeceraRect = seccionOrigen.querySelector('.plan-periodo__cabecera').getBoundingClientRect();
+    const cursosRect = seccionOrigen.querySelector('.plan-periodo__cursos').getBoundingClientRect();
+
+    const colOrigen = obtenerIndiceColumna(origenEl);
+    const usaLadoDerecho = colOrigen >= 3;
+
+    let canalX;
+    if (usaLadoDerecho) {
+      // Corredor limpio a la derecha de la columna 5 (ej. Etica Profesional VI -> Doctrina Social X).
+      canalX = cursosRect.right - mallaRect.left + 14;
+    } else {
+      // Corredor libre exacto entre la cabecera romana y la columna 1, con carriles separados por origen.
+      const centroCorredor = (cabeceraRect.right + cursosRect.left) / 2 - mallaRect.left;
+      const carril = semOrigen <= 2 ? -3.5 : 3.5;
+      canalX = centroCorredor + carril;
+    }
+
+    // Quiebres en el espacio entre filas de periodo para dejar ~24px de entrada vertical limpia antes de la flecha.
+    const ySalida = secOrigenRect.bottom - mallaRect.top - 5;
+    const yEntrada = secDestinoRect.top - mallaRect.top - 5;
+
+    return construirPathRedondeado([
+      { x: salidaX, y: salidaY },
+      { x: salidaX, y: ySalida },
+      { x: canalX, y: ySalida },
+      { x: canalX, y: yEntrada },
+      { x: entradaX, y: yEntrada },
+      { x: entradaX, y: entradaY },
+    ]);
+  }
+
+  function redibujarLineas(animarCursoId) {
+    grupoLineas.replaceChildren();
+
+    if (window.innerWidth < ANCHO_MINIMO_LINEAS || malla.classList.contains('plan-malla--filtrada')) {
+      return;
+    }
+
+    const cadenaHover = cursoHoverId ? obtenerCadena(cursoHoverId) : null;
+
+    for (const { desde, hacia } of relaciones) {
+      const aprobada = esAprobada(desde);
+      const claveArista = `${desde}->${hacia}`;
+      const esParteDeHover = Boolean(cadenaHover?.aristas.has(claveArista));
+
+      if (!aprobada && !esParteDeHover) continue;
+
+      const origenEl = tarjetaPorId.get(desde);
+      const destinoEl = tarjetaPorId.get(hacia);
+      if (!origenEl || !destinoEl) continue;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', crearRutaOrtogonal(origenEl, destinoEl));
+
+      const clases = ['plan-malla__linea'];
+      let marcador = 'url(#plan-flecha-base)';
+
+      if (esParteDeHover) {
+        clases.push('plan-malla__linea--activa');
+        marcador = 'url(#plan-flecha-activa)';
+      } else if (aprobada) {
+        clases.push('plan-malla__linea--aprobada');
+        marcador = 'url(#plan-flecha-aprobada)';
+        if (cadenaHover) clases.push('plan-malla__linea--atenuada');
+      }
+
+      path.setAttribute('class', clases.join(' '));
+      path.setAttribute('marker-end', marcador);
+      grupoLineas.appendChild(path);
+
+      if (animarCursoId && animarCursoId === desde) {
+        const longitud = path.getTotalLength();
+        path.style.setProperty('--longitud-linea', String(longitud));
+        path.style.strokeDasharray = String(longitud);
+        path.style.strokeDashoffset = String(longitud);
+        path.getBoundingClientRect();
+        path.classList.add('plan-malla__linea--animando');
+      }
+    }
+  }
+
+  function aplicarResaltadoCadena(cursoId) {
+    cursoHoverId = cursoId;
+
+    if (!cursoId || window.innerWidth < ANCHO_MINIMO_LINEAS || malla.classList.contains('plan-malla--filtrada')) {
+      for (const tarjeta of tarjetas) {
+        tarjeta.classList.remove('plan-curso--cadena', 'plan-curso--atenuada');
+      }
+      redibujarLineas(false);
+      return;
+    }
+
+    const { nodos, aristas } = obtenerCadena(cursoId);
+    if (aristas.size === 0) {
+      cursoHoverId = null;
+      return;
+    }
+
+    for (const tarjeta of tarjetas) {
+      const id = tarjeta.dataset.cursoId;
+      const enCadena = nodos.has(id);
+      tarjeta.classList.toggle('plan-curso--cadena', enCadena && id !== cursoId);
+      tarjeta.classList.toggle('plan-curso--atenuada', !enCadena);
+    }
+
+    redibujarLineas(false);
+  }
+
+  // ---------- Modal accesible ----------
+  function refrescarModal(tarjeta) {
+    const id = tarjeta.dataset.cursoId;
+    const esPractica = tarjeta.dataset.practica === 'true';
+    const aprobada = esAprobada(id);
+    const disponible = esDisponible(tarjeta);
+
+    modalPeriodo.textContent = esPractica
+      ? `Período ${tarjeta.dataset.periodoRomano} · Culminación`
+      : `Período ${tarjeta.dataset.periodoRomano}`;
+
+    modalEstado.className = 'plan-modal__estado';
+    if (aprobada) {
+      modalEstado.textContent = 'Aprobada';
+      modalEstado.classList.add('plan-modal__estado--aprobada');
+    } else if (disponible) {
+      modalEstado.textContent = 'Disponible';
+    } else {
+      modalEstado.textContent = 'Requiere previa';
+      modalEstado.classList.add('plan-modal__estado--bloqueada');
+    }
+
+    modalNombre.textContent = tarjeta.dataset.nombre;
+    modalCreditos.textContent = esPractica
+      ? 'Etapa final del plan académico'
+      : `${tarjeta.dataset.creditos} créditos académicos`;
+
+    modalRequisito.replaceChildren();
+    const reqId = tarjeta.dataset.requisitoId;
+    const reqNombre = tarjeta.dataset.requisitoNombre;
+
+    if (reqId && reqNombre) {
+      const etiquetaReq = document.createElement('span');
+      etiquetaReq.className = 'plan-modal__chip';
+      etiquetaReq.textContent = `${reqNombre} (Período ${tarjeta.dataset.requisitoPeriodo})`;
+      modalRequisito.appendChild(etiquetaReq);
+    } else if (reqNombre) {
+      modalRequisito.textContent = reqNombre;
+    } else {
+      modalRequisito.textContent = 'Sin requisito previo';
+    }
+
+    const desbloquea = JSON.parse(tarjeta.dataset.desbloquea || '[]');
+    modalDesbloquea.replaceChildren();
+
+    if (desbloquea.length > 0) {
+      modalBloqueDesbloquea.hidden = false;
+      for (const item of desbloquea) {
+        const chip = document.createElement('span');
+        chip.className = 'plan-modal__chip';
+        chip.textContent = `${item.nombre} (${item.periodoRomano})`;
+        modalDesbloquea.appendChild(chip);
+      }
+    } else {
+      modalBloqueDesbloquea.hidden = true;
+    }
+
+    modalToggle.textContent = aprobada ? 'Quitar de aprobadas' : 'Marcar como aprobada';
+    modalToggle.classList.toggle('plan-modal__toggle--aprobada', aprobada);
+  }
+
+  function abrirModal(tarjeta, disparador) {
+    cursoModalId = tarjeta.dataset.cursoId;
+    disparadorModal = disparador || null;
+    refrescarModal(tarjeta);
+    modal.hidden = false;
+    modalDialogo.focus();
+  }
+
+  function cerrarModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    cursoModalId = null;
+    if (disparadorModal) {
+      disparadorModal.focus();
+      disparadorModal = null;
+    }
+  }
+
+  function alternarAprobacion(cursoId) {
+    if (esAprobada(cursoId)) {
+      delete avance[cursoId];
+    } else {
+      avance[cursoId] = true;
+    }
+
+    guardarAvance(avance);
+    actualizarEstadosTarjetas();
+    aplicarFiltros();
+    redibujarLineas(esAprobada(cursoId) ? cursoId : false);
+
+    if (cursoModalId && tarjetaPorId.has(cursoModalId)) {
+      refrescarModal(tarjetaPorId.get(cursoModalId));
+    }
+  }
+
+  // ---------- Eventos ----------
+  for (const tarjeta of tarjetas) {
+    const id = tarjeta.dataset.cursoId;
+    const trigger = tarjeta.querySelector('.plan-curso__trigger');
+    const check = tarjeta.querySelector('.plan-curso__check');
+
+    trigger.addEventListener('click', () => abrirModal(tarjeta, trigger));
+    check.addEventListener('click', () => alternarAprobacion(id));
+
+    tarjeta.addEventListener('mouseenter', () => aplicarResaltadoCadena(id));
+    tarjeta.addEventListener('mouseleave', () => aplicarResaltadoCadena(null));
+  }
+
+  for (const boton of botonesFiltro) {
+    boton.addEventListener('click', () => {
+      filtroActivo = boton.dataset.filtro;
+      sincronizarBotonesFiltro();
+      aplicarFiltros();
+    });
+  }
+
+  inputBusqueda.addEventListener('input', () => {
+    textoBusqueda = inputBusqueda.value;
+    botonLimpiarBusqueda.hidden = textoBusqueda.length === 0;
+    aplicarFiltros();
+  });
+
+  botonLimpiarBusqueda.addEventListener('click', () => {
+    textoBusqueda = '';
+    inputBusqueda.value = '';
+    botonLimpiarBusqueda.hidden = true;
+    aplicarFiltros();
+    inputBusqueda.focus();
+  });
+
+  botonVacioLimpiar.addEventListener('click', () => {
+    filtroActivo = 'todas';
+    textoBusqueda = '';
+    inputBusqueda.value = '';
+    botonLimpiarBusqueda.hidden = true;
+    sincronizarBotonesFiltro();
+    aplicarFiltros();
+  });
+
+  botonReiniciar.addEventListener('click', () => {
+    avance = {};
+    guardarAvance(avance);
+    actualizarEstadosTarjetas();
+    aplicarFiltros();
+  });
+
+  for (const punto of puntosTimeline) {
+    punto.addEventListener('click', () => {
+      const numero = punto.dataset.semestre;
+      const seccion = document.querySelector(`.plan-periodo[data-semestre="${numero}"]`);
+      if (!seccion) return;
+
+      if (seccion.classList.contains('plan-periodo--oculto')) {
+        filtroActivo = 'todas';
+        textoBusqueda = '';
+        inputBusqueda.value = '';
+        botonLimpiarBusqueda.hidden = true;
+        sincronizarBotonesFiltro();
+        aplicarFiltros();
+      }
+
+      seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  modalCerrar.addEventListener('click', cerrarModal);
+  modal.addEventListener('click', (evento) => {
+    if (evento.target === modal) cerrarModal();
+  });
+  modalToggle.addEventListener('click', () => {
+    if (cursoModalId) alternarAprobacion(cursoModalId);
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !modal.hidden) cerrarModal();
+  });
+
+  // Sombra sutil cuando la barra sticky se despega del hero.
+  const actualizarSombraSticky = () => {
+    if (!controles) return;
+    controles.classList.toggle('plan-controles--fijado', controles.getBoundingClientRect().top <= 1);
+  };
+  window.addEventListener('scroll', actualizarSombraSticky, { passive: true });
+
+  // Marca en el timeline el periodo visible al hacer scroll.
+  if ('IntersectionObserver' in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        const visible = entradas.find((e) => e.isIntersecting);
+        if (!visible) return;
+        const numero = visible.target.dataset.semestre;
+        for (const punto of puntosTimeline) {
+          punto.classList.toggle('plan-timeline__punto--activo', punto.dataset.semestre === numero);
+        }
+      },
+      { rootMargin: '-28% 0px -60% 0px', threshold: 0.05 }
+    );
+    for (const seccion of seccionesPeriodo) observador.observe(seccion);
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => redibujarLineas(false), 140);
+  });
+
+  // Inicializacion
+  actualizarEstadosTarjetas();
+  aplicarFiltros();
+  actualizarSombraSticky();
+}

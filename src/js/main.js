@@ -3,6 +3,8 @@
 
 import { iniciarCarga } from './loader.js';
 import { iniciarMenu } from './menu.js';
+import { iniciarPlanEstudio } from './plan-estudio.js';
 
 iniciarCarga();
 iniciarMenu();
+iniciarPlanEstudio();
