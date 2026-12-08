@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import getPageContext from '../src/data/index.js';
 import { periodos, practica, resumen, timeline } from '../src/data/plan-estudio.js';
+
+const raiz = resolve(import.meta.dirname, '..');
+
+test('la imagen de fondo del hero de plan de estudio existe en public/', () => {
+  assert.ok(existsSync(resolve(raiz, 'public', resumen.heroImagen)), `no existe ${resumen.heroImagen}`);
+});
 
 test('el plan oficial tiene 60 asignaturas en 12 periodos y 190 creditos academicos', () => {
   assert.equal(periodos.length, 12);

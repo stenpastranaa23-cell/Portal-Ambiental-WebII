@@ -67,14 +67,34 @@ body:has(.plan) {
 // ---------- Hero ----------
 .plan-hero {
   position: relative;
+  overflow: hidden;
   padding: 132px 40px 52px;
-  background:
-    radial-gradient(circle at 82% 20%, fade(@resaltado, 13%), transparent 52%),
-    radial-gradient(circle at 14% 88%, fade(@dorado, 10%), transparent 48%),
-    @verde-oscuro;
+  background: @verde-oscuro;
   color: @blanco;
 
+  &__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+    filter: saturate(0.86) contrast(1.04);
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse at 50% 40%, fade(@verde-oscuro, 58%) 0%, fade(@verde-oscuro, 82%) 100%),
+      linear-gradient(180deg, fade(@verde-oscuro, 74%) 0%, fade(@verde-oscuro, 56%) 46%, fade(@verde-oscuro, 88%) 100%);
+  }
+
   &__interior {
+    position: relative;
+    z-index: 2;
     max-width: 1180px;
     margin: 0 auto;
     text-align: center;
@@ -87,6 +107,7 @@ body:has(.plan) {
     line-height: 0.96;
     letter-spacing: -0.01em;
     color: @blanco;
+    text-shadow: 0 2px 14px fade(#000, 35%);
   }
 
   &__descripcion {
@@ -94,7 +115,8 @@ body:has(.plan) {
     margin: 14px auto 0;
     font-size: clamp(0.98rem, 1.4vw, 1.08rem);
     line-height: 1.65;
-    color: fade(@blanco, 86%);
+    color: fade(@blanco, 92%);
+    text-shadow: 0 1px 8px fade(#000, 35%);
   }
 
   &__cifras {
@@ -103,7 +125,7 @@ body:has(.plan) {
     max-width: 860px;
     margin: 34px auto 0;
     padding-top: 24px;
-    border-top: 1px solid fade(@blanco, 16%);
+    border-top: 1px solid fade(@blanco, 22%);
   }
 
   &__cifra {
@@ -112,7 +134,7 @@ body:has(.plan) {
     align-items: center;
     gap: 4px;
     padding: 0 16px;
-    border-right: 1px solid fade(@blanco, 14%);
+    border-right: 1px solid fade(@blanco, 18%);
 
     &:last-child {
       border-right: none;
@@ -125,12 +147,14 @@ body:has(.plan) {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     color: @plan-dorado-claro;
+    text-shadow: 0 1px 10px fade(#000, 38%);
   }
 
   &__cifra-etiqueta {
     font-size: 0.78rem;
     letter-spacing: 0.04em;
-    color: fade(@blanco, 78%);
+    color: fade(@blanco, 86%);
+    text-shadow: 0 1px 6px fade(#000, 35%);
   }
 }
 
@@ -665,7 +689,7 @@ body:has(.plan) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 5px;
     padding-top: 4px;
   }
 
@@ -686,8 +710,9 @@ body:has(.plan) {
   }
 
   &__creditos {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: @texto-suave;
   }
 
@@ -1128,7 +1153,7 @@ body:has(.plan) {
   }
 
   .plan-periodo {
-    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-columns: 86px minmax(0, 1fr);
 
     &--practica {
       grid-template-columns: 1fr;

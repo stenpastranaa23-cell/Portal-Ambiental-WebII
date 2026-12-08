@@ -2,6 +2,8 @@
 {{#with planEstudio}}
 <div class="plan">
     <section class="plan-hero">
+        <img src="{{resumen.heroImagen}}" alt="" aria-hidden="true" class="plan-hero__fondo" fetchpriority="high">
+        <div class="plan-hero__overlay" aria-hidden="true"></div>
         <div class="plan-hero__interior">
             <h1 class="plan-hero__titulo">{{resumen.titulo}}</h1>
             <p class="plan-hero__descripcion">{{resumen.descripcion}}</p>
@@ -141,9 +143,8 @@
         {{#each periodos}}
         <section class="plan-periodo" data-semestre="{{numero}}" aria-labelledby="periodo-titulo-{{numero}}">
             <header class="plan-periodo__cabecera">
-                <h2 class="plan-periodo__romano" id="periodo-titulo-{{numero}}">{{romano}}</h2>
-                <span class="plan-periodo__meta">Período {{romano}}</span>
-                <span class="plan-periodo__creditos">{{creditosPeriodo}} cr.</span>
+                <h2 class="plan-periodo__romano" id="periodo-titulo-{{numero}}" aria-label="{{etiqueta}}">{{romano}}</h2>
+                <span class="plan-periodo__creditos">{{creditosPeriodo}} créditos</span>
             </header>
 
             <div class="plan-periodo__cursos">

@@ -5,6 +5,59 @@ const STORAGE_KEY = 'plan-estudio-avance-v2';
 const LEGACY_STORAGE_KEY = 'plan-estudio-avance';
 const ANCHO_MINIMO_LINEAS = 1081;
 
+// Paleta editorial de alto contraste sobre fondo claro para flechas de clases aprobadas.
+const COLORES_ARISTA = {
+  rojo: '#c9413b',
+  azul: '#246eb9',
+  amarillo: '#d4940a',
+  verde: '#2d8a4e',
+  violeta: '#7b4ca0',
+  turquesa: '#14828c',
+  coral: '#d95f24',
+  indigo: '#4856c9',
+};
+
+// Color variado por tramo individual (sin repetir en tramos consecutivos ni vecinos).
+const COLOR_POR_ARISTA = {
+  'espanol->expresion-oral-escrita': 'rojo',
+  'matematicas->pre-calculo': 'azul',
+  'matematicas->fisica-1': 'amarillo',
+  'biologia->microbiologia-ambiental': 'verde',
+  'quimica->quimica-organica': 'violeta',
+  'pre-calculo->calculo-1': 'turquesa',
+  'quimica-organica->quimica-analitica-aplicada': 'coral',
+  'calculo-1->calculo-2': 'indigo',
+  'calculo-2->ecuaciones-diferenciales': 'rojo',
+  'fisica-1->fisica-2': 'verde',
+  'dibujo-1->dibujo-tecnico': 'azul',
+  'principios-economia->economia-ambiental': 'violeta',
+  'dibujo-tecnico->topografia': 'coral',
+  'etica-profesional->doctrina-social-iglesia': 'indigo',
+  'fisica-2->ingenieria-hidraulica-ambiental': 'rojo',
+  'fisica-2->energia-ambiente': 'azul',
+  'topografia->gestion-cuencas-hidrograficas': 'amarillo',
+  'ingenieria-hidraulica-ambiental->hidrogeologia': 'turquesa',
+  'ingenieria-sanitaria-1->ingenieria-sanitaria-2': 'verde',
+  'gestion-calidad-total->control-estadistico-calidad': 'coral',
+  'control-estadistico-calidad->planeacion-diseno-modelo-calidad': 'azul',
+  'evaluacion-impacto-ambiental-1->evaluacion-impacto-ambiental-2': 'violeta',
+};
+
+const CLAVES_COLOR = Object.keys(COLORES_ARISTA);
+
+function obtenerColorArista(desde, hacia) {
+  const clave = COLOR_POR_ARISTA[`${desde}->${hacia}`];
+  if (clave && COLORES_ARISTA[clave]) return { clave, hex: COLORES_ARISTA[clave] };
+
+  let hash = 0;
+  const par = `${desde}->${hacia}`;
+  for (let i = 0; i < par.length; i += 1) {
+    hash = par.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const respaldo = CLAVES_COLOR[Math.abs(hash) % CLAVES_COLOR.length];
+  return { clave: respaldo, hex: COLORES_ARISTA[respaldo] };
+}
+
 const normalizarTexto = (texto) =>
   String(texto || '')
     .normalize('NFD')
@@ -70,6 +123,7 @@ export function iniciarPlanEstudio() {
   const puntosTimeline = Array.from(document.querySelectorAll('.plan-timeline__punto'));
   const seccionesPeriodo = Array.from(document.querySelectorAll('.plan-periodo'));
 
+  const svgLineas = document.getElementById('plan-lineas-svg');
   const grupoLineas = document.getElementById('plan-lineas-grupo');
   const estadoVacio = document.getElementById('plan-vacio');
   const estadoVacioTexto = document.getElementById('plan-vacio-texto');
@@ -410,6 +464,34 @@ export function iniciarPlanEstudio() {
     ]);
   }
 
+  // Registra un marcador de flecha por cada color de la paleta dentro de <defs>.
+  function registrarMarcadoresColores() {
+    const defs = svgLineas?.querySelector('defs');
+    if (!defs) return;
+
+    for (const [clave, hex] of Object.entries(COLORES_ARISTA)) {
+      const id = `plan-flecha-color-${clave}`;
+      if (defs.querySelector(`#${id}`)) continue;
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+      marker.setAttribute('id', id);
+      marker.setAttribute('markerUnits', 'userSpaceOnUse');
+      marker.setAttribute('viewBox', '0 0 10 8');
+      marker.setAttribute('markerWidth', '10');
+      marker.setAttribute('markerHeight', '8');
+      marker.setAttribute('refX', '8.5');
+      marker.setAttribute('refY', '4');
+      marker.setAttribute('orient', 'auto');
+
+      const punta = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      punta.setAttribute('d', 'M 1 1 L 9 4 L 1 7 L 3 4 Z');
+      punta.setAttribute('fill', hex);
+
+      marker.appendChild(punta);
+      defs.appendChild(marker);
+    }
+  }
+
   function redibujarLineas(animarCursoId) {
     grupoLineas.replaceChildren();
 
@@ -440,8 +522,10 @@ export function iniciarPlanEstudio() {
         clases.push('plan-malla__linea--activa');
         marcador = 'url(#plan-flecha-activa)';
       } else if (aprobada) {
+        const color = obtenerColorArista(desde, hacia);
         clases.push('plan-malla__linea--aprobada');
-        marcador = 'url(#plan-flecha-aprobada)';
+        path.style.stroke = color.hex;
+        marcador = `url(#plan-flecha-color-${color.clave})`;
         if (cadenaHover) clases.push('plan-malla__linea--atenuada');
       }
 
@@ -694,6 +778,7 @@ export function iniciarPlanEstudio() {
   });
 
   // Inicializacion
+  registrarMarcadoresColores();
   actualizarEstadosTarjetas();
   aplicarFiltros();
   actualizarSombraSticky();

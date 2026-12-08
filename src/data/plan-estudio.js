@@ -246,6 +246,8 @@ export const resumen = {
   titulo: 'Plan de Estudio',
   descripcion:
     'Ruta oficial de Ingeniería Ambiental en la UNICAH: de las ciencias básicas al diseño de soluciones de desarrollo sostenible, período por período.',
+  heroImagen: 'img/galeria/galeria-04.jpg',
+  heroImagenAlt: 'Infraestructura hidráulica rodeada de vegetación y cauce de agua',
   instruccion:
     'Toca una asignatura para ver sus créditos, requisitos y qué materias desbloquea. Usa el círculo para registrar tu avance.',
   totalAsignaturas,
