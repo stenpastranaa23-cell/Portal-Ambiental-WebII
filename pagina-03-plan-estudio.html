@@ -1,5 +1,211 @@
 {{#> Layout titulo="Plan de Estudio"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Plan de Estudio</h1>
-</section>
+{{#with planEstudio}}
+<div class="plan">
+    <section class="plan-hero">
+        <div class="plan-hero__interior">
+            <h1 class="plan-hero__titulo">{{resumen.titulo}}</h1>
+            <p class="plan-hero__descripcion">{{resumen.descripcion}}</p>
+
+            <dl class="plan-hero__cifras" aria-label="Resumen oficial del plan de estudio">
+                {{#each resumen.cifras}}
+                <div class="plan-hero__cifra">
+                    <dt class="plan-hero__cifra-etiqueta">{{etiqueta}}</dt>
+                    <dd class="plan-hero__cifra-valor">{{valor}}</dd>
+                </div>
+                {{/each}}
+            </dl>
+        </div>
+    </section>
+
+    <section class="plan-controles" id="plan-controles" aria-label="Progreso y filtros del plan de estudio">
+        <div class="plan-controles__interior">
+            <div class="plan-avance">
+                <div class="plan-avance__cabecera">
+                    <span class="plan-avance__etiqueta">Tu avance</span>
+                    <div class="plan-avance__datos">
+                        <span class="plan-avance__detalle" id="plan-avance-detalle">0/{{resumen.totalAsignaturas}} asignaturas · 0/{{resumen.totalCreditos}} créditos</span>
+                        <span class="plan-avance__porcentaje" id="plan-porcentaje">0%</span>
+                        <button type="button" class="plan-avance__reiniciar" id="plan-reiniciar" hidden>
+                            Reiniciar
+                        </button>
+                    </div>
+                </div>
+                <div
+                    class="plan-avance__barra"
+                    role="progressbar"
+                    aria-label="Porcentaje de avance del plan de estudio"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    id="plan-barra-rol"
+                >
+                    <div class="plan-avance__barra-fill" id="plan-barra-fill"></div>
+                </div>
+            </div>
+
+            <div class="plan-herramientas">
+                <div class="plan-busqueda">
+                    <svg class="plan-busqueda__icono" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        class="plan-busqueda__input"
+                        id="plan-busqueda"
+                        placeholder="Buscar asignatura…"
+                        aria-label="Buscar asignatura por nombre"
+                        autocomplete="off"
+                    >
+                    <button type="button" class="plan-busqueda__limpiar" id="plan-busqueda-limpiar" aria-label="Limpiar búsqueda" hidden>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="plan-filtros" role="group" aria-label="Filtrar asignaturas por estado">
+                    <button type="button" class="plan-filtro plan-filtro--activo" data-filtro="todas" aria-pressed="true">
+                        Todas <span class="plan-filtro__conteo" id="conteo-todas">{{resumen.totalAsignaturas}}</span>
+                    </button>
+                    <button type="button" class="plan-filtro" data-filtro="disponibles" aria-pressed="false">
+                        Disponibles <span class="plan-filtro__conteo" id="conteo-disponibles">0</span>
+                    </button>
+                    <button type="button" class="plan-filtro" data-filtro="aprobadas" id="filtro-aprobadas" aria-pressed="false" hidden>
+                        Aprobadas <span class="plan-filtro__conteo" id="conteo-aprobadas">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="plan-timeline" id="plan-timeline" aria-label="Saltar a un período">
+                <div class="plan-timeline__pista">
+                    <div class="plan-timeline__linea" aria-hidden="true"></div>
+                    <div class="plan-timeline__linea-fill" id="plan-timeline-fill" aria-hidden="true"></div>
+                    {{#each timeline}}
+                    <button
+                        type="button"
+                        class="plan-timeline__punto{{#if esPractica}} plan-timeline__punto--practica{{/if}}"
+                        data-semestre="{{numero}}"
+                        aria-label="Ir a {{etiqueta}}"
+                    >
+                        <span class="plan-timeline__nodo" aria-hidden="true"></span>
+                        <span class="plan-timeline__texto">{{romano}}</span>
+                    </button>
+                    {{/each}}
+                </div>
+            </nav>
+        </div>
+    </section>
+
+    <section class="plan-guia">
+        <p class="plan-guia__texto">{{resumen.instruccion}}</p>
+        <div class="plan-guia__leyenda" aria-label="Significado de los estados">
+            <span class="plan-guia__item">
+                <span class="plan-guia__marca plan-guia__marca--disponible" aria-hidden="true"></span>
+                Disponible
+            </span>
+            <span class="plan-guia__item">
+                <span class="plan-guia__marca plan-guia__marca--pendiente" aria-hidden="true"></span>
+                Requiere previa
+            </span>
+            <span class="plan-guia__item">
+                <span class="plan-guia__marca plan-guia__marca--aprobada" aria-hidden="true"></span>
+                Aprobada
+            </span>
+        </div>
+    </section>
+
+    <div
+        class="plan-malla"
+        id="plan-malla"
+        data-total-asignaturas="{{resumen.totalAsignaturas}}"
+        data-total-creditos="{{resumen.totalCreditos}}"
+        data-total-periodos="{{resumen.totalPeriodos}}"
+    >
+        <svg class="plan-malla__lineas" id="plan-lineas-svg" aria-hidden="true">
+            <defs>
+                <marker id="plan-flecha-base" markerUnits="userSpaceOnUse" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+                    <path d="M 1 1 L 9 4 L 1 7 L 3 4 Z" class="plan-malla__flecha-base"></path>
+                </marker>
+                <marker id="plan-flecha-activa" markerUnits="userSpaceOnUse" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+                    <path d="M 1 1 L 9 4 L 1 7 L 3 4 Z" class="plan-malla__flecha-activa"></path>
+                </marker>
+                <marker id="plan-flecha-aprobada" markerUnits="userSpaceOnUse" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+                    <path d="M 1 1 L 9 4 L 1 7 L 3 4 Z" class="plan-malla__flecha-aprobada"></path>
+                </marker>
+            </defs>
+            <g class="plan-malla__grupo-lineas" id="plan-lineas-grupo"></g>
+        </svg>
+
+        {{#each periodos}}
+        <section class="plan-periodo" data-semestre="{{numero}}" aria-labelledby="periodo-titulo-{{numero}}">
+            <header class="plan-periodo__cabecera">
+                <h2 class="plan-periodo__romano" id="periodo-titulo-{{numero}}">{{romano}}</h2>
+                <span class="plan-periodo__meta">Período {{romano}}</span>
+                <span class="plan-periodo__creditos">{{creditosPeriodo}} cr.</span>
+            </header>
+
+            <div class="plan-periodo__cursos">
+                {{#each cursos}}
+                {{> PlanCurso}}
+                {{/each}}
+            </div>
+        </section>
+        {{/each}}
+
+        <section class="plan-periodo plan-periodo--practica" data-semestre="{{practica.periodo}}" aria-labelledby="periodo-titulo-{{practica.periodo}}">
+            <header class="plan-periodo__cabecera">
+                <h2 class="plan-periodo__romano" id="periodo-titulo-{{practica.periodo}}">{{practica.periodoRomano}}</h2>
+                <span class="plan-periodo__meta">Culminación</span>
+                <span class="plan-periodo__creditos">Práctica</span>
+            </header>
+
+            <div class="plan-periodo__cursos plan-periodo__cursos--practica">
+                {{#with practica}}
+                {{> PlanCurso}}
+                {{/with}}
+            </div>
+        </section>
+
+        <div class="plan-malla__vacio" id="plan-vacio" hidden>
+            <p class="plan-malla__vacio-texto" id="plan-vacio-texto">No se encontraron asignaturas con ese filtro.</p>
+            <button type="button" class="plan-malla__vacio-btn" id="plan-vacio-limpiar">Ver todas las asignaturas</button>
+        </div>
+    </div>
+</div>
+
+<div class="plan-modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-nombre" hidden>
+    <div class="plan-modal__dialogo" tabindex="-1">
+        <button type="button" class="plan-modal__cerrar" id="plan-modal-cerrar" aria-label="Cerrar ventana">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <div class="plan-modal__meta">
+            <span class="plan-modal__periodo" id="plan-modal-periodo"></span>
+            <span class="plan-modal__estado" id="plan-modal-estado"></span>
+        </div>
+
+        <h2 class="plan-modal__nombre" id="plan-modal-nombre"></h2>
+        <p class="plan-modal__creditos" id="plan-modal-creditos"></p>
+
+        <div class="plan-modal__bloque">
+            <span class="plan-modal__etiqueta">Requisito previo</span>
+            <div class="plan-modal__valor" id="plan-modal-requisito"></div>
+        </div>
+
+        <div class="plan-modal__bloque" id="plan-modal-bloque-desbloquea">
+            <span class="plan-modal__etiqueta">Asignaturas que desbloquea</span>
+            <div class="plan-modal__chips" id="plan-modal-desbloquea"></div>
+        </div>
+
+        <div class="plan-modal__acciones">
+            <button type="button" class="plan-modal__toggle" id="plan-modal-toggle"></button>
+        </div>
+    </div>
+</div>
+{{/with}}
 {{/Layout}}

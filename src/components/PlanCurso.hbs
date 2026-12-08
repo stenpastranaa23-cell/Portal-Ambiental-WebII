@@ -1,0 +1,65 @@
+<article
+  class="plan-curso{{#if esPractica}} plan-curso--practica{{/if}}{{#if tieneRequisito}} plan-curso--con-requisito{{/if}}"
+  data-curso-id="{{id}}"
+  data-periodo="{{periodo}}"
+  data-periodo-romano="{{periodoRomano}}"
+  data-creditos="{{#if creditos}}{{creditos}}{{else}}0{{/if}}"
+  data-requisito-id="{{requisitoId}}"
+  data-requisito-nombre="{{requisitoNombre}}"
+  data-requisito-periodo="{{requisitoPeriodo}}"
+  data-desbloquea="{{desbloqueaJson}}"
+  data-nombre="{{nombre}}"
+  {{#if esPractica}}data-practica="true"{{/if}}
+>
+  <button
+    type="button"
+    class="plan-curso__trigger"
+    aria-haspopup="dialog"
+    aria-label="Ver detalles de {{nombre}}"
+  >
+    <div class="plan-curso__encabezado">
+      <span class="plan-curso__creditos">{{creditosEtiqueta}}</span>
+      {{#if tieneDesbloqueos}}
+      <span class="plan-curso__abre" title="Desbloquea {{cantidadDesbloquea}} asignatura(s)">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" />
+        </svg>
+        {{cantidadDesbloquea}}
+      </span>
+      {{/if}}
+    </div>
+
+    <span class="plan-curso__nombre">{{nombre}}</span>
+
+    {{#if esPractica}}
+    <p class="plan-curso__descripcion">{{descripcion}}</p>
+    {{else}}
+    {{#if tieneRequisito}}
+    <span class="plan-curso__requisito">Req: {{requisitoNombre}}</span>
+    {{else}}
+    <span class="plan-curso__requisito plan-curso__requisito--libre">Sin requisito previo</span>
+    {{/if}}
+    {{/if}}
+  </button>
+
+  <button
+    type="button"
+    class="plan-curso__check"
+    aria-pressed="false"
+    aria-label="Marcar {{nombre}} como aprobada"
+  >
+    <span class="plan-curso__aro" aria-hidden="true">
+      <svg
+        class="plan-curso__check-icono"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </span>
+  </button>
+</article>
