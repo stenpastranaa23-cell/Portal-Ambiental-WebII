@@ -42,6 +42,16 @@ const COLOR_POR_ARISTA = {
   'gestion-calidad-total->control-estadistico-calidad': 'coral',
   'control-estadistico-calidad->planeacion-diseno-modelo-calidad': 'azul',
   'evaluacion-impacto-ambiental-1->evaluacion-impacto-ambiental-2': 'violeta',
+  'lengua-externa-1->lengua-externa-2': 'turquesa',
+  'lengua-externa-2->lengua-externa-3': 'indigo',
+  'lengua-externa-3->lengua-externa-4': 'coral',
+};
+
+const MIGRACION_IDS = {
+  'ingles-1': 'lengua-externa-1',
+  'ingles-2': 'lengua-externa-2',
+  'ingles-3': 'lengua-externa-3',
+  'ingles-4': 'lengua-externa-4',
 };
 
 const CLAVES_COLOR = Object.keys(COLORES_ARISTA);
@@ -69,7 +79,19 @@ const normalizarTexto = (texto) =>
 function leerAvance(cursosPorLegacy) {
   try {
     const guardado = localStorage.getItem(STORAGE_KEY);
-    if (guardado) return JSON.parse(guardado);
+    if (guardado) {
+      const avanceGuardado = JSON.parse(guardado);
+      let cambio = false;
+      for (const [viejo, nuevo] of Object.entries(MIGRACION_IDS)) {
+        if (avanceGuardado[viejo]) {
+          avanceGuardado[nuevo] = true;
+          delete avanceGuardado[viejo];
+          cambio = true;
+        }
+      }
+      if (cambio) localStorage.setItem(STORAGE_KEY, JSON.stringify(avanceGuardado));
+      return avanceGuardado;
+    }
 
     // Migra progreso anterior de Web I ("1-Español": true) si existe.
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
@@ -102,8 +124,8 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 60;
-  const totalCreditos = Number(malla.dataset.totalCreditos) || 190;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 71;
+  const totalCreditos = Number(malla.dataset.totalCreditos) || 214;
 
   const controles = document.getElementById('plan-controles');
   const barraRol = document.getElementById('plan-barra-rol');
@@ -140,7 +162,10 @@ export function iniciarPlanEstudio() {
   const modalRequisito = document.getElementById('plan-modal-requisito');
   const modalBloqueDesbloquea = document.getElementById('plan-modal-bloque-desbloquea');
   const modalDesbloquea = document.getElementById('plan-modal-desbloquea');
+  const modalBloqueCorrequisito = document.getElementById('plan-modal-bloque-correquisito');
+  const modalCorrequisito = document.getElementById('plan-modal-correquisito');
   const modalToggle = document.getElementById('plan-modal-toggle');
+  const avisoEl = document.getElementById('plan-aviso');
 
   const tarjetas = Array.from(malla.querySelectorAll('.plan-curso'));
   const tarjetaPorId = new Map();
@@ -199,16 +224,29 @@ export function iniciarPlanEstudio() {
   const academicasAprobadas = () =>
     tarjetas.filter((t) => t.dataset.practica !== 'true' && esAprobada(t.dataset.cursoId));
 
-  const esDisponible = (tarjeta) => {
-    const id = tarjeta.dataset.cursoId;
-    if (esAprobada(id)) return false;
-
+  const requisitosDirectosCumplidos = (tarjeta) => {
     if (tarjeta.dataset.practica === 'true') {
       return academicasAprobadas().length >= totalAsignaturas;
     }
 
     const reqId = tarjeta.dataset.requisitoId;
     return !reqId || esAprobada(reqId);
+  };
+
+  const esDisponible = (tarjeta) => {
+    const id = tarjeta.dataset.cursoId;
+    if (esAprobada(id)) return false;
+    if (!requisitosDirectosCumplidos(tarjeta)) return false;
+
+    const correqId = tarjeta.dataset.correquisitoId;
+    if (correqId && !esAprobada(correqId)) {
+      const correqTarjeta = tarjetaPorId.get(correqId);
+      if (correqTarjeta && !requisitosDirectosCumplidos(correqTarjeta)) {
+        return false;
+      }
+    }
+
+    return true;
   };
 
   // Obtiene toda la cadena de ancestros y descendientes de un curso para resaltar relaciones.
@@ -430,9 +468,9 @@ export function iniciarPlanEstudio() {
     const semDestino = Number(destinoEl.dataset.periodo);
     const distancia = Math.abs(semDestino - semOrigen);
 
-    // Misma columna y periodos consecutivos -> linea recta directa.
-    if (distancia <= 1 && Math.abs(salidaX - entradaX) < 16) {
-      return `M ${salidaX.toFixed(1)} ${salidaY.toFixed(1)} L ${entradaX.toFixed(1)} ${entradaY.toFixed(1)}`;
+    // Misma columna y periodos consecutivos -> linea recta vertical.
+    if (distancia <= 1 && Math.abs(salidaX - entradaX) < 2) {
+      return `M ${entradaX.toFixed(1)} ${salidaY.toFixed(1)} L ${entradaX.toFixed(1)} ${entradaY.toFixed(1)}`;
     }
 
     // Periodos consecutivos con cambio de columna -> quiebre suave en la mitad del espacio libre.
@@ -599,6 +637,7 @@ export function iniciarPlanEstudio() {
   function refrescarModal(tarjeta) {
     const id = tarjeta.dataset.cursoId;
     const esPractica = tarjeta.dataset.practica === 'true';
+    const esCoprogramatica = tarjeta.dataset.coprogramatica === 'true';
     const aprobada = esAprobada(id);
     const disponible = esDisponible(tarjeta);
 
@@ -618,9 +657,15 @@ export function iniciarPlanEstudio() {
     }
 
     modalNombre.textContent = tarjeta.dataset.nombre;
-    modalCreditos.textContent = esPractica
-      ? 'Etapa final del plan académico'
-      : `${tarjeta.dataset.creditos} créditos académicos`;
+    if (esPractica) {
+      modalCreditos.textContent = 'Etapa final del plan académico';
+    } else if (esCoprogramatica) {
+      modalCreditos.textContent = 'Actividad coprogramática · Sin créditos académicos';
+    } else if (Number(tarjeta.dataset.creditos) === 0) {
+      modalCreditos.textContent = 'Seminario · Sin créditos académicos';
+    } else {
+      modalCreditos.textContent = `${tarjeta.dataset.creditos} créditos académicos`;
+    }
 
     modalRequisito.replaceChildren();
     const reqId = tarjeta.dataset.requisitoId;
@@ -652,6 +697,16 @@ export function iniciarPlanEstudio() {
       modalBloqueDesbloquea.hidden = true;
     }
 
+    const correqNombre = tarjeta.dataset.correquisitoNombre;
+    if (modalBloqueCorrequisito && modalCorrequisito) {
+      if (correqNombre) {
+        modalBloqueCorrequisito.hidden = false;
+        modalCorrequisito.textContent = `Al llevar ${tarjeta.dataset.nombre} debes llevar también ${correqNombre}; al marcar una se selecciona automáticamente la otra.`;
+      } else {
+        modalBloqueCorrequisito.hidden = true;
+      }
+    }
+
     modalToggle.textContent = aprobada ? 'Quitar de aprobadas' : 'Marcar como aprobada';
     modalToggle.classList.toggle('plan-modal__toggle--aprobada', aprobada);
   }
@@ -674,17 +729,43 @@ export function iniciarPlanEstudio() {
     }
   }
 
+  let avisoTimer;
+  function mostrarAviso(mensaje) {
+    if (!avisoEl) return;
+    window.clearTimeout(avisoTimer);
+    avisoEl.textContent = mensaje;
+    avisoEl.hidden = false;
+    avisoTimer = window.setTimeout(() => {
+      avisoEl.hidden = true;
+    }, 4500);
+  }
+
   function alternarAprobacion(cursoId) {
-    if (esAprobada(cursoId)) {
-      delete avance[cursoId];
-    } else {
+    const tarjeta = tarjetaPorId.get(cursoId);
+    if (!tarjeta) return;
+    const correqId = tarjeta.dataset.correquisitoId;
+    const marcando = !esAprobada(cursoId);
+
+    if (marcando) {
       avance[cursoId] = true;
+      if (correqId) avance[correqId] = true;
+    } else {
+      delete avance[cursoId];
+      if (correqId) delete avance[correqId];
     }
 
     guardarAvance(avance);
     actualizarEstadosTarjetas();
     aplicarFiltros();
-    redibujarLineas(esAprobada(cursoId) ? cursoId : false);
+    redibujarLineas(marcando ? cursoId : false);
+
+    if (marcando && correqId) {
+      const nombre = tarjeta.dataset.nombre;
+      const correqNombre = tarjeta.dataset.correquisitoNombre;
+      mostrarAviso(`Al llevar ${nombre} también debes llevar ${correqNombre} (ambas marcadas).`);
+    } else if (!marcando && correqId) {
+      mostrarAviso(`Se desmarcó ${tarjeta.dataset.nombre} junto con ${tarjeta.dataset.correquisitoNombre}.`);
+    }
 
     if (cursoModalId && tarjetaPorId.has(cursoModalId)) {
       refrescarModal(tarjetaPorId.get(cursoModalId));

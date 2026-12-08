@@ -1,5 +1,5 @@
 // Datos oficiales del Plan de Estudio de Ingeniería Ambiental UNICAH.
-// Fuente: malla-curricular.pdf oficial (60 asignaturas en 12 períodos + Período XIII Práctica Profesional Supervisada).
+// Fuente: malla-curricular.pdf oficial (71 asignaturas: 60 de carrera + 4 niveles de lengua externa + 4 seminarios + 3 coprogramáticas en 12 períodos + Período XIII Práctica Profesional Supervisada).
 // Editar aquí actualiza automáticamente la página, contadores, requisitos y pruebas.
 
 const periodosBase = [
@@ -12,6 +12,7 @@ const periodosBase = [
       { id: 'biologia', nombre: 'Biología', creditos: 4 },
       { id: 'quimica', nombre: 'Química', creditos: 5 },
       { id: 'filosofia', nombre: 'Filosofía', creditos: 3 },
+      { id: 'seminario-iniciacion', nombre: 'Seminario de Iniciación', creditos: 0 },
     ],
   },
   {
@@ -23,6 +24,9 @@ const periodosBase = [
       { id: 'microbiologia-ambiental', nombre: 'Microbiología Ambiental', creditos: 3, requisitoId: 'biologia' },
       { id: 'quimica-organica', nombre: 'Química Orgánica', creditos: 5, requisitoId: 'quimica' },
       { id: 'hombre-frente-vida', nombre: 'El Hombre Frente a la Vida', creditos: 3 },
+      { id: 'lengua-externa-1', nombre: 'Lengua Externa I', creditos: 6 },
+      { id: 'seminario-padres', nombre: 'Seminario de Padres', creditos: 0 },
+      { id: 'coprogramatica-1', nombre: 'Coprogramática I', creditos: 0, esCoprogramatica: true },
     ],
   },
   {
@@ -34,6 +38,8 @@ const periodosBase = [
       { id: 'botanica', nombre: 'Botánica', creditos: 3 },
       { id: 'quimica-analitica-aplicada', nombre: 'Química Analítica Aplicada', creditos: 3, requisitoId: 'quimica-organica' },
       { id: 'sociologia', nombre: 'Sociología', creditos: 3 },
+      { id: 'lengua-externa-2', nombre: 'Lengua Externa II', creditos: 6, requisitoId: 'lengua-externa-1' },
+      { id: 'coprogramatica-2', nombre: 'Coprogramática II', creditos: 0, esCoprogramatica: true },
     ],
   },
   {
@@ -45,6 +51,8 @@ const periodosBase = [
       { id: 'zoologia', nombre: 'Zoología', creditos: 3 },
       { id: 'ecologia-organizaciones-poblacion', nombre: 'Ecología de Organizaciones y Población', creditos: 3 },
       { id: 'gestion-calidad-agua', nombre: 'Gestión y Calidad del Agua', creditos: 3 },
+      { id: 'lengua-externa-3', nombre: 'Lengua Externa III', creditos: 6, requisitoId: 'lengua-externa-2' },
+      { id: 'coprogramatica-3', nombre: 'Coprogramática III', creditos: 0, esCoprogramatica: true },
     ],
   },
   {
@@ -56,6 +64,7 @@ const periodosBase = [
       { id: 'ecuaciones-diferenciales', nombre: 'Ecuaciones Diferenciales', creditos: 3, requisitoId: 'calculo-2' },
       { id: 'dibujo-1', nombre: 'Dibujo I', creditos: 3 },
       { id: 'gestion-calidad-aire', nombre: 'Gestión y Calidad del Aire', creditos: 3 },
+      { id: 'lengua-externa-4', nombre: 'Lengua Externa IV', creditos: 6, requisitoId: 'lengua-externa-3' },
     ],
   },
   {
@@ -67,6 +76,7 @@ const periodosBase = [
       { id: 'dibujo-tecnico', nombre: 'Dibujo Técnico', creditos: 3, requisitoId: 'dibujo-1' },
       { id: 'gestion-calidad-suelo', nombre: 'Gestión y Calidad del Suelo', creditos: 3 },
       { id: 'etica-profesional', nombre: 'Ética Profesional', creditos: 3 },
+      { id: 'seminario-madurez', nombre: 'Seminario de Madurez', creditos: 0 },
     ],
   },
   {
@@ -110,6 +120,7 @@ const periodosBase = [
       { id: 'ingenieria-sanitaria-2', nombre: 'Ingeniería Sanitaria II', creditos: 3, requisitoId: 'ingenieria-sanitaria-1' },
       { id: 'legislacion-ambiental', nombre: 'Legislación Ambiental', creditos: 3 },
       { id: 'doctrina-social-iglesia', nombre: 'Doctrina Social de la Iglesia', creditos: 3, requisitoId: 'etica-profesional' },
+      { id: 'seminario-vida-profesional', nombre: 'Seminario de la Vida Profesional', creditos: 0 },
       { id: 'control-estadistico-calidad', nombre: 'Control Estadístico de la Calidad', creditos: 3, requisitoId: 'gestion-calidad-total' },
     ],
   },
@@ -144,13 +155,21 @@ const practicaBase = {
   periodoRomano: 'XIII',
   creditos: null,
   esPractica: true,
+  esCoprogramatica: false,
   descripcion:
     'Etapa culminante de la carrera donde aplicas tus conocimientos de gestión, evaluación y diseño ambiental en un entorno institucional o productivo real.',
 };
 
-// Índice de cursos para resolver nombres de requisitos y materias desbloqueadas sin duplicar datos.
+const correquisitosPares = [
+  ['hombre-frente-vida', 'seminario-padres'],
+  ['etica-profesional', 'seminario-madurez'],
+  ['doctrina-social-iglesia', 'seminario-vida-profesional'],
+];
+
+// Índice de cursos para resolver nombres de requisitos, correquisitos y materias desbloqueadas sin duplicar datos.
 const indiceCursos = new Map();
 const dependientesPorCurso = new Map();
+const correquisitoPorCurso = new Map();
 
 for (const periodo of periodosBase) {
   for (const curso of periodo.cursos) {
@@ -160,6 +179,22 @@ for (const periodo of periodosBase) {
       periodoRomano: periodo.romano,
     });
   }
+}
+
+for (const [idA, idB] of correquisitosPares) {
+  const cursoA = indiceCursos.get(idA);
+  const cursoB = indiceCursos.get(idB);
+  if (!cursoA || !cursoB) continue;
+  correquisitoPorCurso.set(idA, {
+    id: cursoB.id,
+    nombre: cursoB.nombre,
+    periodoRomano: cursoB.periodoRomano,
+  });
+  correquisitoPorCurso.set(idB, {
+    id: cursoA.id,
+    nombre: cursoA.nombre,
+    periodoRomano: cursoA.periodoRomano,
+  });
 }
 
 for (const periodo of periodosBase) {
@@ -179,20 +214,26 @@ for (const periodo of periodosBase) {
 export const periodos = periodosBase.map((periodo) => {
   const cursos = periodo.cursos.map((curso) => {
     const requisito = curso.requisitoId ? indiceCursos.get(curso.requisitoId) : null;
+    const correquisito = correquisitoPorCurso.get(curso.id) || null;
     const desbloquea = dependientesPorCurso.get(curso.id) || [];
 
     return {
       id: curso.id,
       nombre: curso.nombre,
       creditos: curso.creditos,
-      creditosEtiqueta: `${curso.creditos} créditos`,
+      creditosEtiqueta: Number(curso.creditos) === 0 ? 'Sin créditos' : `${curso.creditos} créditos`,
       periodo: periodo.numero,
       periodoRomano: periodo.romano,
       esPractica: false,
+      esCoprogramatica: Boolean(curso.esCoprogramatica),
       requisitoId: requisito ? requisito.id : '',
       requisitoNombre: requisito ? requisito.nombre : '',
       requisitoPeriodo: requisito ? requisito.periodoRomano : '',
       tieneRequisito: Boolean(requisito),
+      correquisitoId: correquisito ? correquisito.id : '',
+      correquisitoNombre: correquisito ? correquisito.nombre : '',
+      correquisitoPeriodo: correquisito ? correquisito.periodoRomano : '',
+      tieneCorrequisito: Boolean(correquisito),
       desbloquea,
       tieneDesbloqueos: desbloquea.length > 0,
       cantidadDesbloquea: desbloquea.length,
@@ -207,6 +248,9 @@ export const periodos = periodosBase.map((periodo) => {
     romano: periodo.romano,
     etiqueta: `Período ${periodo.romano}`,
     creditosPeriodo,
+    esSeisColumnas: cursos.length === 6,
+    esSieteColumnas: cursos.length === 7,
+    esOchoColumnas: cursos.length === 8,
     cursos,
   };
 });
@@ -218,6 +262,10 @@ export const practica = {
   requisitoNombre: 'Haber aprobado las asignaturas del plan académico',
   requisitoPeriodo: 'I–XII',
   tieneRequisito: true,
+  correquisitoId: '',
+  correquisitoNombre: '',
+  correquisitoPeriodo: '',
+  tieneCorrequisito: false,
   desbloquea: [],
   tieneDesbloqueos: false,
   cantidadDesbloquea: 0,
