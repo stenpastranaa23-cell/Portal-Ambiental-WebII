@@ -32,10 +32,21 @@
 
   &__item {
     margin-bottom: 14px;
-    border: 1px solid @tarjeta-borde;
+    border: 2px solid @tarjeta-borde;
     border-radius: 14px;
     background: @tarjeta-fondo;
     color: @texto-oscuro;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+      border-color: @dorado;
+    }
+
+    &[open] {
+      border-color: @dorado;
+      background: @blanco;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
   }
 
   &__pregunta {
@@ -80,9 +91,19 @@
   color: @verde-medio;
   text-align: center;
 
+  p {
+    margin-top: 8px;
+  }
+
+  &__botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
   &__boton {
-    display: inline-block;
-    margin-top: 20px;
     padding: 14px 28px;
     border-radius: 999px;
     background: @dorado;
