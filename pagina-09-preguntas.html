@@ -1,4 +1,4 @@
-{{#> Layout titulo="Preguntas Frecuentes"}}
+{{#> Layout titulo="Preguntas Frecuentes" descripcion="Respuestas a las preguntas frecuentes sobre la carrera de Ingeniería Ambiental de UNICAH: duración, asignaturas, requisitos y campo laboral."}}
 <section class="faq-hero">
     <svg class="faq-hero__turbina" viewBox="-70 -70 140 180" aria-hidden="true" focusable="false">
         <path class="faq-hero__torre" d="M-3,110 L-1.5,0 L1.5,0 L3,110 Z" />
@@ -12,42 +12,9 @@
 </section>
 
 <section class="faq" aria-label="Preguntas frecuentes">
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Cuánto dura la carrera?</summary>
-        <p class="faq__respuesta">La carrera de Ingeniería Ambiental en UNICAH dura 4 años e incluye la Práctica Profesional Supervisada.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Cuántas asignaturas tiene el plan de estudio?</summary>
-        <p class="faq__respuesta">60 asignaturas en total. Puedes ver el detalle en la sección <a href="pagina-03-plan-estudio.html">Plan de Estudio</a>.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Qué diferencia a nuestra facultad?</summary>
-        <p class="faq__respuesta">La formación combina teoría con giras de campo, laboratorios reales y proyectos con comunidades desde los primeros semestres.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Necesito experiencia previa en ciencias ambientales?</summary>
-        <p class="faq__respuesta">No. La carrera empieza desde las bases de química, biología y matemáticas. Solo necesitas interés genuino en el tema.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Qué requisitos necesito para inscribirme?</summary>
-        <p class="faq__respuesta">Título de bachiller, partida de nacimiento y completar el proceso de admisión de UNICAH. Consulta los detalles en la <a href="https://www.unicah.edu/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">página oficial de la carrera</a>.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿En qué puedo trabajar al graduarme?</summary>
-        <p class="faq__respuesta">En instituciones, ONG, empresas privadas y consultoras: gestión de recursos naturales, evaluación de impacto ambiental, manejo de residuos y sostenibilidad. No necesariamente en una unidad ambiental.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Hay electivas dentro del plan de estudio?</summary>
-        <p class="faq__respuesta">Sí, el plan incluye tres electivas distribuidas entre el tercer y octavo semestre, para profundizar en un área de tu interés.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Cómo funciona la práctica profesional supervisada?</summary>
-        <p class="faq__respuesta">Es la etapa final de la carrera: aplicas lo aprendido en un proyecto real, generalmente en una institución u organización ambiental.</p>
-    </details>
-    <details class="faq__item" name="faq">
-        <summary class="faq__pregunta">¿Cómo puedo apoyar a la carrera?</summary>
-        <p class="faq__respuesta">Con becas, donación de equipo, alianzas de investigación o recibiendo estudiantes en práctica. Mira cómo en <a href="pagina-08-sumate.html">Súmate</a>.</p>
-    </details>
+    {{#each preguntas}}
+    {{>PreguntaItem}}
+    {{/each}}
 </section>
 
 <section class="faq-contacto">
