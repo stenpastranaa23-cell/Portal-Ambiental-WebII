@@ -548,76 +548,294 @@ export function iniciarPlanEstudio() {
     return Math.max(0, lista.indexOf(tarjeta));
   }
 
-  function crearRutaOrtogonal(origenEl, destinoEl) {
+  function empaquetarIntervalos(segmentos, margen = 0) {
+    const pistas = [];
+    const asignacion = new Map();
+
+    for (const seg of segmentos) {
+      let pistaElegida = -1;
+      for (let i = 0; i < pistas.length; i += 1) {
+        const ocupado = pistas[i].some((otro) => seg.inicio < otro.fin + margen && seg.fin > otro.inicio - margen);
+        if (!ocupado) {
+          pistaElegida = i;
+          break;
+        }
+      }
+      if (pistaElegida === -1) {
+        pistaElegida = pistas.length;
+        pistas.push([]);
+      }
+      pistas[pistaElegida].push(seg);
+      asignacion.set(seg.clave, pistaElegida);
+    }
+
+    return { asignacion, totalPistas: pistas.length };
+  }
+
+  function calcularRutasSvg() {
     const mallaRect = malla.getBoundingClientRect();
-    const oRect = origenEl.getBoundingClientRect();
-    const dRect = destinoEl.getBoundingClientRect();
+    const rects = new Map();
+    const cols = new Map();
+    const periodosGeom = new Map();
 
-    const salidaX = oRect.left + oRect.width / 2 - mallaRect.left;
-    const salidaY = oRect.bottom - mallaRect.top;
-    const entradaX = dRect.left + dRect.width / 2 - mallaRect.left;
-    const entradaY = dRect.top - mallaRect.top - 1;
+    for (const seccion of seccionesPeriodo) {
+      const numero = Number(seccion.dataset.semestre);
+      const cabeceraEl = seccion.querySelector('.plan-periodo__cabecera');
+      const cursosEl = seccion.querySelector('.plan-periodo__cursos');
+      const compEl = seccion.querySelector('.plan-periodo__complementos');
+      if (!cabeceraEl || !cursosEl) continue;
 
-    const semOrigen = Number(origenEl.dataset.periodo);
-    const semDestino = Number(destinoEl.dataset.periodo);
-    const distancia = Math.abs(semDestino - semOrigen);
-
-    // Misma columna y periodos consecutivos -> linea recta vertical.
-    if (distancia <= 1 && Math.abs(salidaX - entradaX) < 2) {
-      return `M ${entradaX.toFixed(1)} ${salidaY.toFixed(1)} L ${entradaX.toFixed(1)} ${entradaY.toFixed(1)}`;
+      const cabRect = cabeceraEl.getBoundingClientRect();
+      const curRect = cursosEl.getBoundingClientRect();
+      const compRect = compEl ? compEl.getBoundingClientRect() : null;
+      periodosGeom.set(numero, {
+        cabRight: cabRect.right - mallaRect.left,
+        curLeft: curRect.left - mallaRect.left,
+        curRight: curRect.right - mallaRect.left,
+        curTop: curRect.top - mallaRect.top,
+        curBottom: curRect.bottom - mallaRect.top,
+        compLeft: compRect ? compRect.left - mallaRect.left : curRect.right - mallaRect.left + 28,
+      });
     }
 
-    // Periodos consecutivos con cambio de columna -> quiebre suave en la mitad del espacio libre.
-    if (distancia <= 1) {
-      const colOrigen = obtenerIndiceColumna(origenEl);
-      const colDestino = obtenerIndiceColumna(destinoEl);
-      const saltoColumnas = Math.abs(colDestino - colOrigen);
-      // Desplaza el nivel horizontal para evitar choques y dejar tramo vertical limpio antes de la punta.
-      const factor = saltoColumnas >= 2 ? 0.34 : 0.42;
-      const mitadY = salidaY + (entradaY - salidaY) * factor;
+    const aristas = [];
+    for (const { desde, hacia } of relaciones) {
+      const origenEl = tarjetaPorId.get(desde);
+      const destinoEl = tarjetaPorId.get(hacia);
+      if (!origenEl || !destinoEl) continue;
 
-      return construirPathRedondeado([
-        { x: salidaX, y: salidaY },
-        { x: salidaX, y: mitadY },
-        { x: entradaX, y: mitadY },
-        { x: entradaX, y: entradaY },
-      ]);
+      if (!rects.has(desde)) {
+        rects.set(desde, origenEl.getBoundingClientRect());
+        cols.set(desde, obtenerIndiceColumna(origenEl));
+      }
+      if (!rects.has(hacia)) {
+        rects.set(hacia, destinoEl.getBoundingClientRect());
+        cols.set(hacia, obtenerIndiceColumna(destinoEl));
+      }
+
+      const oRect = rects.get(desde);
+      const dRect = rects.get(hacia);
+      const semOrigen = Number(origenEl.dataset.periodo);
+      const semDestino = Number(destinoEl.dataset.periodo);
+      const distancia = Math.abs(semDestino - semOrigen);
+      const colOrigen = cols.get(desde);
+      const colDestino = cols.get(hacia);
+      const esSaltoLargo = distancia >= 2;
+      const usaLadoDerecho = esSaltoLargo && colOrigen >= 3;
+      const usaLadoIzquierdo = esSaltoLargo && colOrigen < 3;
+
+      aristas.push({
+        clave: `${desde}->${hacia}`,
+        desde,
+        hacia,
+        oCenterX: oRect.left + oRect.width / 2 - mallaRect.left,
+        salidaY: oRect.bottom - mallaRect.top,
+        dCenterX: dRect.left + dRect.width / 2 - mallaRect.left,
+        entradaY: dRect.top - mallaRect.top - 1,
+        semOrigen,
+        semDestino,
+        distancia,
+        colOrigen,
+        colDestino,
+        esSaltoLargo,
+        usaLadoDerecho,
+        usaLadoIzquierdo,
+      });
     }
 
-    // Saltos largos (2+ periodos): usa el corredor libre izquierdo (cols 1-3) o derecho (cols 4-5).
-    const seccionOrigen = origenEl.closest('.plan-periodo');
-    const seccionDestino = destinoEl.closest('.plan-periodo');
-    const cabeceraRect = seccionOrigen.querySelector('.plan-periodo__cabecera').getBoundingClientRect();
-    const cursosRect = seccionOrigen.querySelector('.plan-periodo__cursos').getBoundingClientRect();
-    const cursosDestinoRect = seccionDestino.querySelector('.plan-periodo__cursos').getBoundingClientRect();
-
-    const colOrigen = obtenerIndiceColumna(origenEl);
-    const usaLadoDerecho = colOrigen >= 3;
-
-    let canalX;
-    if (usaLadoDerecho) {
-      // Corredor limpio entre la columna 5 y la columna de complementos.
-      const carril = 8 + (semOrigen % 3) * 4;
-      canalX = cursosRect.right - mallaRect.left + carril;
-    } else {
-      // Corredor libre exacto entre la cabecera romana y la columna 1, con carriles separados por origen.
-      const centroCorredor = (cabeceraRect.right + cursosRect.left) / 2 - mallaRect.left;
-      const carril = ((semOrigen % 3) - 1) * 4;
-      canalX = centroCorredor + carril;
+    // 1. Separar entradas cuando una tarjeta recibe multiples requisitos (ej. Gestion del Riesgo IA-348).
+    const entrantesPorDestino = new Map();
+    for (const arista of aristas) {
+      if (!entrantesPorDestino.has(arista.hacia)) entrantesPorDestino.set(arista.hacia, []);
+      entrantesPorDestino.get(arista.hacia).push(arista);
     }
 
-    // Quiebres respecto a la grilla principal para no invadir la altura extra que pueda tener la columna de complementos.
-    const ySalida = cursosRect.bottom - mallaRect.top + 8;
-    const yEntrada = cursosDestinoRect.top - mallaRect.top - 10;
+    const prioridadEntrada = (a) => {
+      if (a.usaLadoIzquierdo) return -1000 + a.semOrigen;
+      if (a.usaLadoDerecho) return 1000 - a.semOrigen;
+      return a.oCenterX;
+    };
 
-    return construirPathRedondeado([
-      { x: salidaX, y: salidaY },
-      { x: salidaX, y: ySalida },
-      { x: canalX, y: ySalida },
-      { x: canalX, y: yEntrada },
-      { x: entradaX, y: yEntrada },
-      { x: entradaX, y: entradaY },
-    ]);
+    for (const lista of entrantesPorDestino.values()) {
+      if (lista.length === 1) {
+        lista[0].entradaX = lista[0].dCenterX;
+        continue;
+      }
+      lista.sort((a, b) => prioridadEntrada(a) - prioridadEntrada(b));
+      const paso = 16;
+      const inicio = -((lista.length - 1) * paso) / 2;
+      lista.forEach((arista, idx) => {
+        arista.entradaX = arista.dCenterX + inicio + idx * paso;
+      });
+    }
+
+    // 2. Separar salidas cuando una tarjeta desbloquea varias materias, manteniendo verticales rectas cuando aplica.
+    const salientesPorOrigen = new Map();
+    for (const arista of aristas) {
+      if (!salientesPorOrigen.has(arista.desde)) salientesPorOrigen.set(arista.desde, []);
+      salientesPorOrigen.get(arista.desde).push(arista);
+    }
+
+    const esRectaBase = (a) => a.distancia <= 1 && Math.abs(a.oCenterX - a.dCenterX) < 2;
+
+    const prioridadSalida = (a) => {
+      if (a.usaLadoIzquierdo) return -2000 - a.semDestino * 10 + a.colDestino;
+      if (a.usaLadoDerecho) return 2000 + a.semDestino * 10 - a.colDestino;
+      return a.entradaX - a.oCenterX;
+    };
+
+    for (const lista of salientesPorOrigen.values()) {
+      if (lista.length === 1) {
+        const a = lista[0];
+        a.salidaX = esRectaBase(a) ? a.entradaX : a.oCenterX;
+        continue;
+      }
+      lista.sort((a, b) => prioridadSalida(a) - prioridadSalida(b));
+      const rectaIdx = lista.findIndex(esRectaBase);
+      if (rectaIdx !== -1) {
+        const paso = 12;
+        const anclaX = lista[rectaIdx].entradaX;
+        lista.forEach((arista, idx) => {
+          arista.salidaX = anclaX + (idx - rectaIdx) * paso;
+        });
+      } else {
+        const paso = 12;
+        const inicio = -((lista.length - 1) * paso) / 2;
+        lista.forEach((arista, idx) => {
+          arista.salidaX = arista.oCenterX + inicio + idx * paso;
+        });
+      }
+    }
+
+    // 3. Empaquetar carriles verticales en corredor izquierdo y corredor derecho sin solapamientos.
+    const asignarCorredor = (subconjunto, obtenerLimites) => {
+      const ordenados = [...subconjunto].sort(
+        (a, b) => a.semOrigen - b.semOrigen || b.semDestino - a.semDestino || a.colDestino - b.colDestino
+      );
+      const { asignacion, totalPistas } = empaquetarIntervalos(
+        ordenados.map((a) => ({ clave: a.clave, inicio: a.semOrigen, fin: a.semDestino })),
+        0
+      );
+      for (const arista of ordenados) {
+        const { izq, der } = obtenerLimites(arista);
+        const ancho = Math.max(8, der - izq);
+        const centro = (izq + der) / 2;
+        if (totalPistas <= 1) {
+          arista.canalX = centro;
+        } else {
+          const paso = Math.min(5.2, (ancho - 10) / (totalPistas - 1));
+          const pista = asignacion.get(arista.clave);
+          arista.canalX = centro + (pista - (totalPistas - 1) / 2) * paso;
+        }
+      }
+    };
+
+    asignarCorredor(
+      aristas.filter((a) => a.usaLadoIzquierdo),
+      (a) => {
+        const g = periodosGeom.get(a.semOrigen);
+        return { izq: g.cabRight, der: g.curLeft };
+      }
+    );
+
+    asignarCorredor(
+      aristas.filter((a) => a.usaLadoDerecho),
+      (a) => {
+        const g = periodosGeom.get(a.semOrigen);
+        return { izq: g.curRight, der: g.compLeft };
+      }
+    );
+
+    // 4. Empaquetar carriles horizontales en cada espacio entre filas consecutivas (P -> P+1).
+    const horizontalesPorHueco = new Map();
+    const agregarHorizontal = (hueco, clave, x1, x2, ordenGrupo) => {
+      if (Math.abs(x2 - x1) < 2) return;
+      if (!horizontalesPorHueco.has(hueco)) horizontalesPorHueco.set(hueco, []);
+      horizontalesPorHueco.get(hueco).push({
+        clave,
+        inicio: Math.min(x1, x2),
+        fin: Math.max(x1, x2),
+        ordenGrupo,
+      });
+    };
+
+    for (const arista of aristas) {
+      if (arista.esSaltoLargo) {
+        agregarHorizontal(arista.semOrigen, `${arista.clave}:sal`, arista.salidaX, arista.canalX, 0);
+        agregarHorizontal(arista.semDestino - 1, `${arista.clave}:ent`, arista.canalX, arista.entradaX, 2);
+      } else if (Math.abs(arista.salidaX - arista.entradaX) >= 2) {
+        agregarHorizontal(arista.semOrigen, `${arista.clave}:med`, arista.salidaX, arista.entradaX, 1);
+      }
+    }
+
+    const yHorizontal = new Map();
+    for (const [hueco, lista] of horizontalesPorHueco.entries()) {
+      const gOrigen = periodosGeom.get(hueco);
+      const gDestino = periodosGeom.get(hueco + 1);
+      if (!gOrigen || !gDestino) continue;
+
+      lista.sort((a, b) => a.ordenGrupo - b.ordenGrupo || b.fin - b.inicio - (a.fin - a.inicio) || a.inicio - b.inicio);
+      const { asignacion, totalPistas } = empaquetarIntervalos(lista, 8);
+
+      const yMin = gOrigen.curBottom + 7;
+      const yMax = gDestino.curTop - 11;
+      const span = Math.max(4, yMax - yMin);
+
+      for (const seg of lista) {
+        const pista = asignacion.get(seg.clave);
+        let y;
+        if (totalPistas === 1) {
+          y = yMin + span * 0.44;
+        } else {
+          const paso = Math.min(9.5, span / (totalPistas - 1));
+          const centro = (yMin + yMax) / 2;
+          y = centro + (pista - (totalPistas - 1) / 2) * paso;
+        }
+        yHorizontal.set(seg.clave, y);
+      }
+    }
+
+    // 5. Construir el atributo `d` de cada arista.
+    const pathsPorClave = new Map();
+    for (const arista of aristas) {
+      if (!arista.esSaltoLargo) {
+        if (Math.abs(arista.salidaX - arista.entradaX) < 2) {
+          pathsPorClave.set(
+            arista.clave,
+            `M ${arista.entradaX.toFixed(1)} ${arista.salidaY.toFixed(1)} L ${arista.entradaX.toFixed(1)} ${arista.entradaY.toFixed(1)}`
+          );
+        } else {
+          const mitadY = yHorizontal.get(`${arista.clave}:med`) ?? (arista.salidaY + arista.entradaY) / 2;
+          pathsPorClave.set(
+            arista.clave,
+            construirPathRedondeado([
+              { x: arista.salidaX, y: arista.salidaY },
+              { x: arista.salidaX, y: mitadY },
+              { x: arista.entradaX, y: mitadY },
+              { x: arista.entradaX, y: arista.entradaY },
+            ])
+          );
+        }
+      } else {
+        const gOrigen = periodosGeom.get(arista.semOrigen);
+        const gDestino = periodosGeom.get(arista.semDestino);
+        const ySalida = yHorizontal.get(`${arista.clave}:sal`) ?? gOrigen.curBottom + 8;
+        const yEntrada = yHorizontal.get(`${arista.clave}:ent`) ?? gDestino.curTop - 10;
+        pathsPorClave.set(
+          arista.clave,
+          construirPathRedondeado([
+            { x: arista.salidaX, y: arista.salidaY },
+            { x: arista.salidaX, y: ySalida },
+            { x: arista.canalX, y: ySalida },
+            { x: arista.canalX, y: yEntrada },
+            { x: arista.entradaX, y: yEntrada },
+            { x: arista.entradaX, y: arista.entradaY },
+          ])
+        );
+      }
+    }
+
+    return pathsPorClave;
   }
 
   // Registra un marcador de flecha por cada color de la paleta dentro de <defs>.
@@ -656,6 +874,7 @@ export function iniciarPlanEstudio() {
     }
 
     const cadenaHover = cursoHoverId ? obtenerCadena(cursoHoverId) : null;
+    const rutas = calcularRutasSvg();
 
     for (const { desde, hacia } of relaciones) {
       const aprobada = esAprobada(desde);
@@ -664,12 +883,11 @@ export function iniciarPlanEstudio() {
 
       if (!aprobada && !esParteDeHover) continue;
 
-      const origenEl = tarjetaPorId.get(desde);
-      const destinoEl = tarjetaPorId.get(hacia);
-      if (!origenEl || !destinoEl) continue;
+      const d = rutas.get(claveArista);
+      if (!d) continue;
 
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', crearRutaOrtogonal(origenEl, destinoEl));
+      path.setAttribute('d', d);
 
       const clases = ['plan-malla__linea'];
       let marcador = 'url(#plan-flecha-base)';

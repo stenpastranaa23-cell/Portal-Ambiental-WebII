@@ -612,7 +612,7 @@ body:has(.plan) {
   &__cabeceras {
     display: grid;
     grid-template-columns: 72px minmax(0, 1fr) clamp(236px, 18vw, 276px);
-    column-gap: 24px;
+    column-gap: 28px;
     align-items: center;
     padding: 6px 18px 10px;
     margin-bottom: 6px;
@@ -662,7 +662,7 @@ body:has(.plan) {
   z-index: 1;
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) clamp(236px, 18vw, 276px);
-  column-gap: 24px;
+  column-gap: 28px;
   row-gap: 14px;
   align-items: start;
   padding: 18px 18px;
@@ -739,6 +739,27 @@ body:has(.plan) {
 
     &--seis {
       grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+
+      .plan-curso__trigger {
+        padding: 9px 2px 9px 9px;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.78rem;
+        line-height: 1.24;
+        overflow-wrap: normal;
+      }
+
+      .plan-curso__check {
+        width: 28px;
+        padding: 0 3px;
+      }
+
+      .plan-curso__aro {
+        width: 24px;
+        height: 24px;
+      }
     }
 
     &--practica {
@@ -1327,6 +1348,26 @@ body:has(.plan) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
 
+      .plan-curso__trigger {
+        padding: 10px 2px 10px 11px;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.84rem;
+        line-height: 1.28;
+        overflow-wrap: break-word;
+      }
+
+      .plan-curso__check {
+        width: 34px;
+        padding: 0 4px;
+      }
+
+      .plan-curso__aro {
+        width: 28px;
+        height: 28px;
+      }
+
       &--practica {
         grid-template-columns: 1fr;
       }
@@ -1510,12 +1551,12 @@ body:has(.plan) {
   .plan-malla__cabeceras {
     display: grid;
     grid-template-columns: 72px minmax(0, 1fr) 268px;
-    column-gap: 24px;
+    column-gap: 28px;
   }
 
   .plan-periodo {
     grid-template-columns: 72px minmax(0, 1fr) 268px;
-    column-gap: 24px;
+    column-gap: 28px;
     row-gap: 14px;
     padding: 18px 18px;
 
@@ -1548,6 +1589,27 @@ body:has(.plan) {
 
   .plan-periodo__cursos--seis {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    .plan-curso__trigger {
+      padding: 9px 2px 9px 9px;
+    }
+
+    .plan-curso__nombre {
+      font-size: 0.78rem;
+      line-height: 1.24;
+      overflow-wrap: normal;
+    }
+
+    .plan-curso__check {
+      width: 28px;
+      padding: 0 3px;
+    }
+
+    .plan-curso__aro {
+      width: 24px;
+      height: 24px;
+    }
   }
 
   .plan-periodo__complementos {
