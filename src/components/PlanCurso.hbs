@@ -1,19 +1,21 @@
 <article
-  class="plan-curso{{#if esPractica}} plan-curso--practica{{/if}}{{#if tieneRequisito}} plan-curso--con-requisito{{/if}}"
+  class="plan-curso{{#if esPractica}} plan-curso--practica{{/if}}{{#if esComplemento}} plan-curso--complemento{{/if}}{{#if tieneRequisito}} plan-curso--con-requisito{{/if}}"
   data-curso-id="{{id}}"
+  data-codigo="{{codigo}}"
+  data-distribucion-horaria="{{distribucionHoraria}}"
+  data-tipo="{{tipo}}"
   data-periodo="{{periodo}}"
   data-periodo-romano="{{periodoRomano}}"
   data-creditos="{{#if creditos}}{{creditos}}{{else}}0{{/if}}"
-  data-requisito-id="{{requisitoId}}"
-  data-requisito-nombre="{{requisitoNombre}}"
-  data-requisito-periodo="{{requisitoPeriodo}}"
+  data-requisito-ids="{{requisitoIdsCsv}}"
+  data-requisito-nombres="{{requisitoNombres}}"
+  data-requisitos="{{requisitosJson}}"
   data-correquisito-id="{{correquisitoId}}"
   data-correquisito-nombre="{{correquisitoNombre}}"
   data-correquisito-periodo="{{correquisitoPeriodo}}"
   data-desbloquea="{{desbloqueaJson}}"
   data-nombre="{{nombre}}"
-  {{#if esCoprogramatica}}data-coprogramatica="true"{{/if}}
-  {{#if esTrabajoSocial}}data-trabajo-social="true"{{/if}}
+  {{#if esComplemento}}data-complemento="true"{{/if}}
   {{#if esPractica}}data-practica="true"{{/if}}
 >
   <button
@@ -23,7 +25,12 @@
     aria-label="Ver detalles de {{nombre}}"
   >
     <div class="plan-curso__encabezado">
-      <span class="plan-curso__creditos">{{creditosEtiqueta}}</span>
+      <div class="plan-curso__meta-sup">
+        {{#if tieneCodigo}}
+        <span class="plan-curso__codigo">{{codigo}}</span>
+        {{/if}}
+        <span class="plan-curso__creditos">{{#if tieneDistribucionHoraria}}{{creditosCorto}} · {{distribucionHoraria}}{{else}}{{creditosEtiqueta}}{{/if}}</span>
+      </div>
       {{#if tieneDesbloqueos}}
       <span class="plan-curso__abre" title="Desbloquea {{cantidadDesbloquea}} asignatura(s)">
         <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -41,7 +48,7 @@
     {{else}}
     <div class="plan-curso__pie">
       {{#if tieneRequisito}}
-      <span class="plan-curso__requisito">Req: {{requisitoNombre}}</span>
+      <span class="plan-curso__requisito">Req: {{requisitoNombres}}</span>
       {{else}}
       {{#unless tieneCorrequisito}}
       <span class="plan-curso__requisito plan-curso__requisito--libre">Sin requisito previo</span>

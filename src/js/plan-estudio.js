@@ -23,36 +23,56 @@ const COLOR_POR_ARISTA = {
   'espanol->expresion-oral-escrita': 'rojo',
   'matematicas->pre-calculo': 'azul',
   'matematicas->fisica-1': 'amarillo',
+  'matematicas->estadistica-1': 'coral',
   'biologia->microbiologia-ambiental': 'verde',
+  'biologia->botanica': 'turquesa',
   'quimica->quimica-organica': 'violeta',
+  'filosofia->hombre-frente-vida': 'indigo',
   'pre-calculo->calculo-1': 'turquesa',
+  'microbiologia-ambiental->zoologia': 'amarillo',
   'quimica-organica->quimica-analitica-aplicada': 'coral',
+  'hombre-frente-vida->etica-profesional': 'rojo',
   'calculo-1->calculo-2': 'indigo',
+  'botanica->ecologia-organizaciones-poblacion': 'verde',
+  'quimica-analitica-aplicada->gestion-calidad-agua': 'azul',
+  'administracion->planeacion-administracion-ambiental': 'violeta',
   'calculo-2->ecuaciones-diferenciales': 'rojo',
+  'ecologia-organizaciones-poblacion->gestion-recursos-naturales': 'turquesa',
+  'gestion-calidad-agua->gestion-calidad-aire': 'indigo',
+  'estadistica-1->metodos-tecnicas-investigacion': 'verde',
+  'estadistica-1->principios-economia': 'azul',
   'fisica-1->fisica-2': 'verde',
   'dibujo-1->dibujo-tecnico': 'azul',
+  'gestion-calidad-aire->gestion-calidad-suelo': 'coral',
+  'metodos-tecnicas-investigacion->formulacion-evaluacion-proyectos': 'amarillo',
   'principios-economia->economia-ambiental': 'violeta',
   'dibujo-tecnico->topografia': 'coral',
   'etica-profesional->doctrina-social-iglesia': 'indigo',
   'fisica-2->ingenieria-hidraulica-ambiental': 'rojo',
   'fisica-2->energia-ambiente': 'azul',
+  'fisica-2->ingenieria-sanitaria-1': 'violeta',
   'topografia->gestion-cuencas-hidrograficas': 'amarillo',
+  'topografia->gestion-tratamiento-desechos-solidos': 'turquesa',
   'ingenieria-hidraulica-ambiental->hidrogeologia': 'turquesa',
+  'gestion-tratamiento-desechos-solidos->produccion-limpia': 'rojo',
   'ingenieria-sanitaria-1->ingenieria-sanitaria-2': 'verde',
+  'sistemas-informacion-geografica->gestion-riesgo-vulnerabilidad': 'azul',
   'gestion-calidad-total->control-estadistico-calidad': 'coral',
+  'planeacion-administracion-ambiental->gestion-ambiental-municipal': 'amarillo',
+  'legislacion-ambiental->evaluacion-impacto-ambiental-1': 'turquesa',
+  'legislacion-ambiental->gestion-riesgo-vulnerabilidad': 'verde',
   'control-estadistico-calidad->planeacion-diseno-modelo-calidad': 'azul',
+  'manejo-contaminantes->toxicologia-salud': 'indigo',
   'evaluacion-impacto-ambiental-1->evaluacion-impacto-ambiental-2': 'violeta',
+  'gestion-riesgo-vulnerabilidad->remediacion-ambiental': 'coral',
   'doctrina-social-iglesia->trabajo-educativo-social': 'turquesa',
-  'lengua-externa-1->lengua-externa-2': 'turquesa',
-  'lengua-externa-2->lengua-externa-3': 'indigo',
-  'lengua-externa-3->lengua-externa-4': 'coral',
 };
 
 const MIGRACION_IDS = {
-  'ingles-1': 'lengua-externa-1',
-  'ingles-2': 'lengua-externa-2',
-  'ingles-3': 'lengua-externa-3',
-  'ingles-4': 'lengua-externa-4',
+  'lengua-externa-1': 'ingles-1',
+  'lengua-externa-2': 'ingles-2',
+  'lengua-externa-3': 'ingles-3',
+  'lengua-externa-4': 'ingles-4',
 };
 
 const CLAVES_COLOR = Object.keys(COLORES_ARISTA);
@@ -125,8 +145,8 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 72;
-  const totalCreditos = Number(malla.dataset.totalCreditos) || 214;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 80;
+  const totalCreditos = Number(malla.dataset.totalCreditos) || 190;
 
   const controles = document.getElementById('plan-controles');
   const barraRol = document.getElementById('plan-barra-rol');
@@ -174,17 +194,29 @@ export function iniciarPlanEstudio() {
   const relaciones = [];
   const dependientesPorId = new Map();
 
+  const requisitosDe = (tarjeta) => {
+    const raw = tarjeta?.dataset.requisitoIds || '';
+    return raw ? raw.split(',').filter(Boolean) : [];
+  };
+
   for (const tarjeta of tarjetas) {
     const id = tarjeta.dataset.cursoId;
     const nombre = tarjeta.dataset.nombre;
     const periodo = Number(tarjeta.dataset.periodo);
-    const reqId = tarjeta.dataset.requisitoId || '';
-
     tarjetaPorId.set(id, tarjeta);
     cursosPorLegacy.set(`${periodo}-${nombre}`, id);
+  }
 
-    if (reqId) {
-      relaciones.push({ desde: reqId, hacia: id });
+  for (const tarjeta of tarjetas) {
+    const id = tarjeta.dataset.cursoId;
+    const esComplemento = tarjeta.dataset.complemento === 'true';
+
+    for (const reqId of requisitosDe(tarjeta)) {
+      const reqTarjeta = tarjetaPorId.get(reqId);
+      // Solo dibujamos lineas SVG entre asignaturas de la grilla principal para no cruzar la columna de complementos.
+      if (!esComplemento && reqTarjeta?.dataset.complemento !== 'true') {
+        relaciones.push({ desde: reqId, hacia: id });
+      }
       if (!dependientesPorId.has(reqId)) dependientesPorId.set(reqId, []);
       dependientesPorId.get(reqId).push(id);
     }
@@ -230,8 +262,7 @@ export function iniciarPlanEstudio() {
       return academicasAprobadas().length >= totalAsignaturas;
     }
 
-    const reqId = tarjeta.dataset.requisitoId;
-    return !reqId || esAprobada(reqId);
+    return requisitosDe(tarjeta).every(esAprobada);
   };
 
   const esDisponible = (tarjeta) => {
@@ -264,10 +295,11 @@ export function iniciarPlanEstudio() {
 
     const faltantes = [];
     for (const item of evaluar) {
-      const reqId = item.dataset.requisitoId;
-      if (reqId && !esAprobada(reqId)) {
-        const reqNombre = tarjetaPorId.get(reqId)?.dataset.nombre || reqId;
-        if (!faltantes.includes(reqNombre)) faltantes.push(reqNombre);
+      for (const reqId of requisitosDe(item)) {
+        if (!esAprobada(reqId)) {
+          const reqNombre = tarjetaPorId.get(reqId)?.dataset.nombre || reqId;
+          if (!faltantes.includes(reqNombre)) faltantes.push(reqNombre);
+        }
       }
     }
 
@@ -303,24 +335,27 @@ export function iniciarPlanEstudio() {
     const nodos = new Set([cursoId]);
     const aristas = new Set();
 
-    let actual = cursoId;
-    while (actual) {
+    const colaAncestros = [cursoId];
+    while (colaAncestros.length > 0) {
+      const actual = colaAncestros.shift();
       const tarjeta = tarjetaPorId.get(actual);
-      const req = tarjeta?.dataset.requisitoId;
-      if (!req || nodos.has(req)) break;
-      nodos.add(req);
-      aristas.add(`${req}->${actual}`);
-      actual = req;
+      for (const req of requisitosDe(tarjeta)) {
+        aristas.add(`${req}->${actual}`);
+        if (!nodos.has(req)) {
+          nodos.add(req);
+          colaAncestros.push(req);
+        }
+      }
     }
 
-    const cola = [cursoId];
-    while (cola.length > 0) {
-      const origen = cola.shift();
+    const colaDescendientes = [cursoId];
+    while (colaDescendientes.length > 0) {
+      const origen = colaDescendientes.shift();
       for (const destino of dependientesPorId.get(origen) || []) {
         aristas.add(`${origen}->${destino}`);
         if (!nodos.has(destino)) {
           nodos.add(destino);
-          cola.push(destino);
+          colaDescendientes.push(destino);
         }
       }
     }
@@ -435,9 +470,14 @@ export function iniciarPlanEstudio() {
       for (const tarjeta of cursosSeccion) {
         const id = tarjeta.dataset.cursoId;
         const nombreNormalizado = normalizarTexto(tarjeta.dataset.nombre);
-        const requisitoNormalizado = normalizarTexto(tarjeta.dataset.requisitoNombre);
+        const codigoNormalizado = normalizarTexto(tarjeta.dataset.codigo);
+        const requisitosNormalizados = normalizarTexto(tarjeta.dataset.requisitoNombres);
 
-        const coincideTexto = !termino || nombreNormalizado.includes(termino) || requisitoNormalizado.includes(termino);
+        const coincideTexto =
+          !termino ||
+          nombreNormalizado.includes(termino) ||
+          codigoNormalizado.includes(termino) ||
+          requisitosNormalizados.includes(termino);
         let coincideEstado = true;
 
         if (filtroActivo === 'disponibles') {
@@ -547,28 +587,28 @@ export function iniciarPlanEstudio() {
     // Saltos largos (2+ periodos): usa el corredor libre izquierdo (cols 1-3) o derecho (cols 4-5).
     const seccionOrigen = origenEl.closest('.plan-periodo');
     const seccionDestino = destinoEl.closest('.plan-periodo');
-    const secOrigenRect = seccionOrigen.getBoundingClientRect();
-    const secDestinoRect = seccionDestino.getBoundingClientRect();
     const cabeceraRect = seccionOrigen.querySelector('.plan-periodo__cabecera').getBoundingClientRect();
     const cursosRect = seccionOrigen.querySelector('.plan-periodo__cursos').getBoundingClientRect();
+    const cursosDestinoRect = seccionDestino.querySelector('.plan-periodo__cursos').getBoundingClientRect();
 
     const colOrigen = obtenerIndiceColumna(origenEl);
     const usaLadoDerecho = colOrigen >= 3;
 
     let canalX;
     if (usaLadoDerecho) {
-      // Corredor limpio a la derecha de la columna 5 (ej. Etica Profesional VI -> Doctrina Social X).
-      canalX = cursosRect.right - mallaRect.left + 14;
+      // Corredor limpio entre la columna 5 y la columna de complementos.
+      const carril = 8 + (semOrigen % 3) * 4;
+      canalX = cursosRect.right - mallaRect.left + carril;
     } else {
       // Corredor libre exacto entre la cabecera romana y la columna 1, con carriles separados por origen.
       const centroCorredor = (cabeceraRect.right + cursosRect.left) / 2 - mallaRect.left;
-      const carril = semOrigen <= 2 ? -3.5 : 3.5;
+      const carril = ((semOrigen % 3) - 1) * 4;
       canalX = centroCorredor + carril;
     }
 
-    // Quiebres en el espacio entre filas de periodo para dejar ~24px de entrada vertical limpia antes de la flecha.
-    const ySalida = secOrigenRect.bottom - mallaRect.top - 5;
-    const yEntrada = secDestinoRect.top - mallaRect.top - 5;
+    // Quiebres respecto a la grilla principal para no invadir la altura extra que pueda tener la columna de complementos.
+    const ySalida = cursosRect.bottom - mallaRect.top + 8;
+    const yEntrada = cursosDestinoRect.top - mallaRect.top - 10;
 
     return construirPathRedondeado([
       { x: salidaX, y: salidaY },
@@ -691,14 +731,19 @@ export function iniciarPlanEstudio() {
   function refrescarModal(tarjeta) {
     const id = tarjeta.dataset.cursoId;
     const esPractica = tarjeta.dataset.practica === 'true';
-    const esCoprogramatica = tarjeta.dataset.coprogramatica === 'true';
-    const esTrabajoSocial = tarjeta.dataset.trabajoSocial === 'true';
+    const tipo = tarjeta.dataset.tipo || 'curso';
+    const codigo = tarjeta.dataset.codigo || '';
+    const distribucion = tarjeta.dataset.distribucionHoraria || '';
     const aprobada = esAprobada(id);
     const disponible = esDisponible(tarjeta);
 
-    modalPeriodo.textContent = esPractica
-      ? `Período ${tarjeta.dataset.periodoRomano} · Culminación`
-      : `Período ${tarjeta.dataset.periodoRomano}`;
+    if (esPractica) {
+      modalPeriodo.textContent = `Período ${tarjeta.dataset.periodoRomano} · Culminación`;
+    } else {
+      modalPeriodo.textContent = codigo
+        ? `Período ${tarjeta.dataset.periodoRomano} · ${codigo}`
+        : `Período ${tarjeta.dataset.periodoRomano}`;
+    }
 
     modalEstado.className = 'plan-modal__estado';
     if (aprobada) {
@@ -714,27 +759,36 @@ export function iniciarPlanEstudio() {
     modalNombre.textContent = tarjeta.dataset.nombre;
     if (esPractica) {
       modalCreditos.textContent = 'Etapa final del plan académico';
-    } else if (esCoprogramatica) {
-      modalCreditos.textContent = 'Actividad coprogramática · Sin créditos académicos';
-    } else if (esTrabajoSocial) {
+    } else if (tipo === 'laboratorio') {
+      modalCreditos.textContent = 'Laboratorio / Taller · Sin créditos académicos';
+    } else if (tipo === 'ingles') {
+      modalCreditos.textContent = 'Módulo de inglés · Sin créditos académicos';
+    } else if (tipo === 'trabajo-social') {
       modalCreditos.textContent = 'Requisito institucional · Sin créditos académicos';
-    } else if (Number(tarjeta.dataset.creditos) === 0) {
+    } else if (tipo === 'seminario' || Number(tarjeta.dataset.creditos) === 0) {
       modalCreditos.textContent = 'Seminario · Sin créditos académicos';
     } else {
-      modalCreditos.textContent = `${tarjeta.dataset.creditos} créditos académicos`;
+      modalCreditos.textContent = distribucion
+        ? `${tarjeta.dataset.creditos} créditos académicos · Distribución ${distribucion}`
+        : `${tarjeta.dataset.creditos} créditos académicos`;
     }
 
     modalRequisito.replaceChildren();
-    const reqId = tarjeta.dataset.requisitoId;
-    const reqNombre = tarjeta.dataset.requisitoNombre;
+    const requisitos = JSON.parse(tarjeta.dataset.requisitos || '[]');
+    const reqNombresTexto = tarjeta.dataset.requisitoNombres;
 
-    if (reqId && reqNombre) {
-      const etiquetaReq = document.createElement('span');
-      etiquetaReq.className = 'plan-modal__chip';
-      etiquetaReq.textContent = `${reqNombre} (Período ${tarjeta.dataset.requisitoPeriodo})`;
-      modalRequisito.appendChild(etiquetaReq);
-    } else if (reqNombre) {
-      modalRequisito.textContent = reqNombre;
+    if (requisitos.length > 0) {
+      const listaChips = document.createElement('div');
+      listaChips.className = 'plan-modal__chips';
+      for (const req of requisitos) {
+        const etiquetaReq = document.createElement('span');
+        etiquetaReq.className = 'plan-modal__chip';
+        etiquetaReq.textContent = `${req.nombre} (Período ${req.periodoRomano})`;
+        listaChips.appendChild(etiquetaReq);
+      }
+      modalRequisito.appendChild(listaChips);
+    } else if (reqNombresTexto) {
+      modalRequisito.textContent = reqNombresTexto;
     } else {
       modalRequisito.textContent = 'Sin requisito previo';
     }
@@ -755,10 +809,13 @@ export function iniciarPlanEstudio() {
     }
 
     const correqNombre = tarjeta.dataset.correquisitoNombre;
+    const correqPeriodo = tarjeta.dataset.correquisitoPeriodo;
     if (modalBloqueCorrequisito && modalCorrequisito) {
       if (correqNombre) {
         modalBloqueCorrequisito.hidden = false;
-        modalCorrequisito.textContent = `Al llevar ${tarjeta.dataset.nombre} debes llevar también ${correqNombre}; al marcar una se selecciona automáticamente la otra.`;
+        const mismoPeriodo = !correqPeriodo || correqPeriodo === tarjeta.dataset.periodoRomano;
+        const sufijoPeriodo = mismoPeriodo ? '' : ` (Período ${correqPeriodo})`;
+        modalCorrequisito.textContent = `Al llevar ${tarjeta.dataset.nombre} debes llevar también ${correqNombre}${sufijoPeriodo}; al marcar una se selecciona automáticamente la otra.`;
       } else {
         modalBloqueCorrequisito.hidden = true;
       }
@@ -979,7 +1036,29 @@ export function iniciarPlanEstudio() {
 
   // Inicializacion
   registrarMarcadoresColores();
-  if (limpiarAvanceInvalido().length > 0) {
+  let avanceModificado = false;
+  for (const id of Object.keys(avance)) {
+    if (!tarjetaPorId.has(id)) {
+      delete avance[id];
+      avanceModificado = true;
+    }
+  }
+  // Si un usuario ya tenia una materia aprobada antes de incorporar los laboratorios, sincroniza su nuevo laboratorio.
+  for (const tarjeta of tarjetas) {
+    const id = tarjeta.dataset.cursoId;
+    const correqId = tarjeta.dataset.correquisitoId;
+    if (!esAprobada(id) || !correqId || esAprobada(correqId)) continue;
+    const correqTarjeta = tarjetaPorId.get(correqId);
+    if (
+      correqTarjeta?.dataset.tipo === 'laboratorio' &&
+      requisitosDirectosCumplidos(tarjeta) &&
+      requisitosDirectosCumplidos(correqTarjeta)
+    ) {
+      avance[correqId] = true;
+      avanceModificado = true;
+    }
+  }
+  if (limpiarAvanceInvalido().length > 0 || avanceModificado) {
     guardarAvance(avance);
   }
   aplicarVista();

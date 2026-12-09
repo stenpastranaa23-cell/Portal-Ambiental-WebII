@@ -146,6 +146,12 @@
             <g class="plan-malla__grupo-lineas" id="plan-lineas-grupo"></g>
         </svg>
 
+        <div class="plan-malla__cabeceras" aria-hidden="true">
+            <span>Período</span>
+            <span>Asignaturas</span>
+            <span>Laboratorios y complementos</span>
+        </div>
+
         {{#each periodos}}
         <section class="plan-periodo" data-semestre="{{numero}}" aria-labelledby="periodo-titulo-{{numero}}">
             <header class="plan-periodo__cabecera">
@@ -153,11 +159,22 @@
                 <span class="plan-periodo__creditos">{{creditosPeriodo}} créditos</span>
             </header>
 
-            <div class="plan-periodo__cursos{{#if esSeisColumnas}} plan-periodo__cursos--seis{{/if}}{{#if esSieteColumnas}} plan-periodo__cursos--siete{{/if}}{{#if esOchoColumnas}} plan-periodo__cursos--ocho{{/if}}">
+            <div class="plan-periodo__cursos{{#if esSeisColumnas}} plan-periodo__cursos--seis{{/if}}">
                 {{#each cursos}}
                 {{> PlanCurso}}
                 {{/each}}
             </div>
+
+            {{#if tieneComplementos}}
+            <div class="plan-periodo__complementos">
+                <span class="plan-periodo__complementos-etiqueta">Laboratorios y complementos</span>
+                <div class="plan-periodo__complementos-lista">
+                    {{#each complementos}}
+                    {{> PlanCurso}}
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
         </section>
         {{/each}}
 
