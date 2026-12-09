@@ -4,7 +4,11 @@
 import { iniciarCarga } from './loader.js';
 import { iniciarMenu } from './menu.js';
 import { iniciarGaleria } from './galeria.js';
+import { iniciarMapa } from './mapa.js';
+import { iniciarFotosContacto } from './contacto-fotos.js';
 
 iniciarCarga();
 iniciarMenu();
 iniciarGaleria();
+iniciarMapa();
+iniciarFotosContacto();
