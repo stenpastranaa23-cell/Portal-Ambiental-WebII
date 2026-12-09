@@ -6,6 +6,8 @@ export const sitio = {
   whatsapp: 'https://wa.me/50495000315',
   instagram: 'https://www.instagram.com/ambientalunicah',
   unicah: 'https://www.unicah.edu/',
+  carrera: 'https://www.unicah.edu/carrera/ingenieria-ambiental/',
+  becas: 'https://www.unicah.edu/becas-pregrado/',
 };
 
 // Menu de hamburguesa: grupos con sus enlaces. La pagina actual se marca sola.
