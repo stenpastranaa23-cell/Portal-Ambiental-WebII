@@ -1,0 +1,155 @@
+.sumate-hero {
+  padding: 160px 24px 80px;
+  background: @verde-oscuro;
+  color: @blanco;
+  text-align: center;
+
+  &__titulo {
+    max-width: 800px;
+    margin: 0 auto 16px;
+    font-family: @fuente-titulo;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 1.1;
+    color: @dorado;
+  }
+
+  &__texto {
+    font-size: 1.15rem;
+
+    span {
+      color: @resaltado;
+      font-weight: 700;
+    }
+  }
+}
+
+.sumate-titulo {
+  margin-bottom: 24px;
+  font-family: @fuente-titulo;
+  font-size: clamp(2.4rem, 6vw, 3.5rem);
+  line-height: 1.1;
+  color: @verde-medio;
+  text-align: center;
+}
+
+.sumate-apoyos,
+.sumate-vinculo,
+.sumate-historia,
+.sumate-mas {
+  padding: 60px 24px;
+}
+
+.sumate-apoyos__lista,
+.sumate-vinculo__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.sumate-card {
+  overflow: hidden;
+  border: 1px solid @tarjeta-borde;
+  border-radius: 20px;
+  background: @tarjeta-fondo;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  &__info {
+    padding: 20px;
+    color: @texto-oscuro;
+    line-height: 1.5;
+  }
+}
+
+.sumate-vinculo {
+  background: @fondo-alterno;
+
+  &__intro {
+    max-width: 650px;
+    margin: 0 auto 32px;
+    color: @texto-suave;
+    line-height: 1.6;
+    text-align: center;
+  }
+}
+
+.sumate-accion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: @blanco;
+  color: @texto-oscuro;
+  line-height: 1.5;
+
+  a {
+    margin-top: auto;
+    color: @verde-medio;
+    font-weight: 700;
+  }
+}
+
+.sumate-historia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  &__texto {
+    color: @texto-oscuro;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  img {
+    width: 100%;
+    border-radius: 20px;
+  }
+}
+
+.sumate-mas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  background: @fondo-alterno;
+
+  .sumate-titulo {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.sumate-boton {
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: @dorado;
+  color: @blanco;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    background: @dorado-hover;
+  }
+}
+
+@media (max-width: @movil) {
+  .sumate-historia {
+    grid-template-columns: 1fr;
+  }
+}

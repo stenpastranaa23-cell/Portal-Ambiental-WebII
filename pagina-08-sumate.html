@@ -1,5 +1,76 @@
 {{#> Layout titulo="Súmate"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Súmate</h1>
+<section class="sumate-hero">
+    <h1 class="sumate-hero__titulo">Tú también puedes ser parte de esta historia</h1>
+    <p class="sumate-hero__texto">Cada aporte <span>suma</span> una nueva página a esta historia</p>
+</section>
+
+<section class="sumate-apoyos" aria-labelledby="titulo-apoyos">
+    <h2 id="titulo-apoyos" class="sumate-titulo">Formas de apoyar</h2>
+    <div class="sumate-apoyos__lista">
+        <article class="sumate-card">
+            <img src="img/Inicio/IMGHero2.jpg" alt="Estudiante de Ingeniería Ambiental sonriendo con sus libros en el campus">
+            <div class="sumate-card__info">
+                <h3>Becas</h3>
+                <p>Financia el camino de un futuro profesional ambiental.</p>
+            </div>
+        </article>
+        <article class="sumate-card">
+            <img src="img/vida-estudiantil/formacion-academica.jpg" alt="Estudiantes analizando muestras de rocas, suelo y agua en una exhibición académica">
+            <div class="sumate-card__info">
+                <h3>Equipo de laboratorio</h3>
+                <p>Equipa las manos que analizan el agua, el suelo y el aire.</p>
+            </div>
+        </article>
+        <article class="sumate-card">
+            <img src="img/vida-estudiantil/formacion-equipo.jpg" alt="Grupo de estudiantes y docentes en una gira de campo institucional">
+            <div class="sumate-card__info">
+                <h3>Alianzas de investigación</h3>
+                <p>Une a tu institución con proyectos que cambian comunidades.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="sumate-vinculo" aria-labelledby="titulo-vinculo">
+    <h2 id="titulo-vinculo" class="sumate-titulo">Investigación, vinculación y extensión</h2>
+    <p class="sumate-vinculo__intro">La carrera sale del aula para trabajar con instituciones, colegios y comunidades, con el desarrollo sostenible como eje.</p>
+
+    <div class="sumate-vinculo__lista">
+        <article class="sumate-accion">
+            <h3>Investiga con nosotros</h3>
+            <p>Propón un proyecto de investigación o extensión junto a la Facultad.</p>
+            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20proponer%20un%20proyecto" target="_blank" rel="noopener">Proponer un proyecto</a>
+        </article>
+        <article class="sumate-accion">
+            <h3>Visitas de colegios</h3>
+            <p>Coordina una visita para que tus estudiantes conozcan la carrera.</p>
+            <a href="{{sitio.whatsapp}}?text=Hola%2C%20queremos%20coordinar%20una%20visita%20de%20colegio" target="_blank" rel="noopener">Coordinar una visita</a>
+        </article>
+        <article class="sumate-accion">
+            <h3>Dona equipo</h3>
+            <p>Un sensor u otro equipo ayuda a medir y cuidar nuestra casa común.</p>
+            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20donar%20equipo" target="_blank" rel="noopener">Quiero donar</a>
+        </article>
+        <article class="sumate-accion">
+            <h3>Estudiantes en práctica</h3>
+            <p>Solicita estudiantes para que realicen prácticas en tu organización.</p>
+            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20solicitar%20estudiantes%20en%20pr%C3%A1ctica" target="_blank" rel="noopener">Solicitar estudiantes</a>
+        </article>
+    </div>
+</section>
+
+<section class="sumate-historia">
+    <div class="sumate-historia__texto">
+        <h2 class="sumate-titulo">La siguiente historia la escribes tú</h2>
+        <p>Honduras y el mundo necesitan más manos, más ideas y más <strong>aliados</strong>.</p>
+        <p>Cada beca, cada equipo donado y cada alianza es un capítulo más de esta historia.</p>
+    </div>
+    <img src="img/Inicio/mapa-intibucua-agua-potable.jpeg" alt="Estudiantes en una gira comunitaria a una planta potabilizadora de agua en Intibucá">
+</section>
+
+<section class="sumate-mas">
+    <h2 class="sumate-titulo">¿Quieres conocer más?</h2>
+    <a class="sumate-boton" href="https://www.unicah.edu/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">Plan de estudio y cómo aplicar</a>
+    <a class="sumate-boton" href="{{sitio.whatsapp}}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
 </section>
 {{/Layout}}
