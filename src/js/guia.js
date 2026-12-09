@@ -96,8 +96,6 @@ export function iniciarGuia() {
         if (!mensaje || mensaje === actual) return;
         actual = mensaje;
         actualizarSiguiente();
-        // En el centro 3D se esconde mas al callar, para no tapar el panel del mapa.
-        guia.classList.toggle('guia--discreta', mensaje.seccion === 'centro');
         if (guia.hidden || saludo) return; // aun no entra o esta saludando
         abrir(mensaje.texto, { automatico: true });
       });

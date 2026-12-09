@@ -13,19 +13,20 @@
 const G = 9.81;
 const PENDIENTE = 0.003; // pendiente media del Choluteca aguas abajo de Tegucigalpa (aprox.)
 
-// Geometria hidraulica a partir del caudal Q (m³/s).
-export function hidraulica(caudal) {
+// Geometria hidraulica a partir del caudal Q (m³/s). La pendiente cambia con el tipo de cauce
+// (una quebrada de montaña es mas empinada que un rio grande de llanura).
+export function hidraulica(caudal, pendiente = PENDIENTE) {
   const velocidad = 0.25 * caudal ** 0.3; // m/s
   const ancho = 6 * caudal ** 0.5; // m
   const profundidad = caudal / (velocidad * ancho); // continuidad: Q = U·W·h
-  const friccion = Math.sqrt(G * profundidad * PENDIENTE); // velocidad de corte u*
+  const friccion = Math.sqrt(G * profundidad * pendiente); // velocidad de corte u*
   const dispersion = (0.011 * velocidad ** 2 * ancho ** 2) / (profundidad * friccion); // Fischer, m²/s
   return { caudal, velocidad, ancho, profundidad, area: ancho * profundidad, friccion, dispersion };
 }
 
 // contaminante: { masa (kg), k (1/dia), norma (mg/L) }
-export function crearModelo(contaminante, caudal) {
-  const h = hidraulica(caudal);
+export function crearModelo(contaminante, caudal, { pendiente } = {}) {
+  const h = hidraulica(caudal, pendiente);
   const k = contaminante.k / 86400; // 1/s
   const { velocidad: U, dispersion: D, area: A } = h;
 

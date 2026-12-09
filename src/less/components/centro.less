@@ -1,4 +1,4 @@
-// Centro de modelacion ambiental (Inicio): consola de vidrio (glassmorphism) sobre una foto
+// Centro de modelacion ambiental (pagina Simulaciones): consola de vidrio (glassmorphism) sobre una foto
 // desenfocada, con mapa 3D, barra de lecturas y panel lateral por modo.
 
 @cm-vidrio-fondo: rgba(22, 34, 26, 0.42);
@@ -24,7 +24,8 @@
 .centro {
   position: relative;
   isolation: isolate;
-  padding: 100px 24px 110px;
+  // Arriba deja lugar para el encabezado del sitio, que va encima de la primera seccion.
+  padding: 130px 24px 90px;
   overflow: hidden;
   color: @cm-texto;
   background: #142219;
@@ -37,7 +38,9 @@
     width: calc(100% + 80px);
     height: calc(100% + 80px);
     object-fit: cover;
-    filter: blur(10px) saturate(1.15) brightness(0.75);
+    // La imagen ya viene desenfocada (img/optimizadas/fondo-borroso.webp): mas liviana y sin
+    // el costo de un filtro blur en cada cuadro.
+    filter: saturate(1.15) brightness(0.75);
   }
 
   &::before {
@@ -125,6 +128,8 @@
   max-width: 1840px;
   // Ocupa casi toda la pantalla: lo que queda arriba y abajo deja ver que hay mas pagina
   height: max(620px, calc(100vh - 48px));
+  // vh primero: los navegadores que no entienden dvh se quedan con esa linea.
+  height: max(620px, calc(100vh - 48px));
   height: max(620px, calc(100dvh - 48px));
   margin: 0 auto;
   padding: 10px;
@@ -142,6 +147,17 @@
     inset: 10px;
     border-radius: 20px;
     overflow: hidden;
+    // espacio con estrellas: se ve detras del globo en la entrada
+    background:
+      radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 72% 12%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 86% 64%, #fff, transparent),
+      radial-gradient(1px 1px at 34% 78%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 58% 42%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1.5px 1.5px at 22% 56%, rgba(255, 255, 255, 0.9), transparent),
+      radial-gradient(1px 1px at 92% 30%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 46% 8%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(120% 90% at 50% 50%, #0b1526, #02040a);
   }
 
   &__cargando {
@@ -556,6 +572,746 @@
     box-shadow: 0 0 20px -4px @cm-acento;
   }
 }
+
+// ---------- Recorrido guiado con Kai ----------
+// Tarjeta del panel que invita a empezar
+.kai-invita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 14px 12px 8px;
+  border: 1px solid rgba(139, 195, 74, 0.45);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(139, 195, 74, 0.22), rgba(139, 195, 74, 0.05));
+
+  &__imagen {
+    flex: none;
+    width: 76px;
+    height: auto;
+    animation: kai-flotar 4s ease-in-out infinite;
+  }
+
+  &__titulo {
+    margin-bottom: 4px;
+    font: 700 0.92rem @cm-sans;
+    color: @cm-texto;
+  }
+
+  &__descripcion {
+    margin-bottom: 10px;
+    font: 0.78rem/1.45 @cm-sans;
+    color: @cm-texto-suave;
+  }
+
+  &__boton {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: @cm-acento;
+    font: 700 0.8rem @cm-sans;
+    color: #14240f;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px -4px @cm-acento;
+    }
+
+    &:focus-visible { outline: 2px solid @cm-texto; outline-offset: 2px; }
+  }
+}
+
+// Kai y su globo de vidrio, abajo a la izquierda del mapa
+.kai-tour {
+  position: absolute;
+  left: 70px;
+  bottom: 26px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: min(500px, calc(100% - 380px - 130px));
+  pointer-events: none;
+
+  &[hidden] { display: none; }
+
+  &__imagen {
+    flex: none;
+    width: 112px;
+    height: auto;
+    margin-bottom: -6px;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    animation: kai-flotar 4s ease-in-out infinite;
+  }
+
+  &__globo {
+    .vidrio-hud();
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px 14px;
+    font-family: @cm-sans;
+    color: @cm-texto;
+    pointer-events: auto;
+
+    // piquito del globo hacia Kai
+    &::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      bottom: 34px;
+      width: 14px;
+      height: 14px;
+      border-left: 1px solid @cm-vidrio-borde;
+      border-bottom: 1px solid @cm-vidrio-borde;
+      background: rgba(30, 44, 34, 0.9);
+      transform: rotate(45deg);
+    }
+  }
+
+  &__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  &__paso {
+    font: 700 0.68rem @cm-mono;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: @cm-acento;
+  }
+
+  &__cerrar {
+    width: 30px;
+    height: 30px;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: @cm-texto;
+    cursor: pointer;
+
+    &:hover { background: rgba(255, 255, 255, 0.15); }
+  }
+
+  &__titulo {
+    margin-bottom: 4px;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  &__texto {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  // el texto entra de nuevo en cada parada
+  &--hablando &__titulo,
+  &--hablando &__texto { animation: kai-hablar 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  &--hablando &__texto { animation-delay: 0.08s; }
+
+  &__fuente {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: @cm-texto-suave;
+
+    &:hover { color: @cm-texto; }
+    &[hidden] { display: none; }
+  }
+
+  &__progreso {
+    height: 3px;
+    margin: 10px 0;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.15);
+
+    span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: @cm-acento;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    gap: 6px;
+
+    &[hidden] { display: none; }
+  }
+
+  &__boton {
+    padding: 8px 12px;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font: 600 0.78rem @cm-sans;
+    color: @cm-texto;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover { background: rgba(255, 255, 255, 0.18); }
+    &:disabled { opacity: 0.35; cursor: default; }
+    &:focus-visible { outline: 2px solid @cm-texto; outline-offset: 2px; }
+
+    &--principal {
+      margin-left: auto;
+      border-color: transparent;
+      background: @cm-acento;
+      color: #14240f;
+
+      &:hover { background: lighten(@cm-acento, 8%); }
+    }
+  }
+}
+
+// mientras Kai habla, la escala del mapa se oculta para no chocar con el globo
+.consola--kai .maplibregl-ctrl-scale { display: none; }
+
+@keyframes kai-flotar {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes kai-hablar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+// ---------- Brujula y barra de estado (estilo visor profesional) ----------
+.consola--espacio .centro-etiqueta { display: none; }
+
+// brujula y zoom arriba a la izquierda, debajo de la barra de modos
+.consola .maplibregl-ctrl-top-left {
+  top: 92px;
+  left: 14px;
+
+  .maplibregl-ctrl { margin: 0 0 8px; }
+}
+
+@media (max-width: 1000px) {
+  .consola .maplibregl-ctrl-top-left { top: 78px; left: 10px; }
+}
+
+.brujula {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+
+  &__anillo {
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 50%;
+    background: rgba(22, 34, 26, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s;
+
+    &:hover { transform: scale(1.06); }
+
+    svg { display: block; width: 100%; height: 100%; }
+  }
+
+  &__borde { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; }
+  &__marcas line { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.2; }
+  &__norte { fill: #ef5350; }
+  &__sur { fill: rgba(255, 255, 255, 0.75); }
+
+  text {
+    font: 700 9px @cm-sans;
+    fill: @cm-texto;
+  }
+
+  &__vista {
+    min-width: 40px;
+    padding: 5px 8px;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 999px;
+    background: rgba(22, 34, 26, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font: 700 0.7rem @cm-mono;
+    color: @cm-texto;
+    cursor: pointer;
+
+    &:hover { background: rgba(255, 255, 255, 0.16); }
+  }
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  margin: 0 8px 8px 0 !important;
+  padding: 6px 12px;
+  border: 1px solid @cm-vidrio-linea;
+  border-radius: 10px;
+  background: rgba(10, 18, 13, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 0.72rem @cm-mono;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+
+  span:empty { display: none; }
+}
+
+// la barra de estado queda a la izquierda del panel lateral (que tapa la esquina derecha)
+@media (min-width: 1001px) {
+  .consola .maplibregl-ctrl-bottom-right { right: calc(380px + 24px); }
+  .consola--kai .estado { display: none; }
+}
+
+@media (min-width: 1600px) {
+  .consola .maplibregl-ctrl-bottom-right { right: calc(420px + 24px); }
+}
+
+@media (min-width: 1001px) and (max-width: 1440px) {
+  .consola .maplibregl-ctrl-bottom-right { right: calc(340px + 24px); }
+}
+
+@media (max-width: @movil) {
+  .estado { font-size: 0.64rem; gap: 2px 10px; padding: 5px 8px; }
+  .estado__elevacion { display: none; }
+  .consola .maplibregl-ctrl-scale { display: none; } // la barra de estado ya da la altura
+  .brujula__anillo { width: 48px; height: 48px; }
+}
+
+// ---------- Buscador de lugares ----------
+.buscador {
+  position: relative;
+  margin-bottom: 14px;
+
+  &__campo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s, background 0.2s;
+
+    &:focus-within {
+      border-color: @cm-acento;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: @cm-texto-suave;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: 0.86rem @cm-sans;
+      color: @cm-texto;
+
+      &::placeholder { color: rgba(255, 255, 255, 0.5); }
+      &::-webkit-search-cancel-button { filter: invert(1); }
+    }
+  }
+
+  &__resultados {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid @cm-vidrio-borde;
+    border-radius: 12px;
+    background: rgba(16, 26, 20, 0.96);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+    list-style: none;
+
+    &[hidden] { display: none; }
+  }
+
+  &__opcion {
+    padding: 9px 10px;
+    border-radius: 8px;
+    font: 0.84rem @cm-sans;
+    color: @cm-texto;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-selected='true'] { background: rgba(139, 195, 74, 0.22); }
+  }
+
+  &__nombre {
+    display: block;
+    font-weight: 600;
+  }
+
+  &__detalle {
+    display: block;
+    overflow: hidden;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: @cm-texto-suave;
+  }
+
+  &__opcion--buscar-mundo {
+    border-top: 1px solid @cm-vidrio-linea;
+    border-radius: 0 0 8px 8px;
+    color: @cm-acento;
+
+    strong { color: @cm-texto; }
+  }
+
+  &__vacio {
+    padding: 9px 10px;
+    font: 0.8rem @cm-sans;
+    color: @cm-texto-suave;
+  }
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ---------- Calidad del aire al estilo del mapa de PurpleAir ----------
+// circulo de color con el ICA; el sensor es solido y el modelo lleva borde punteado
+.burbuja-ica {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: var(--c, #64748b);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  font: 700 0.78rem/1 @cm-mono;
+  color: var(--t, #fff);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &--modelo {
+    width: 30px;
+    height: 30px;
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.9);
+    font-size: 0.72rem;
+  }
+
+  &--sensor {
+    width: 42px;
+    height: 42px;
+    border-width: 3px;
+    font-size: 0.9rem;
+  }
+
+  &--sin-dato { opacity: 0.7; }
+
+  &:hover,
+  &:focus-visible { transform: scale(1.15); outline: none; }
+
+  &--elegida {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 0 18px var(--c, #fff);
+  }
+
+  &__nombre {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(10, 20, 14, 0.82);
+    font: 600 0.68rem/1.3 @cm-sans;
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  &--sensor &__nombre,
+  &--elegida &__nombre,
+  &:hover &__nombre,
+  &:focus-visible &__nombre { opacity: 1; }
+}
+
+// solo se ven en el modo aire
+.consola:not([data-modo='aire']) .burbuja-ica,
+.consola:not([data-modo='aire']) .aire-leyenda { display: none; }
+
+.aire-leyenda {
+  position: absolute;
+  bottom: 64px; // sobre la escala y los creditos
+  left: 14px;
+  z-index: 2;
+  width: 280px;
+  padding: 10px 12px;
+  border: 1px solid @cm-vidrio-borde;
+  border-radius: 14px;
+  background: rgba(16, 28, 20, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+
+  &__barra {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 2fr 4fr; // ancho segun el rango de cada nivel
+    overflow: hidden;
+    border-radius: 6px;
+
+    span {
+      height: 10px;
+      background: var(--c);
+    }
+  }
+
+  &__titulo {
+    margin-bottom: 6px;
+    font: 700 0.66rem @cm-sans;
+    letter-spacing: 0.04em;
+    color: @cm-texto;
+  }
+
+  &__numeros {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 2fr 4fr 0;
+    margin-top: 3px;
+    font: 0.6rem @cm-mono;
+    color: @cm-texto-suave;
+
+    span:last-child { transform: translateX(-100%); }
+  }
+
+  &__tipos {
+    display: flex;
+    gap: 14px;
+    margin-top: 7px;
+    font: 0.66rem @cm-sans;
+    color: @cm-texto-suave;
+
+    span::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 5px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #3fbf5a;
+      vertical-align: -2px;
+    }
+  }
+
+  &__modelo::before { border-style: dashed !important; }
+}
+
+// selector de promedio (como el de PurpleAir)
+.promedios {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid @cm-vidrio-linea;
+  border-radius: 12px;
+  background: rgba(10, 20, 14, 0.3);
+
+  &__boton {
+    flex: 1 1 auto;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: 600 0.68rem @cm-sans;
+    white-space: nowrap;
+    color: @cm-texto-suave;
+    cursor: pointer;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); color: @cm-texto; }
+    &:focus-visible { outline: 2px solid @cm-texto; outline-offset: 1px; }
+
+    &[aria-checked='true'] {
+      background: var(--aire-color, #3fbf5a);
+      color: #10210f;
+    }
+  }
+}
+
+.barras__barra--activa .barras__etiqueta { color: @cm-texto; font-weight: 700; }
+
+// datos que solo tiene el sensor o solo el modelo
+.consola[data-aire-tipo='modelo'] .solo-sensor,
+.consola:not([data-aire-tipo='modelo']) .solo-modelo { display: none; }
+
+@media (max-width: 1000px) {
+  // en celular el panel va debajo del mapa: la leyenda arriba a la derecha, sobre el mapa
+  .aire-leyenda {
+    top: 76px;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    width: 170px;
+    padding: 8px 10px;
+
+    &__titulo { font-size: 0.6rem; }
+    &__tipos { flex-direction: column; gap: 3px; font-size: 0.6rem; }
+  }
+}
+
+// ---------- Elegir cualquier rio y su impacto ----------
+.elegir-rio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid @cm-vidrio-linea;
+  border-radius: 14px;
+  background: rgba(125, 211, 252, 0.08);
+
+  &__actual {
+    font: 0.8rem @cm-sans;
+    color: @cm-texto-suave;
+
+    strong { font-family: @cm-mono; color: @cm-texto; }
+  }
+
+  &__boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    border-radius: 999px;
+    background: rgba(125, 211, 252, 0.16);
+    font: 700 0.82rem @cm-sans;
+    color: @cm-texto;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+
+    svg { width: 18px; height: 18px; fill: none; stroke: @cm-agua; stroke-width: 2; }
+
+    &:hover { background: rgba(125, 211, 252, 0.28); transform: translateY(-1px); }
+    &:focus-visible { outline: 2px solid @cm-texto; outline-offset: 2px; }
+
+    &[aria-pressed='true'] {
+      border-color: transparent;
+      background: @cm-agua;
+      color: #0b2533;
+
+      svg { stroke: #0b2533; }
+    }
+  }
+
+  &__estado {
+    font: 0.76rem/1.45 @cm-sans;
+    color: @cm-texto-suave;
+  }
+}
+
+// Mientras se elige: los rios brillan y el mapa avisa con un borde celeste
+.consola--eligiendo .consola__mapa {
+  box-shadow: inset 0 0 0 3px @cm-agua;
+  cursor: crosshair;
+}
+
+.consola--descargando .elegir-rio__estado::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid @cm-agua;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: girar-carga 0.8s linear infinite;
+}
+
+@keyframes girar-carga { to { transform: rotate(360deg); } }
+
+// Resumen del impacto (alerta temprana)
+.impacto {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid @cm-vidrio-linea;
+  border-left: 4px solid #bef264;
+  border-radius: 12px;
+  background: rgba(10, 20, 14, 0.38);
+
+  &[hidden] { display: none; }
+  &[data-nivel='medio'] { border-left-color: #facc15; }
+  &[data-nivel='alto'] { border-left-color: #ef4444; background: rgba(127, 29, 29, 0.25); }
+
+  &__cifra {
+    margin-bottom: 6px;
+    font: 600 0.88rem/1.4 @cm-sans;
+    color: @cm-texto;
+
+    strong { font-size: 1.3rem; color: #fca5a5; }
+  }
+
+  &__texto {
+    font: 0.78rem/1.5 @cm-sans;
+    color: @cm-texto-suave;
+
+    strong { color: @cm-texto; }
+  }
+}
+
+// semaforo en la tabla y en las etiquetas del mapa
+.estaciones__semaforo {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #bef264;
+  vertical-align: 1px;
+
+  [data-nivel='medio'] & { background: #facc15; }
+  [data-nivel='alto'] & { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+}
+
+.centro-etiqueta--derrame[data-nivel='ok'] .centro-etiqueta__punto { background: #bef264; }
+.centro-etiqueta--derrame[data-nivel='medio'] .centro-etiqueta__punto { background: #facc15; }
+.centro-etiqueta--derrame[data-nivel='alto'] .centro-etiqueta__punto { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
 
 // Reproductor del derrame
 .reproductor {
@@ -1079,7 +1835,7 @@
 }
 
 @media (max-width: 1000px) {
-  .centro { padding: 80px 14px; }
+  .centro { padding: 110px 14px 64px; }
 
   .consola:fullscreen { overflow-y: auto; }
 
@@ -1150,4 +1906,45 @@
 
   .panel__metricas--cuatro { grid-template-columns: repeat(2, 1fr); }
   .barras__etiqueta { font-size: 0.52rem; }
+}
+
+// Recorrido con Kai segun pantalla (al final para ganarle al resto)
+@media (min-width: 1600px) {
+  .kai-tour { width: min(520px, calc(100% - 420px - 130px)); }
+}
+
+@media (min-width: 1001px) and (max-width: 1440px) {
+  .kai-tour { width: min(460px, calc(100% - 340px - 120px)); }
+}
+
+// Tableta y celular: el globo queda fijo abajo de la pantalla, sobre el mapa
+@media (max-width: 1000px) {
+  .kai-tour {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 50;
+    width: auto;
+    max-width: 560px;
+    margin: 0 auto;
+
+    &__imagen { width: 78px; }
+    &__boton { padding: 9px 12px; }
+  }
+}
+
+@media (max-width: @movil) {
+  .kai-tour {
+    &__imagen { width: 60px; }
+    &__globo { padding: 12px 12px; }
+    &__texto { font-size: 0.82rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kai-invita__imagen,
+  .kai-tour__imagen,
+  .kai-tour--hablando .kai-tour__titulo,
+  .kai-tour--hablando .kai-tour__texto { animation: none; }
 }

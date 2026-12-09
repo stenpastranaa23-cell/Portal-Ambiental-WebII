@@ -1,8 +1,10 @@
 // Animacion al hacer scroll: todo elemento con la clase "revelar" aparece al entrar en pantalla.
 // Sirve en cualquier pagina; con --retraso: 1, 2… se escalonan los elementos de un grupo.
+// "revelar-grupo" marca un contenedor cuyos hijos se animan con su propio CSS (por ejemplo,
+// franjas que se abren con clip-path: un elemento recortado por completo no se puede observar).
 
 export function iniciarRevelar() {
-  const elementos = document.querySelectorAll('.revelar');
+  const elementos = document.querySelectorAll('.revelar, .revelar-grupo');
   if (elementos.length === 0) return;
 
   if (!('IntersectionObserver' in window)) {

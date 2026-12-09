@@ -1,0 +1,248 @@
+{{#> Layout titulo="Simulaciones" estilos="/src/less/paginas/simulaciones.less"}}
+{{#with simulaciones}}
+<section class="centro" id="centro">
+    <img class="centro__fondo" src="img/optimizadas/fondo-borroso.webp" width="800" height="600" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
+    <div class="centro__burbujas" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="centro__intro">
+        <span class="centro__etiqueta"><span class="centro__latido"></span>{{pagina.etiqueta}}</span>
+        <h1 class="centro__titulo">{{pagina.titulo}}</h1>
+        <p class="centro__texto">{{pagina.texto}}</p>
+    </div>
+
+    <div class="consola" id="consola" data-sensor="{{aire.sensor}}">
+        <div class="consola__mapa" id="centro-mapa" role="region" aria-label="Mapa 3D de Tegucigalpa y la cuenca del río Choluteca"></div>
+        <!-- Leyenda del modo aire, al estilo de la barra de colores de PurpleAir -->
+        <div class="aire-leyenda" aria-hidden="true">
+            <p class="aire-leyenda__titulo">Índice de calidad del aire (ICA · EPA)</p>
+            <div class="aire-leyenda__barra">
+                <span style="--c:#3fbf5a" title="Buena"></span><span style="--c:#e3c51b" title="Moderada"></span><span style="--c:#ff8a1f" title="Dañina para grupos sensibles"></span><span style="--c:#e8423f" title="Dañina"></span><span style="--c:#9b4fb0" title="Muy dañina"></span><span style="--c:#8a1131" title="Peligrosa"></span>
+            </div>
+            <div class="aire-leyenda__numeros"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span><span>500</span></div>
+            <div class="aire-leyenda__tipos"><span class="aire-leyenda__sensor">Sensor (medido)</span><span class="aire-leyenda__modelo">Modelo (estimado)</span></div>
+        </div>
+        <div class="consola__cargando" id="centro-cargando"><span></span>Cargando terreno 3D…</div>
+
+        <!-- Barra superior: modos y lecturas -->
+        <div class="consola__barra hud">
+            <div class="consola__modos" role="tablist" aria-label="Modo del centro de modelación">
+                {{#each centro.modos}}
+                <button class="consola__modo{{#if @first}} consola__modo--activo{{/if}}" type="button" role="tab" data-modo="{{clave}}" aria-selected="{{#if @first}}true{{else}}false{{/if}}">{{nombre}}</button>
+                {{/each}}
+            </div>
+            <div class="consola__derecha">
+                <dl class="consola__lecturas">
+                    <div><dt>Lat</dt><dd id="centro-lat">14.0723</dd></div>
+                    <div><dt>Lon</dt><dd id="centro-lon">-87.1921</dd></div>
+                    <div><dt>Altitud</dt><dd id="centro-alt">— m</dd></div>
+                    <div><dt>Hora local</dt><dd id="centro-hora">--:--</dd></div>
+                </dl>
+                <button class="consola__completa" type="button" id="centro-completa" aria-label="Ver en pantalla completa" title="Pantalla completa">
+                    <svg class="entrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    <svg class="salir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Kai cuenta un dato en cada parada del recorrido guiado -->
+        <div class="kai-tour" id="kai-tour" hidden>
+            <img class="kai-tour__imagen" src="{{kai.imagen}}" alt="" width="360" height="325" loading="lazy" decoding="async">
+            <div class="kai-tour__globo" role="region" aria-label="Recorrido guiado con {{kai.nombre}}">
+                <div class="kai-tour__cabecera">
+                    <span class="kai-tour__paso" id="kai-paso"></span>
+                    <button class="kai-tour__cerrar" type="button" id="kai-cerrar" aria-label="Terminar el recorrido" title="Terminar (Esc)">×</button>
+                </div>
+                <div aria-live="polite">
+                    <p class="kai-tour__titulo" id="kai-titulo"></p>
+                    <p class="kai-tour__texto" id="kai-texto"></p>
+                </div>
+                <a class="kai-tour__fuente" id="kai-fuente" target="_blank" rel="noopener"></a>
+                <div class="kai-tour__progreso" aria-hidden="true"><span id="kai-barra"></span></div>
+                <div class="kai-tour__acciones" id="kai-acciones">
+                    <button class="kai-tour__boton" type="button" id="kai-anterior" aria-label="Parada anterior">←</button>
+                    <button class="kai-tour__boton" type="button" id="kai-pausa">Pausa</button>
+                    <button class="kai-tour__boton kai-tour__boton--principal" type="button" id="kai-siguiente">Siguiente <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="kai-tour__acciones" id="kai-final" hidden>
+                    <button class="kai-tour__boton kai-tour__boton--principal" type="button" data-kai-modo="derrame">Simular un derrame</button>
+                    <button class="kai-tour__boton" type="button" data-kai-modo="aire">Calidad del aire</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel lateral -->
+        <aside class="consola__panel hud" id="centro-panel">
+
+            <!-- Modo SIG -->
+            <div class="panel" data-panel="sig">
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo">Sistema de información geográfica</span>
+                    <h2 class="panel__titulo">Capas del territorio</h2>
+                </header>
+                <!-- Buscador de lugares (lista local, sin servicios externos) -->
+                <div class="buscador" role="search">
+                    <label class="buscador__campo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                        <span class="visualmente-oculto">Buscar un lugar</span>
+                        <input type="search" id="buscar-lugar" placeholder="Buscar cualquier lugar del mundo…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="buscar-resultados" aria-expanded="false">
+                    </label>
+                    <ul class="buscador__resultados" id="buscar-resultados" role="listbox" hidden></ul>
+                </div>
+
+                <!-- Recorrido guiado con Kai (src/js/centro.js) -->
+                <div class="kai-invita">
+                    <img class="kai-invita__imagen" src="{{kai.imagen}}" alt="" width="360" height="325" loading="lazy" decoding="async">
+                    <div class="kai-invita__texto">
+                        <p class="kai-invita__titulo">Recorrido guiado con {{kai.nombre}}</p>
+                        <p class="kai-invita__descripcion">{{kai.invitacion}}</p>
+                        <button class="kai-invita__boton" type="button" id="kai-empezar">Empezar recorrido <span aria-hidden="true">▶</span></button>
+                    </div>
+                </div>
+                <div class="panel__capas">
+                    {{#each centro.capas}}
+                    <label class="interruptor">
+                        <input type="checkbox" data-capa="{{clave}}" {{#if activa}}checked{{/if}}>
+                        <span class="interruptor__pista"><span class="interruptor__muestra" style="--muestra: {{color}}"></span></span>
+                        <span class="interruptor__texto">{{nombre}}</span>
+                    </label>
+                    {{/each}}
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>Ríos mapeados</dt><dd id="sig-rios">—</dd></div>
+                    <div><dt>Río Choluteca</dt><dd id="sig-km">—</dd></div>
+                    <div><dt>Áreas protegidas</dt><dd id="sig-areas">—</dd></div>
+                    <div><dt>Exageración vertical</dt><dd>1.6×</dd></div>
+                </dl>
+                <div class="recorridos">
+                    <p class="panel__subtitulo">Recorre el territorio</p>
+                    <div class="recorridos__lista">
+                        {{#each centro.recorridos}}
+                        <button class="recorridos__boton" type="button" data-recorrido="{{@index}}">{{nombre}}</button>
+                        {{/each}}
+                    </div>
+                </div>
+                <p class="panel__nota">Arrastra para moverte; con clic derecho (o dos dedos) inclinas y giras; Ctrl + rueda acerca. Calles, edificios y nombres: OpenStreetMap.</p>
+            </div>
+
+            <!-- Modo derrame -->
+            <div class="panel" data-panel="derrame" hidden>
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo">Modelo de transporte de contaminantes</span>
+                    <h2 class="panel__titulo" id="derrame-titulo">Derrame en el río Choluteca</h2>
+                </header>
+                <!-- Cualquier rio del mundo: se elige tocandolo en el mapa (src/js/rio-osm.js) -->
+                <div class="elegir-rio">
+                    <p class="elegir-rio__actual">Tramo simulado: <strong id="rio-largo">—</strong> río abajo del vertido</p>
+                    <button class="elegir-rio__boton" type="button" id="rio-elegir" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        <span>Elegir otro río en el mapa</span>
+                    </button>
+                    <p class="elegir-rio__estado" id="rio-estado" aria-live="polite">Puedes simular en cualquier río del mundo: busca el lugar y toca el río donde ocurre el derrame.</p>
+                </div>
+                <div class="panel__campo">
+                    <label for="derrame-tipo">Contaminante</label>
+                    <select id="derrame-tipo" class="panel__select">
+                        {{#each centro.contaminantes}}
+                        <option value="{{@index}}">{{nombre}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="panel__campo">
+                    <label for="derrame-caudal">Caudal del río <output id="derrame-caudal-valor">12 m³/s</output></label>
+                    <input type="range" id="derrame-caudal" class="panel__rango" min="2" max="40" step="1" value="12">
+                </div>
+                <dl class="panel__metricas panel__metricas--cuatro" aria-label="Hidráulica del río con ese caudal">
+                    <div><dt>Velocidad</dt><dd id="hid-velocidad">—</dd></div>
+                    <div><dt>Ancho</dt><dd id="hid-ancho">—</dd></div>
+                    <div><dt>Profundidad</dt><dd id="hid-profundidad">—</dd></div>
+                    <div><dt>Dispersión</dt><dd id="hid-dispersion">—</dd></div>
+                </dl>
+                <div class="reproductor">
+                    <button class="reproductor__boton" type="button" id="derrame-iniciar" aria-label="Iniciar simulación">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="reproductor__play" d="M8 5v14l11-7z"/><path class="reproductor__pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                    </button>
+                    <div class="reproductor__linea">
+                        <input type="range" id="derrame-linea-tiempo" class="panel__rango" min="0" max="20" step="0.01" value="0" aria-label="Tiempo de la simulación">
+                        <div class="reproductor__datos">
+                            <span id="derrame-reloj">0 h 00 min después del derrame</span>
+                            <select id="derrame-velocidad" class="reproductor__velocidad" aria-label="Velocidad de reproducción">
+                                <option value="0.25">1 s = 15 min</option>
+                                <option value="0.5" selected>1 s = 30 min</option>
+                                <option value="1">1 s = 1 h</option>
+                                <option value="2">1 s = 2 h</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="reproductor__reinicio" type="button" id="derrame-reiniciar" aria-label="Reiniciar">↺</button>
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>Frente de la mancha</dt><dd id="derrame-distancia">0.0 km</dd></div>
+                    <div><dt>Concentración pico</dt><dd id="derrame-pico">—</dd></div>
+                    <div><dt>Masa que queda</dt><dd id="derrame-masa">100 %</dd></div>
+                    <div><dt>Estado</dt><dd id="derrame-estado">En espera</dd></div>
+                </dl>
+                <figure class="grafica">
+                    <figcaption class="grafica__titulo">Concentración a lo largo del río (mg/L)</figcaption>
+                    <svg class="grafica__svg" id="derrame-grafica" viewBox="0 0 320 150" role="img" aria-label="Concentración del contaminante según la distancia río abajo"></svg>
+                    <p class="grafica__lectura" id="derrame-lectura">Pasa el mouse sobre la curva</p>
+                </figure>
+                <div class="impacto" id="derrame-impacto" aria-live="polite"></div>
+                <div class="estaciones">
+                    <p class="panel__subtitulo" id="derrame-puntos-titulo">Estaciones de monitoreo río abajo</p>
+                    <table class="estaciones__tabla">
+                        <thead><tr><th>Lugar</th><th>Llega el pico</th><th>Pico</th><th>Sobre la norma</th></tr></thead>
+                        <tbody id="derrame-estaciones"></tbody>
+                    </table>
+                </div>
+                <details class="explicacion">
+                    <summary>¿Qué estás viendo?</summary>
+                    <p>Se vierte de golpe el contaminante en el río elegido (al empezar, el Choluteca frente al centro de Tegucigalpa). El agua lo arrastra río abajo (advección), la mancha se estira (dispersión) y una parte se degrada. Con más caudal el río va más rápido y diluye más.</p>
+                    <p>El recorrido del río y los pueblos de sus orillas salen de OpenStreetMap: el cauce se sigue en el sentido en que corre el agua. El caudal de cada río no se conoce, por eso se sugiere uno según su tamaño en el mapa y tú lo puedes cambiar.</p>
+                    <p>El modelo resuelve la ecuación de advección-dispersión con decaimiento; la velocidad, el ancho y la profundidad salen del caudal y la dispersión con la fórmula de Fischer. Supone un tramo uniforme, sin afluentes y con el contaminante mezclado en todo el ancho, por eso es un modelo educativo: un estudio real calibra con mediciones del río.</p>
+                </details>
+            </div>
+
+            <!-- Modo calidad del aire -->
+            <div class="panel" data-panel="aire" hidden>
+                <header class="panel__cabecera">
+                    <span class="panel__rotulo" id="aire-estacion">Estación UNICAH · {{aire.lugar}}</span>
+                    <h2 class="panel__titulo" id="aire-titulo">Calidad del aire</h2>
+                    <span class="panel__estado" id="aire-estado"><span class="panel__luz"></span><span id="aire-estado-texto">Conectando…</span></span>
+                </header>
+                <!-- Como en el mapa de PurpleAir: el mismo promedio para todos los puntos del mapa -->
+                <div class="promedios" role="radiogroup" aria-label="Promedio de tiempo de las lecturas" id="aire-promedios"></div>
+                <div class="medidor">
+                    <svg class="medidor__svg" viewBox="0 0 220 128" aria-hidden="true">
+                        <g id="aire-segmentos"></g>
+                        <g id="aire-marcas"></g>
+                        <g class="medidor__aguja" id="aire-aguja"><path d="M110 112 L106 110 L110 34 L114 110 Z"/></g>
+                        <circle class="medidor__eje" cx="110" cy="110" r="7"/>
+                    </svg>
+                    <div class="medidor__lectura" aria-live="polite">
+                        <span class="medidor__numero" id="aire-indice">--</span>
+                        <span class="medidor__categoria" id="aire-categoria">Leyendo la estación…</span>
+                    </div>
+                </div>
+                <div class="panel__campo">
+                    <label for="aire-simulador">Simular otro nivel <output id="aire-sim-valor"></output></label>
+                    <input type="range" id="aire-simulador" class="panel__rango panel__rango--ica" min="0" max="300" step="1" value="0">
+                    <button class="panel__enlace" type="button" id="aire-real" hidden>Volver al dato real</button>
+                </div>
+                <dl class="panel__metricas">
+                    <div><dt>PM2.5</dt><dd id="aire-pm">--</dd></div>
+                    <div class="solo-sensor"><dt>Humedad</dt><dd id="aire-humedad">--</dd></div>
+                    <div class="solo-sensor"><dt>Temperatura</dt><dd id="aire-temperatura">--</dd></div>
+                    <div class="solo-sensor"><dt>Presión</dt><dd id="aire-presion">--</dd></div>
+                    <div class="solo-modelo"><dt>Fuente</dt><dd>Modelo CAMS</dd></div>
+                </dl>
+                <figure class="grafica">
+                    <figcaption class="grafica__titulo" id="aire-barras-titulo">Promedios del sensor (ICA)</figcaption>
+                    <div class="barras" id="aire-barras"></div>
+                </figure>
+                <ul class="consejos" id="aire-consejos"></ul>
+                <p class="panel__nota"><span id="aire-hora"></span> <a id="aire-fuente" href="{{aire.enlace}}" data-sensor-enlace="{{aire.enlace}}" data-modelo-enlace="{{aire.modelo.enlace}}" target="_blank" rel="noopener">Ver en PurpleAir →</a></p>
+            </div>
+        </aside>
+    </div>
+</section>
+{{/with}}
+{{/Layout}}

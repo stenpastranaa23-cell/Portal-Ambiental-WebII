@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearModelo, hidraulica } from '../src/js/modelo-derrame.js';
-import { centro } from '../src/data/inicio.js';
+import { centro } from '../src/data/simulaciones.js';
 
 const [aguasResiduales] = centro.contaminantes;
 const sinDecaimiento = { ...aguasResiduales, k: 0 };

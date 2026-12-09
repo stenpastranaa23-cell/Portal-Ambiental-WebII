@@ -42,14 +42,4 @@ export function iniciarMapa() {
 
     marcadores.push({ tipo: sitio.tipo, marcador: L.marker([sitio.lat, sitio.lng], { icon: icono }).addTo(mapa).bindPopup(popup, { className: 'hm-popup-wrapper' }) });
   });
-
-  // Leyenda: muestra solo los tipos que ya tienen visitas.
-  const leyenda = document.getElementById('mapa-leyenda');
-  [...new Set(sitios.map((sitio) => sitio.tipo))].forEach((clave) => {
-    const tipo = tipos[clave];
-    const item = document.createElement('span');
-    item.className = 'mapa__leyenda-item';
-    item.innerHTML = `<span class="mapa__leyenda-punto" style="background:${tipo.color}"></span>${escapar(tipo.etiqueta)}`;
-    leyenda.appendChild(item);
-  });
 }

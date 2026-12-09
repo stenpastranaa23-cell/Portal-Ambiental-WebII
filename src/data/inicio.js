@@ -14,7 +14,8 @@ export const portada = {
       texto: 'Pasa de la preocupación a la acción: conviértete en el profesional que diseña soluciones de desarrollo sostenible para comunidades e industrias.',
       boton: 'Conoce la carrera',
       href: 'pagina-02-carrera.html',
-      imagen: 'img/Inicio/IMGHero2.jpg',
+      imagen: 'img/optimizadas/portada-01.webp',
+      miniatura: 'img/optimizadas/portada-01-sm.webp',
       corto: 'Inicio',
     },
     {
@@ -23,7 +24,8 @@ export const portada = {
       texto: 'Qué aprenderás y cómo la ingeniería ambiental cuida nuestra casa común.',
       boton: 'Ver la carrera',
       href: 'pagina-02-carrera.html',
-      imagen: 'img/galeria/IMG_4953.JPG.jpeg',
+      imagen: 'img/optimizadas/portada-02.webp',
+      miniatura: 'img/optimizadas/portada-02-sm.webp',
       corto: 'La carrera',
     },
     {
@@ -32,7 +34,8 @@ export const portada = {
       texto: 'Giras, prácticas de campo y una comunidad que aprende junta, de la teoría a la práctica.',
       boton: 'Ver vida estudiantil',
       href: 'pagina-04-vida-estudiantil.html',
-      imagen: 'img/galeria/IMG_3057.JPG.jpg',
+      imagen: 'img/optimizadas/portada-03.webp',
+      miniatura: 'img/optimizadas/portada-03-sm.webp',
       corto: 'Vida estudiantil',
     },
     {
@@ -41,7 +44,8 @@ export const portada = {
       texto: 'La ruta de la carrera período por período: 60 asignaturas que van del aula al campo.',
       boton: 'Ver el plan',
       href: 'pagina-03-plan-estudio.html',
-      imagen: 'img/galeria/IMG_3055.JPG (1).jpg',
+      imagen: 'img/optimizadas/portada-04.webp',
+      miniatura: 'img/optimizadas/portada-04-sm.webp',
       corto: 'Plan de estudio',
     },
     {
@@ -50,7 +54,8 @@ export const portada = {
       texto: 'Momentos reales de estudiantes en plantas, cuencas, parques y laboratorios.',
       boton: 'Ver la galería',
       href: 'pagina-05-galeria.html',
-      imagen: 'img/galeria/galeria-15.jpg',
+      imagen: 'img/optimizadas/portada-05.webp',
+      miniatura: 'img/optimizadas/portada-05-sm.webp',
       corto: 'Galería',
     },
     {
@@ -59,7 +64,8 @@ export const portada = {
       texto: 'Colabora con becas, equipo y alianzas que fortalecen la formación ambiental.',
       boton: 'Quiero sumarme',
       href: 'pagina-08-sumate.html',
-      imagen: 'img/galeria/galeria-18.jpeg',
+      imagen: 'img/optimizadas/portada-06.webp',
+      miniatura: 'img/optimizadas/portada-06-sm.webp',
       corto: 'Súmate',
     },
     {
@@ -68,7 +74,8 @@ export const portada = {
       texto: 'Escríbenos y resuelve tus dudas antes de decidir.',
       boton: 'Contáctanos',
       href: 'pagina-07-contacto.html',
-      imagen: 'img/galeria/IMG_3053.JPG.jpg',
+      imagen: 'img/optimizadas/portada-07.webp',
+      miniatura: 'img/optimizadas/portada-07-sm.webp',
       corto: 'Contacto',
     },
   ],
@@ -78,81 +85,106 @@ export const portada = {
 // `icono` es el trazo SVG (24x24) que se dibuja en cada tarjeta.
 export const eje = {
   etiqueta: 'NUESTRO EJE',
-  titulo: 'Desarrollo sostenible',
+  titulo: 'Desarrollo',
+  tituloFuerte: 'sostenible',
   texto:
     'Todo lo que se estudia en la carrera parte de una idea: atender las necesidades de hoy sin comprometer los recursos de quienes vienen después.',
-  fondo: 'img/galeria/galeria-04.jpg',
+  // Foto de cada franja: fotos de Honduras de Wikimedia Commons, recortadas en img/optimizadas/.
+  // credito: autor y licencia (CC BY-SA pide nombrarlo); se muestra al pasar el mouse.
+  // datos: "¿Sabías que…?" que se abre al tocar la franja (src/js/inicio.js). Cada dato lleva
+  // su fuente; para agregar uno basta sumar un objeto a la lista.
   pilares: [
-    { nombre: 'Ambiente', texto: 'Agua, aire, suelo y biodiversidad: medir, proteger y restaurar.', icono: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z M2 21c0-3 1.85-5.36 5.08-6' },
-    { nombre: 'Sociedad', texto: 'Soluciones pensadas con y para las comunidades.', icono: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75' },
-    { nombre: 'Economía', texto: 'Proyectos e industrias que producen sin agotar.', icono: 'M22 7 13.5 15.5 8.5 10.5 2 17 M16 7h6v6' },
+    {
+      nombre: 'Ambiente',
+      texto: 'Agua, aire, suelo y biodiversidad: medir, proteger y restaurar.',
+      foto: 'img/optimizadas/pilar-ambiente.webp',
+      fotoAlt: 'Cascada en el Parque Nacional La Tigra',
+      credito: 'Blindc1rca, dominio público, Wikimedia Commons',
+      datos: [
+        { cifra: '1980', texto: 'La Tigra fue el primer parque nacional de Honduras. Su bosque nublado protege fuentes de agua de las que bebe Tegucigalpa.', fuente: 'Wikipedia', enlace: 'https://es.wikipedia.org/wiki/Parque_nacional_La_Tigra' },
+        { cifra: '500 000 ha', texto: 'La Reserva de la Biosfera del Río Plátano es el área protegida más grande del país y Patrimonio Mundial de la UNESCO desde 1982.', fuente: 'UNESCO', enlace: 'https://whc.unesco.org/es/list/196' },
+        { cifra: '2.º', texto: 'Las Islas de la Bahía son parte del Sistema Arrecifal Mesoamericano, el segundo arrecife de barrera más grande del mundo.', fuente: 'PNUMA', enlace: 'https://www.unep.org/es/noticias-y-reportajes/reportajes/construir-resiliencia-y-reducir-los-riesgos-para-los-arrecifes-de' },
+      ],
+    },
+    {
+      nombre: 'Sociedad',
+      texto: 'Soluciones pensadas con y para las comunidades.',
+      foto: 'img/optimizadas/pilar-sociedad.webp',
+      fotoAlt: 'Reunión comunitaria en Barcelona, El Paraíso',
+      credito: 'Masiquiri, CC BY-SA 4.0, Wikimedia Commons',
+      datos: [
+        { cifra: '9', texto: 'Honduras reconoce nueve pueblos indígenas y afrohondureños: lenca, maya-chortí, tolupán, nahua, tawahka, miskitu, pech, garífuna y negros de habla inglesa.', fuente: 'Gobierno de Honduras (P-PIAH)', enlace: 'https://portalunico.iaip.gob.hn/ver_archivo/MTYzODE3' },
+        { cifra: '2001', texto: 'La UNESCO proclamó la lengua, la danza y la música garífunas Obra Maestra del Patrimonio Oral e Inmaterial de la Humanidad.', fuente: 'UNESCO', enlace: 'https://ich.unesco.org/es/RL/lengua-danza-y-musica-de-los-garifunas-00001' },
+        { cifra: 'Juntas de agua', texto: 'En muchas aldeas el agua potable la administran los propios vecinos, organizados en juntas de agua reconocidas por la ley.', fuente: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/Water_supply_and_sanitation_in_Honduras' },
+      ],
+    },
+    {
+      nombre: 'Economía',
+      texto: 'Proyectos e industrias que producen sin agotar.',
+      foto: 'img/optimizadas/pilar-economia.webp',
+      fotoAlt: 'Aerogeneradores del parque eólico cerca de Tegucigalpa',
+      credito: 'Fernan bth, CC BY-SA 4.0, Wikimedia Commons',
+      datos: [
+        { cifra: '1.º', texto: 'Honduras es el mayor productor de café de Centroamérica, y más de 100 000 familias viven de este cultivo.', fuente: 'INE / IHCAFE', enlace: 'https://ine.gob.hn/wp-content/uploads/2026/03/Boletin-Comportamiento-de-las-Exportaciones-e-Importaciones-del-cafe-2021-2025.pdf' },
+        { cifra: '+50 %', texto: 'Más de la mitad de la electricidad del país ya sale de fuentes renovables: agua, sol, viento, biomasa y geotermia.', fuente: 'Energía Estratégica', enlace: 'https://www.energiaestrategica.com/honduras-apuesta-a-la-diversificacion-energetica-para-mitigar-los-impactos-del-cambio-climatico/' },
+        { cifra: '80 %', texto: 'La meta del país es que el 80 % de la energía que genera sea renovable: un campo de trabajo enorme para la ingeniería ambiental.', fuente: 'Secretaría de Energía', enlace: 'https://sdgs.un.org/sites/default/files/2023-12/9.3%202023_12.%20PRESENTACIO%CC%81N%20TALLER%20SPE%20-%20SEN%20-%20Fernando%20Ramirez.pdf' },
+      ],
+    },
   ],
 };
 
-// Centro de modelacion ambiental: mapa 3D real (terreno + satelite) de Tegucigalpa con
-// capas SIG, simulacion de derrame en el rio Choluteca y la estacion de calidad del aire.
-// Rios y areas protegidas: OpenStreetMap (src/data/geo/tegucigalpa.json).
-export const centro = {
-  etiqueta: 'CENTRO DE MODELACIÓN AMBIENTAL',
-  titulo: 'Modelamos el territorio',
+// Invitacion a la pagina Simulaciones: en Inicio solo va este bloque ligero (sin mapa 3D),
+// para que la pagina cargue rapido. Las simulaciones viven en pagina-10-simulaciones.html.
+export const laboratorio = {
+  etiqueta: 'LABORATORIO VIRTUAL',
+  titulo: 'Simulaciones',
   texto:
-    'Así trabaja un ingeniero ambiental: con mapas, datos y modelos. Explora la cuenca de Tegucigalpa en 3D, simula un derrame en el río Choluteca y consulta el aire del campus.',
-  centro: [-87.205, 14.075],
-  modos: [
-    { clave: 'sig', nombre: 'Capas SIG' },
-    { clave: 'derrame', nombre: 'Derrame en el río' },
-    { clave: 'aire', nombre: 'Calidad del aire' },
+    'Simulaciones interactivas para aprender ingeniería ambiental en Tegucigalpa: recorre la ciudad en 3D, simula un derrame en el río Choluteca y conoce cómo se mide la calidad del aire.',
+  href: 'pagina-10-simulaciones.html',
+  boton: 'Abrir el laboratorio',
+  // Cada tarjeta abre la pagina Simulaciones en esa herramienta (?modo=...).
+  // tipo: que animacion lleva encima de la foto (ver index.html).
+  // Fotos de Wikimedia Commons, recortadas y en WebP en img/optimizadas/; credito: autor y
+  // licencia, se muestra al pasar el mouse.
+  herramientas: [
+    {
+      tipo: 'mapa',
+      modo: 'sig',
+      nombre: 'Mapa 3D del territorio',
+      texto: 'Satélite, relieve, calles, ríos y áreas protegidas.',
+      dato: 'SIG · 14.07° N 87.19° O',
+      foto: 'img/optimizadas/sim-mapa.webp',
+      fotoAlt: 'Tegucigalpa y sus montañas vistas desde la Estación Espacial Internacional',
+      credito: 'NASA, dominio público, Wikimedia Commons',
+    },
+    {
+      tipo: 'derrame',
+      modo: 'derrame',
+      nombre: 'Derrame en el río',
+      texto: 'Mira cómo viaja la mancha y cuándo llega a cada estación.',
+      dato: 'MODELO · ADVECCIÓN-DISPERSIÓN',
+      foto: 'img/optimizadas/sim-derrame.webp',
+      fotoAlt: 'El río Choluteca a su paso por Tegucigalpa',
+      credito: 'Luis Alfredo Romero, CC BY-SA 4.0, Wikimedia Commons',
+    },
+    {
+      tipo: 'aire',
+      modo: 'aire',
+      nombre: 'Calidad del aire',
+      texto: 'El sensor del campus y el índice de la EPA, en vivo.',
+      dato: 'SENSOR · EN VIVO',
+      foto: 'img/optimizadas/sim-aire.webp',
+      fotoAlt: 'Edificios de Tegucigalpa con bruma sobre las montañas',
+      credito: 'Luis Alfredo Romero, CC BY-SA 4.0, Wikimedia Commons',
+    },
   ],
-  capas: [
-    { clave: 'satelite', nombre: 'Imagen satelital', color: '#a3b18a', activa: true },
-    { clave: 'relieve', nombre: 'Relieve 3D', color: '#d6c7a1', activa: true },
-    { clave: 'calles', nombre: 'Calles y carreteras', color: '#f5d48a', activa: true },
-    { clave: 'edificios', nombre: 'Edificios 3D', color: '#e8e2d4', activa: true },
-    { clave: 'nombres', nombre: 'Nombres de lugares', color: '#ffffff', activa: true },
-    { clave: 'rios', nombre: 'Red de ríos', color: '#7dd3fc', activa: true },
-    { clave: 'areas', nombre: 'Áreas protegidas', color: '#8bc34a', activa: true },
-  ],
-  // Lugares para recorrer en el modo SIG (coordenadas de OpenStreetMap).
-  // vista: zoom, inclinacion y giro de la camara al llegar.
-  recorridos: [
-    { nombre: 'Río Choluteca', tipo: 'vuelo' },
-    { nombre: 'Centro histórico', lugar: [-87.2042, 14.1055], vista: [16.2, 62, 20] },
-    { nombre: 'Campus UNICAH', lugar: [-87.2478, 14.0542], vista: [16, 64, -30] },
-    { nombre: 'Represa Los Laureles', lugar: [-87.2407, 14.0677], vista: [14.6, 60, 120] },
-    { nombre: 'Represa La Concepción', lugar: [-87.2629, 13.9888], vista: [14.2, 62, -60] },
-    { nombre: 'Cerro El Picacho', lugar: [-87.1978, 14.1187], vista: [15, 66, 200] },
-    { nombre: 'Parque Nacional La Tigra', lugar: [-87.12, 14.2117], vista: [12.8, 68, 160] },
-  ],
-  // Derrame instantaneo en el Choluteca frente al centro de Tegucigalpa.
-  // masa: kg vertidos; k: decaimiento (1/dia); norma: limite de referencia en mg/L.
-  // Valores de ejemplo para el modelo educativo: el modelo esta en src/js/modelo-derrame.js
-  // y sus pruebas en test/modelo-derrame.test.js.
-  contaminantes: [
-    { nombre: 'Aguas residuales sin tratar (DBO₅)', masa: 3000, k: 0.35, norma: 50 },
-    { nombre: 'Hidrocarburos (diésel)', masa: 400, k: 0.15, norma: 10 },
-    { nombre: 'Químico industrial persistente', masa: 80, k: 0.02, norma: 1 },
-  ],
-  // Estaciones de monitoreo virtuales, en km rio abajo del vertido.
-  estaciones: [5, 15, 30],
-};
-
-// D4: estacion de calidad del aire del campus (sensor PurpleAir de la UNICAH en Tegucigalpa).
-export const aire = {
-  etiqueta: 'EN VIVO',
-  titulo: 'Calidad del aire',
-  lugar: 'Campus de Tegucigalpa',
-  texto:
-    'La Facultad mide el aire del campus con su propia estación. Los datos son abiertos y se actualizan solos.',
-  sensor: 269846,
-  enlace:
-    'https://map.purpleair.com/air-quality-standards-us-epa-aqi?opt=%2F1%2Flp%2Fa10%2Fp604800%2FcC0&select=269846#16/14.054234/-87.247828',
 };
 
 // C17: mensaje "casa comun".
 export const decano = {
-  fondo: 'img/Inicio/inicio-decano-fondo.jpeg',
+  fondo: 'img/optimizadas/decano-fondo.webp',
   fondoAlt: 'Estudiantes de Ingeniería Ambiental en gira de campo',
-  perfil: 'img/Inicio/inicio-decano-perfil.jpeg',
+  perfil: 'img/optimizadas/decano-perfil.webp',
   perfilAlt: 'Osmer Ponce, Decano',
   cita: 'Formamos a quienes Honduras necesita para cuidar nuestra casa común.',
   autor: 'Osmer Ponce',
@@ -184,7 +216,7 @@ export const mapa = {
       proyecto: 'Visita a comunidades rurales para conocer proyectos de agua potable.',
       lat: 14.3167,
       lng: -88.1833,
-      foto: 'img/Inicio/mapa-intibucua-agua-potable.jpeg',
+      foto: 'img/optimizadas/mapa-intibuca.webp',
     },
   ],
 };
@@ -231,14 +263,14 @@ export const aliados = {
   titulo: 'Con quiénes trabajamos',
   nota: 'Estos son solo algunos de nuestros aliados: trabajamos con muchas más organizaciones e instituciones.',
   lista: [
-    { nombre: 'SERNA', logo: 'img/Inicio/aliado-01-serna.png' },
-    { nombre: 'Fundación Amitigra', logo: 'img/Inicio/Amitigra.png' },
-    { nombre: 'ICF', logo: 'img/Inicio/aliado-02-icf.jpg' },
-    { nombre: 'Unidad de Gestión Ambiental Municipal', logo: 'img/Inicio/aliado-03-municipalidad.png' },
-    { nombre: 'Cementos Argos', logo: 'img/Inicio/aliado-04-argos.jpg' },
-    { nombre: 'ONU', logo: 'img/Inicio/aliado-14-onu.jpg' },
-    { nombre: 'Alcaldía Municipal del Distrito Central', logo: 'img/Inicio/AMDC.jpg' },
-    { nombre: 'TECDEA', logo: 'img/Inicio/TECDEA.jpg' },
+    { nombre: 'SERNA', logo: 'img/optimizadas/aliado-serna.webp' },
+    { nombre: 'Fundación Amitigra', logo: 'img/optimizadas/aliado-amitigra.webp' },
+    { nombre: 'ICF', logo: 'img/optimizadas/aliado-icf.webp' },
+    { nombre: 'Unidad de Gestión Ambiental Municipal', logo: 'img/optimizadas/aliado-ugam.webp' },
+    { nombre: 'Cementos Argos', logo: 'img/optimizadas/aliado-argos.webp' },
+    { nombre: 'ONU', logo: 'img/optimizadas/aliado-onu.webp' },
+    { nombre: 'Alcaldía Municipal del Distrito Central', logo: 'img/optimizadas/aliado-amdc.webp' },
+    { nombre: 'TECDEA', logo: 'img/optimizadas/aliado-tecdea.webp' },
   ],
 };
 
@@ -252,7 +284,7 @@ export const guia = {
   mensajes: [
     { seccion: 'cifras', texto: 'Mira esto: somos una de las primeras carreras de Ingeniería Ambiental del país, ¡desde 1993!' },
     { seccion: 'eje', texto: 'Todo lo que estudiamos gira en torno al desarrollo sostenible: ambiente, sociedad y economía.' },
-    { seccion: 'centro', texto: '¡Aquí se pone bueno! Explora Tegucigalpa en 3D, simula un derrame en el río o revisa el aire del campus.' },
+    { seccion: 'laboratorio', texto: '¡Aquí se pone bueno! En Simulaciones recorres Tegucigalpa en 3D y simulas un derrame en el río.' },
     { seccion: 'mapa', texto: 'Estos son lugares donde hemos hecho trabajo de campo. Toca un punto para ver la visita.' },
     { seccion: 'decano', texto: 'Escucha el mensaje de nuestro decano.' },
     { seccion: 'descargas', texto: 'Aquí puedes descargar los programas de las asignaturas.' },

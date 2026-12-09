@@ -54,6 +54,20 @@ function iniciarPortada() {
     if (!sinMovimiento()) temporizador = window.setTimeout(() => irA(actual + 1), DURACION);
   };
 
+  // Solo la primera foto viene en el HTML; las demas se piden cuando van a mostrarse, para
+  // que la portada no descargue siete fotos grandes al abrir la pagina.
+  const cargarFondo = (indice) => {
+    const fondo = fondos[indice];
+    if (fondo.dataset.src) {
+      fondo.srcset = fondo.dataset.srcset;
+      fondo.src = fondo.dataset.src;
+      delete fondo.dataset.src;
+      delete fondo.dataset.srcset;
+    }
+    return fondo.decode ? fondo.decode().catch(() => {}) : Promise.resolve();
+  };
+  const cargarSiguiente = () => cargarFondo((actual + 1) % total);
+
   const cambiarFondo = (de, a) => {
     fondos[de].classList.remove('portada__fondo--activo');
     fondos[a].classList.add('portada__fondo--activo');
@@ -64,7 +78,7 @@ function iniciarPortada() {
     const marco = portada.getBoundingClientRect();
     const origen = tarjetas[indice].getBoundingClientRect();
     const copia = document.createElement('img');
-    copia.src = fondos[indice].getAttribute('src');
+    copia.src = fondos[indice].currentSrc || fondos[indice].src;
     copia.className = 'portada__expansion';
     portada.appendChild(copia);
 
@@ -89,11 +103,13 @@ function iniciarPortada() {
     mostrarTexto(indice);
     ordenar();
 
+    await cargarFondo(indice);
     if (abrir && !sinMovimiento()) await abrirTarjeta(indice);
     cambiarFondo(anterior, indice);
 
     ocupado = false;
     programar();
+    cargarSiguiente();
   }
 
   tarjetas.forEach((tarjeta, i) => tarjeta.addEventListener('click', () => irA(i)));
@@ -109,6 +125,9 @@ function iniciarPortada() {
   window.addEventListener('resize', ordenar);
   ordenar();
   programar();
+  // La siguiente foto se adelanta cuando la pagina ya termino de cargar.
+  if (document.readyState === 'complete') cargarSiguiente();
+  else window.addEventListener('load', cargarSiguiente, { once: true });
 }
 
 // Al bajar, la portada se acerca un poco (efecto de profundidad).
@@ -133,29 +152,40 @@ function iniciarZoomPortada() {
   );
 }
 
-// Fondo del eje con movimiento lento al hacer scroll (parallax).
-function iniciarParallax() {
-  const fondo = document.querySelector('.eje__fondo');
-  if (!fondo || sinMovimiento()) return;
-  const seccion = fondo.parentElement;
+// Eje: cada franja tiene "¿Sabías que…?" con datos de Honduras. El boton abre la tarjeta,
+// "Otro dato" pasa al siguiente y la X (o Esc) la cierra y devuelve el foco al boton.
+function iniciarDatosHonduras() {
+  document.querySelectorAll('.eje__franja').forEach((franja) => {
+    const boton = franja.querySelector('.eje__sabias');
+    const tarjeta = franja.querySelector('.eje__dato');
+    if (!boton || !tarjeta) return;
+    const items = [...tarjeta.querySelectorAll('.eje__dato-item')];
+    const contador = tarjeta.querySelector('.eje__dato-contador');
+    let actual = 0;
 
-  let pendiente = false;
-  const mover = () => {
-    const caja = seccion.getBoundingClientRect();
-    const avance = (caja.top + caja.height / 2 - window.innerHeight / 2) / window.innerHeight;
-    fondo.style.transform = `translateY(${avance * -60}px)`;
-    pendiente = false;
-  };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (pendiente) return;
-      pendiente = true;
-      requestAnimationFrame(mover);
-    },
-    { passive: true }
-  );
-  mover();
+    const mostrar = (indice) => {
+      actual = (indice + items.length) % items.length;
+      items.forEach((item, i) => (item.hidden = i !== actual));
+      contador.textContent = `${actual + 1} / ${items.length}`;
+    };
+    const abrir = () => {
+      tarjeta.hidden = false;
+      boton.setAttribute('aria-expanded', 'true');
+      tarjeta.querySelector('.eje__dato-otro').focus({ preventScroll: true });
+    };
+    const cerrar = () => {
+      tarjeta.hidden = true;
+      boton.setAttribute('aria-expanded', 'false');
+      boton.focus({ preventScroll: true });
+    };
+
+    boton.addEventListener('click', () => (tarjeta.hidden ? abrir() : cerrar()));
+    tarjeta.querySelector('.eje__dato-cerrar').addEventListener('click', cerrar);
+    tarjeta.querySelector('.eje__dato-otro').addEventListener('click', () => mostrar(actual + 1));
+    tarjeta.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape') cerrar();
+    });
+  });
 }
 
 function iniciarContadores() {
@@ -218,16 +248,30 @@ function iniciarInstagram() {
   });
   pintar();
 
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.instagram.com/embed.js';
-  document.body.appendChild(script);
+  // El script de Instagram pesa y abre varios iframes: se baja solo al acercarse al bloque.
+  const cargarInstagram = () => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.instagram.com/embed.js';
+    document.body.appendChild(script);
+  };
+  const escenario = document.getElementById('instagram-escenario');
+  if (!('IntersectionObserver' in window)) return cargarInstagram();
+  const observador = new IntersectionObserver(
+    ([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      observador.disconnect();
+      cargarInstagram();
+    },
+    { rootMargin: '800px 0px' }
+  );
+  observador.observe(escenario);
 }
 
 export function iniciarInicio() {
   iniciarPortada();
   iniciarZoomPortada();
-  iniciarParallax();
   iniciarContadores();
+  iniciarDatosHonduras();
   iniciarInstagram();
 }

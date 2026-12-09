@@ -28,6 +28,8 @@ export default defineConfig({
     handlebars({
       partialDirectory: resolve(raiz, 'src/components'),
       context: getPageContext,
+      // {{#if (igual tipo "mapa")}}: elegir que mostrar segun un dato.
+      helpers: { igual: (a, b) => a === b },
     }),
   ],
 });

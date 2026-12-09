@@ -4,8 +4,9 @@
 //   - Capas SIG: encender y apagar capas y recorrer lugares (vuelo sobre el Choluteca).
 //   - Derrame en el rio: modelo de adveccion-dispersion (src/js/modelo-derrame.js) con
 //     linea de tiempo, grafica y estaciones de monitoreo.
-//   - Calidad del aire: la estacion PurpleAir del campus como columna 3D y mancha de calor;
-//     los valores llegan desde aire.js con el evento "aire:ica".
+//   - Calidad del aire: al estilo del mapa de PurpleAir, un circulo de color con el ICA por
+//     punto (el sensor del campus y las ciudades del modelo); los datos llegan desde aire.js
+//     con el evento "aire:puntos".
 // Se carga aparte (import dinamico desde main.js) porque MapLibre pesa.
 
 import * as maplibregl from 'maplibre-gl';
@@ -14,8 +15,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // se lo entregamos ya empaquetado.
 import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import geo from '../data/geo/tegucigalpa.json';
-import { centro as datos } from '../data/inicio.js';
+import { centro as datos, kai } from '../data/simulaciones.js';
 import { crearModelo } from './modelo-derrame.js';
+import { empezarCauce, seguirCauce, piezasDeRasgos, comunidadesRioAbajo, caudalSugerido } from './rio-osm.js';
 
 const EXAGERACION = 1.6;
 const CAMPUS = [-87.247828, 14.054234];
@@ -24,10 +26,28 @@ const FUENTE = ['Noto Sans Regular'];
 const FUENTE_NEGRITA = ['Noto Sans Bold'];
 const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Con "ahorro de datos" o conexion lenta el mapa arranca sin relieve 3D ni edificios (son lo
+// que mas descarga); la persona puede activarlos en el panel de capas.
+const conexion = navigator.connection;
+const ahorroDatos = Boolean(conexion && (conexion.saveData || /(^|-)2g|3g/.test(conexion.effectiveType || '')));
+
+function soportaWebGL() {
+  try {
+    const lienzo = document.createElement('canvas');
+    return Boolean(lienzo.getContext('webgl2') || lienzo.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+// Vista inicial desde el espacio: America Central en el centro del globo
+const VISTA_ESPACIO = { center: [-86.5, 15.5], zoom: 1.7, pitch: 0, bearing: 0 };
+
 const VISTAS = {
   sig: { center: datos.centro, zoom: 12.2, pitch: 62, bearing: -28 },
   derrame: { center: [-87.212, 14.155], zoom: 11.2, pitch: 60, bearing: -12 },
-  aire: { center: CAMPUS, zoom: 15.6, pitch: 64, bearing: -35 },
+  // aire: Honduras entera, plano y hacia el norte, como el mapa de PurpleAir
+  aire: { center: [-86.55, 14.85], zoom: 6.9, pitch: 0, bearing: 0 },
 };
 
 // ---------- utilidades geograficas ----------
@@ -94,6 +114,9 @@ function circulo([lon, lat], metros, lados = 48) {
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [anillo] } };
 }
 
+// Los nombres vienen de OpenStreetMap: se escapan antes de meterlos en HTML.
+const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 const hexARgba = (hex, alfa) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`;
@@ -103,13 +126,14 @@ const suavizar = (actual, objetivo, dt, tau) => actual + (objetivo - actual) * (
 
 // ---------- estilo del mapa ----------
 
-function crearEstilo() {
+function crearEstilo({ relieve = true } = {}) {
   const dem = {
     type: 'raster-dem',
     tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
     encoding: 'terrarium',
     tileSize: 256,
-    maxzoom: 14,
+    // Con zoom 12 el relieve se ve igual de bien y se piden muchos menos mosaicos.
+    maxzoom: 12,
     attribution: 'Elevación: Mapzen / AWS Terrain Tiles',
   };
   const nombre = ['coalesce', ['get', 'name:es'], ['get', 'name']];
@@ -123,14 +147,16 @@ function crearEstilo() {
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        maxzoom: 19,
+        maxzoom: 18,
         attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics',
       },
       osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap · OpenFreeMap' },
       dem,
       'dem-sombras': { ...dem },
     },
-    terrain: { source: 'dem', exaggeration: EXAGERACION },
+    ...(relieve ? { terrain: { source: 'dem', exaggeration: EXAGERACION } } : {}),
+    // De lejos la Tierra se ve como un globo; al acercarse pasa a mapa plano (mas liviano).
+    projection: { type: ['interpolate', ['linear'], ['zoom'], 5, 'vertical-perspective', 7, 'mercator'] },
     sky: {
       'sky-color': '#5b8aa6',
       'horizon-color': '#d6e2dc',
@@ -153,6 +179,20 @@ function crearEstilo() {
         type: 'hillshade',
         source: 'dem-sombras',
         paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#0b140f', 'hillshade-highlight-color': 'rgba(255, 245, 220, 0.18)' },
+      },
+      // Rios de todo el mundo (OpenStreetMap): solo se ven en el modo derrame, para elegir uno
+      {
+        id: 'rios-mundo',
+        type: 'line',
+        source: 'osm',
+        'source-layer': 'waterway',
+        filter: ['match', ['get', 'class'], ['river', 'canal', 'stream'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
+        paint: {
+          'line-color': '#7dd3fc',
+          'line-opacity': 0.75,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'class'], 'river', 1.2, 0.3], 14, ['match', ['get', 'class'], 'river', 4, 1.6]],
+        },
       },
       // Calles y carreteras
       {
@@ -296,6 +336,14 @@ function agregarCapas(map, rioDerrame) {
     antes
   );
 
+  // Tramo simulado (antes de que llegue la mancha)
+  map.addLayer({
+    id: 'derrame-tramo',
+    type: 'line',
+    source: 'derrame',
+    layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
+    paint: { 'line-color': '#e0f2fe', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 15, 5], 'line-opacity': 0.9, 'line-dasharray': [1.5, 1] },
+  });
   // Mancha del derrame: el degradado se recalcula en cada cuadro.
   map.addLayer({
     id: 'derrame-brillo',
@@ -311,48 +359,6 @@ function agregarCapas(map, rioDerrame) {
     layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
     paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 7, 15, 14], 'line-gradient': 'rgba(0,0,0,0)' },
   });
-
-  // Estacion de calidad del aire: mancha de calor y columna.
-  const puntosCalor = [];
-  for (let anillo = 0; anillo < 6; anillo++) {
-    const n = 6 + anillo * 6;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + anillo * 0.4;
-      const r = anillo * 90; // metros
-      puntosCalor.push({
-        type: 'Feature',
-        properties: { peso: 1 - anillo / 6 },
-        geometry: { type: 'Point', coordinates: [CAMPUS[0] + ((r / 111320) * Math.cos(a)) / Math.cos(aRad(CAMPUS[1])), CAMPUS[1] + (r / 110540) * Math.sin(a)] },
-      });
-    }
-  }
-  map.addSource('aire-calor', { type: 'geojson', data: { type: 'FeatureCollection', features: puntosCalor } });
-  map.addSource('aire-columna', { type: 'geojson', data: circulo(CAMPUS, 38) });
-  map.addSource('aire-base', { type: 'geojson', data: circulo(CAMPUS, 70) });
-  map.addLayer(
-    {
-      id: 'aire-calor',
-      type: 'heatmap',
-      source: 'aire-calor',
-      layout: { visibility: 'none' },
-      paint: { 'heatmap-weight': ['get', 'peso'], 'heatmap-radius': 60, 'heatmap-intensity': 0.6, 'heatmap-opacity': 0.75 },
-    },
-    'edificios'
-  );
-  map.addLayer({
-    id: 'aire-base',
-    type: 'line',
-    source: 'aire-base',
-    layout: { visibility: 'none' },
-    paint: { 'line-color': '#ffffff', 'line-width': 1.5, 'line-dasharray': [1, 1.5], 'line-opacity': 0.8 },
-  });
-  map.addLayer({
-    id: 'aire-columna',
-    type: 'fill-extrusion',
-    source: 'aire-columna',
-    layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': '#3fbf5a', 'fill-extrusion-height': 120, 'fill-extrusion-opacity': 0.85, 'fill-extrusion-vertical-gradient': true },
-  });
 }
 
 const CAPAS_POR_CLAVE = {
@@ -364,8 +370,7 @@ const CAPAS_POR_CLAVE = {
   areas: ['areas-relleno', 'areas-borde'],
 };
 const CAPAS_POR_MODO = {
-  derrame: ['derrame-brillo', 'derrame-linea'],
-  aire: ['aire-calor', 'aire-base', 'aire-columna'],
+  derrame: ['rios-mundo', 'derrame-tramo', 'derrame-brillo', 'derrame-linea'],
 };
 
 // Etiqueta HTML sobre el mapa.
@@ -396,7 +401,7 @@ const formatoHoras = (horas) => {
 
 const G = { ancho: 320, alto: 150, izq: 34, der: 10, arr: 12, aba: 24 };
 
-function dibujarGrafica(svg, rio, modelo, contaminante, t, yMax) {
+function dibujarGrafica(svg, rio, modelo, contaminante, t, yMax, lugares) {
   const anchoUtil = G.ancho - G.izq - G.der;
   const altoUtil = G.alto - G.arr - G.aba;
   const x = (km) => G.izq + (km / rio.total) * anchoUtil;
@@ -414,7 +419,6 @@ function dibujarGrafica(svg, rio, modelo, contaminante, t, yMax) {
   const marcasX = [0, 0.25, 0.5, 0.75, 1].map((f) => f * rio.total);
   const marcasY = [0, yMax / 2, yMax];
   const yNorma = y(contaminante.norma);
-  const estaciones = datos.estaciones.filter((km) => km <= rio.total);
 
   svg.innerHTML = `
     <defs>
@@ -425,7 +429,7 @@ function dibujarGrafica(svg, rio, modelo, contaminante, t, yMax) {
     </defs>
     ${marcasY.map((c) => `<line class="grafica__rejilla" x1="${G.izq}" x2="${G.ancho - G.der}" y1="${y(c)}" y2="${y(c)}"/><text class="grafica__eje" x="${G.izq - 6}" y="${y(c) + 3}" text-anchor="end">${c < 10 ? c.toFixed(1) : Math.round(c)}</text>`).join('')}
     ${marcasX.map((km) => `<text class="grafica__eje" x="${x(km)}" y="${G.alto - 8}" text-anchor="middle">${km.toFixed(0)}</text>`).join('')}
-    ${estaciones.map((km, i) => `<line class="grafica__estacion" x1="${x(km)}" x2="${x(km)}" y1="${G.arr}" y2="${G.arr + altoUtil}"/><text class="grafica__estacion-texto" x="${x(km) + 3}" y="${G.arr + 8}">E${i + 1}</text>`).join('')}
+    ${lugares.map((l, i) => `<line class="grafica__estacion" x1="${x(l.km)}" x2="${x(l.km)}" y1="${G.arr}" y2="${G.arr + altoUtil}"/><text class="grafica__estacion-texto" x="${x(l.km) + 3}" y="${G.arr + 8}">${l.corto || i + 1}</text>`).join('')}
     <text class="grafica__eje" x="${G.ancho - G.der}" y="${G.alto - 0.5}" text-anchor="end">km río abajo</text>
     <line class="grafica__norma" x1="${G.izq}" x2="${G.ancho - G.der}" y1="${yNorma}" y2="${yNorma}"/>
     <text class="grafica__norma-texto" x="${G.ancho - G.der}" y="${yNorma - 4}" text-anchor="end">Límite ${contaminante.norma} mg/L</text>
@@ -452,20 +456,44 @@ export function iniciarCentro() {
   const choluteca = geo.choluteca.geometry.coordinates;
   const rioCompleto = medirLinea(choluteca);
   const caminoVuelo = caminoSuave(rioCompleto);
-  const rio = medirLinea(choluteca.slice(INICIO_DERRAME));
+  let rio = medirLinea(choluteca.slice(INICIO_DERRAME));
+  // Lugares rio abajo donde se mide el impacto: las estaciones del Choluteca o, en otro rio,
+  // los pueblos y ciudades de sus orillas.
+  const estacionesFijas = () => datos.estaciones.filter((km) => km <= rio.total).map((km, i) => ({ nombre: `E${i + 1}`, corto: `E${i + 1}`, km, tipo: 'estacion' }));
+  let lugares = estacionesFijas();
+  let pendiente;
+
+  if (!soportaWebGL()) {
+    cargando.textContent = 'Tu navegador no puede mostrar el mapa 3D: activa la aceleración por hardware (WebGL) o prueba con Chrome, Edge, Firefox o Safari actualizados.';
+    return;
+  }
+
+  // En ahorro de datos se desmarcan las capas pesadas antes de crear el mapa.
+  if (ahorroDatos) {
+    ['relieve', 'edificios'].forEach((clave) => {
+      const casilla = consola.querySelector(`[data-capa="${clave}"]`);
+      if (casilla) casilla.checked = false;
+    });
+  }
+
+  // Entrada desde el espacio: el mapa empieza con la Tierra entera y vuela a Tegucigalpa.
+  // Se omite con ahorro de datos, movimiento reducido o si se llega directo a otro modo.
+  const pedido = new URLSearchParams(window.location.search).get('modo');
+  const entrada = !ahorroDatos && !reducirMovimiento && (!pedido || pedido === 'sig');
 
   let map;
   try {
     map = new maplibregl.Map({
       container: contenedor,
-      style: crearEstilo(),
-      ...VISTAS.sig,
+      style: crearEstilo({ relieve: !ahorroDatos }),
+      // En pantallas de alta densidad se limita la resolucion: casi no se nota y el mapa
+      // dibuja mucho menos (importante en celulares).
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      fadeDuration: 150,
+      ...(entrada ? VISTA_ESPACIO : VISTAS.sig),
       maxPitch: 80,
-      minZoom: 9,
-      maxBounds: [
-        [-87.75, 13.65],
-        [-86.7, 14.55],
-      ],
+      // sin limites: se puede navegar por todo el mundo, como en un globo virtual
+      minZoom: 1,
       attributionControl: false,
       cooperativeGestures: true,
       locale: {
@@ -481,9 +509,13 @@ export function iniciarCentro() {
     cargando.textContent = 'Tu navegador no puede mostrar el mapa 3D (WebGL desactivado).';
     return;
   }
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+  // solo en desarrollo: deja el mapa a mano en la consola del navegador para hacer pruebas
+  if (import.meta.env?.DEV) window.mapaCentro = map;
+  map.addControl(crearBrujula(), 'top-left');
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+  map.addControl(crearBarraEstado(), 'bottom-right');
 
   // Lecturas de la barra: coordenadas, altitud y hora de Tegucigalpa.
   const hora = new Intl.DateTimeFormat('es-HN', { timeZone: 'America/Tegucigalpa', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -499,6 +531,10 @@ export function iniciarCentro() {
   };
   map.on('mousemove', (e) => leerPunto(e.lngLat));
   map.on('moveend', () => leerPunto(map.getCenter()));
+  // De lejos (globo) se esconden las etiquetas de Tegucigalpa, que no tienen sentido a esa escala.
+  const marcarEspacio = () => consola.classList.toggle('consola--espacio', map.getZoom() < 7);
+  map.on('zoom', marcarEspacio);
+  marcarEspacio();
 
   // ---------- giro lento cuando nadie lo toca ----------
   let girando = false;
@@ -581,17 +617,55 @@ export function iniciarCentro() {
       const indice = Number(b.dataset.recorrido);
       // Un segundo clic en el vuelo que esta corriendo lo detiene.
       if (vuelo && b.classList.contains('recorridos__boton--activo')) return detenerVuelo();
+      recorridoKai.terminar();
       irA(indice);
     })
   );
+
+  // ---------- recorrido guiado con Kai ----------
+  const recorridoKai = iniciarRecorridoKai({
+    map,
+    consola,
+    vistaGeneral: VISTAS.sig,
+    alMoverse: () => {
+      detenerVuelo();
+      girando = false;
+    },
+    // al llegar a cada parada la camara gira despacio alrededor del lugar
+    alLlegar: () => (ultimoToque = 0),
+    cambiarModo: (nuevo) => cambiarModo(nuevo),
+  });
+
+  // ---------- buscador de lugares ----------
+  iniciarBuscador((lugar) => {
+    recorridoKai.terminar();
+    detenerVuelo();
+    marcarRecorrido(-1);
+    girando = false;
+    const duracion = reducirMovimiento ? 0 : 4500;
+    if (lugar.tipo === 'mundo') {
+      // encuadra el lugar entero (un pais, una ciudad o un edificio) con la camara inclinada
+      // en escritorio el panel lateral tapa la derecha del mapa: se deja ese espacio libre
+      const panel = window.matchMedia('(min-width: 1001px)').matches ? $('centro-panel').offsetWidth + 24 : 0;
+      const camara = map.cameraForBounds(lugar.limites, { padding: { top: 90, bottom: 60, left: 80, right: 40 + panel }, maxZoom: 16.5 });
+      const zoom = camara ? camara.zoom : 13;
+      map.flyTo({ center: camara ? camara.center : lugar.punto, zoom, pitch: zoom > 8 ? 55 : 20, bearing: 0, duration: duracion, curve: 1.5, essential: true });
+    } else {
+      const [zoom, pitch, bearing] = lugar.vista;
+      map.flyTo({ center: lugar.lugar, zoom, pitch, bearing, duration: duracion, curve: 1.4, essential: true });
+    }
+    map.once('moveend', () => (ultimoToque = 0));
+  });
 
   // Tocar el mapa detiene el vuelo y el giro.
   ['mousedown', 'wheel', 'touchstart', 'keydown'].forEach((evento) =>
     contenedor.addEventListener(
       evento,
-      () => {
+      (e) => {
         tocar();
         detenerVuelo();
+        // la rueda sin Ctrl solo desplaza la pagina: no pausa el recorrido
+        if (e.type !== 'wheel' || e.ctrlKey || e.metaKey) recorridoKai.pausar();
       },
       { passive: true }
     )
@@ -610,21 +684,43 @@ export function iniciarCentro() {
 
   const contaminante = () => datos.contaminantes[Number(tipo.value)];
 
+  // Nivel de impacto en un lugar segun su pico comparado con el limite.
+  const nivelDe = (pico, norma) => (pico > norma ? 'alto' : pico > norma * 0.5 ? 'medio' : 'ok');
+
   const pintarEstaciones = () => {
     const c = contaminante();
-    $('derrame-estaciones').innerHTML = datos.estaciones
-      .filter((km) => km <= rio.total)
-      .map((km, i) => {
-        const e = derrame.modelo.estacion(km);
-        const pasado = derrame.t >= e.hora;
-        return `<tr class="${pasado ? 'estaciones__fila--pasada' : ''}">
-          <td><strong>E${i + 1}</strong> · km ${km}</td>
+    const resultados = lugares.map((l) => ({ ...l, ...derrame.modelo.estacion(l.km), km: l.km }));
+    $('derrame-estaciones').innerHTML = resultados
+      .map((e) => {
+        const nivel = nivelDe(e.pico, c.norma);
+        const nombre = e.tipo === 'estacion' ? `<strong>${e.nombre}</strong> · km ${e.km}` : `<strong>${escaparHtml(e.nombre)}</strong> · km ${e.km.toFixed(0)}`;
+        return `<tr data-nivel="${nivel}">
+          <td><span class="estaciones__semaforo" aria-hidden="true"></span>${nombre}</td>
           <td>${formatoHoras(e.hora)}</td>
-          <td class="${e.pico > c.norma ? 'estaciones__alto' : 'estaciones__ok'}">${e.pico.toFixed(e.pico < 10 ? 2 : 1)} mg/L</td>
+          <td class="${nivel === 'alto' ? 'estaciones__alto' : 'estaciones__ok'}">${e.pico.toFixed(e.pico < 10 ? 2 : 1)} mg/L</td>
           <td>${e.sobreNorma > 0 ? formatoHoras(e.sobreNorma) : 'No la supera'}</td>
         </tr>`;
       })
       .join('');
+
+    // Resumen del impacto, como lo pide un sistema de alerta temprana
+    const comunidades = resultados.filter((e) => e.tipo !== 'estacion');
+    const afectadas = comunidades.filter((e) => e.pico > c.norma);
+    const impacto = $('derrame-impacto');
+    if (!comunidades.length) {
+      impacto.hidden = !rioElegido;
+      impacto.innerHTML = rioElegido ? '<p class="impacto__texto">No hay pueblos marcados en el mapa a menos de 2 km de este tramo del río.</p>' : '';
+      return;
+    }
+    impacto.hidden = false;
+    const primera = afectadas[0];
+    const personas = afectadas.reduce((suma, e) => suma + (e.poblacion || 0), 0);
+    impacto.dataset.nivel = afectadas.length ? 'alto' : comunidades.some((e) => nivelDe(e.pico, c.norma) === 'medio') ? 'medio' : 'ok';
+    impacto.innerHTML = afectadas.length
+      ? `<p class="impacto__cifra"><strong>${afectadas.length}</strong> de ${comunidades.length} comunidades río abajo reciben agua sobre el límite</p>
+         <p class="impacto__texto">La primera es <strong>${escaparHtml(primera.nombre)}</strong>: el pico llega a las ${formatoHoras(primera.hora)} con ${(primera.pico / c.norma).toFixed(1)} veces el límite y dura ${formatoHoras(primera.sobreNorma)}.${personas ? ` Viven ahí unas ${personas.toLocaleString('es-HN')} personas según OpenStreetMap.` : ''}</p>`
+      : `<p class="impacto__cifra">Ninguna de las ${comunidades.length} comunidades río abajo pasa el límite</p>
+         <p class="impacto__texto">Con este caudal el río diluye y degrada el contaminante antes de llegar a los pueblos.</p>`;
   };
 
   const pintarDerrame = () => {
@@ -660,17 +756,39 @@ export function iniciarCentro() {
       derrame.marcadorFrente.getElement().hidden = true;
     }
 
-    escala = dibujarGrafica(svg, rio, modelo, c, t, derrame.yMax);
+    escala = dibujarGrafica(svg, rio, modelo, c, t, derrame.yMax, lugares);
     consola.querySelectorAll('#derrame-estaciones tr').forEach((fila, i) => {
-      const e = modelo.estacion(datos.estaciones[i]);
+      const e = modelo.estacion(lugares[i].km);
       fila.classList.toggle('estaciones__fila--pasada', t >= e.hora);
     });
+  };
+
+  // Etiquetas del derrame en el mapa: punto del vertido y lugares rio abajo con su semaforo.
+  let marcas = [];
+  let rioElegido = false;
+  const pintarMarcas = () => {
+    if (!map.getSource('derrame')) return;
+    marcas.forEach((m) => m.remove());
+    const c = contaminante();
+    marcas = [etiqueta(map, rio.coords[0], 'Punto del derrame', 'derrame')];
+    let kmAnterior = -Infinity;
+    lugares.forEach((l) => {
+      // dos pueblos muy juntos se taparian: en el mapa solo va el primero (la tabla los tiene todos)
+      if (l.km - kmAnterior < rio.total * 0.06) return;
+      kmAnterior = l.km;
+      const e = derrame.modelo.estacion(l.km);
+      const texto = l.tipo === 'estacion' ? `${l.nombre} · km ${l.km}` : `${escaparHtml(l.nombre)} · km ${l.km.toFixed(0)}`;
+      const marca = etiqueta(map, l.lugar || rio.puntoA(l.km), texto, 'derrame');
+      marca.getElement().dataset.nivel = nivelDe(e.pico, c.norma);
+      marcas.push(marca);
+    });
+    marcas.forEach((m) => (m.getElement().hidden = modo !== 'derrame'));
   };
 
   // Rehace el modelo cuando cambian el contaminante o el caudal.
   const prepararModelo = () => {
     const c = contaminante();
-    derrame.modelo = crearModelo(c, Number(caudal.value));
+    derrame.modelo = crearModelo(c, Number(caudal.value), { pendiente });
     const h = derrame.modelo.hidraulica;
     $('hid-velocidad').textContent = `${h.velocidad.toFixed(2)} m/s`;
     $('hid-ancho').textContent = `${h.ancho.toFixed(0)} m`;
@@ -680,7 +798,9 @@ export function iniciarCentro() {
     derrame.yMax = Math.max(c.norma * 2, derrame.modelo.estacion(2).pico);
     lineaTiempo.max = derrame.tMax;
     derrame.t = Math.min(derrame.t, derrame.tMax);
+    $('rio-largo').textContent = `${rio.total.toFixed(1)} km`;
     pintarEstaciones();
+    pintarMarcas();
     pintarDerrame();
   };
 
@@ -725,8 +845,127 @@ export function iniciarCentro() {
   });
   tipo.addEventListener('change', prepararModelo);
   caudal.addEventListener('input', () => {
-    $('derrame-caudal-valor').textContent = `${caudal.value} m³/s`;
+    $('derrame-caudal-valor').textContent = `${Number(caudal.value).toLocaleString('es-HN')} m³/s`;
     prepararModelo();
+  });
+
+  // ---------- cualquier rio del mundo ----------
+  // "Elegir otro rio": se toca un cauce en el mapa, se sigue rio abajo con los datos de
+  // OpenStreetMap de los mismos mosaicos del mapa y se simula
+  // el derrame en ese punto, con los pueblos de las orillas como lugares de impacto.
+  const botonElegir = $('rio-elegir');
+  const estadoRio = $('rio-estado');
+  let eligiendo = false;
+
+  const ponerEligiendo = (valor) => {
+    eligiendo = valor;
+    consola.classList.toggle('consola--eligiendo', valor);
+    botonElegir.setAttribute('aria-pressed', valor);
+    botonElegir.querySelector('span').textContent = valor ? 'Cancelar' : 'Elegir otro río en el mapa';
+    if (valor) estadoRio.textContent = 'Toca un río del mapa (las líneas celestes). Si está lejos, búscalo con el buscador de Capas SIG o aleja el mapa.';
+    // en celular el panel esta debajo del mapa: sube al mapa para poder tocar el rio
+    if (valor && window.matchMedia('(max-width: 1000px)').matches) $('centro-mapa').scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const usarRio = (trazado, comunidades) => {
+    pausar();
+    rioElegido = true;
+    rio = medirLinea(trazado.coords);
+    map.getSource('derrame').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: rio.coords } });
+    lugares = comunidades.length
+      ? comunidades.map((c, i) => ({ ...c, corto: String(i + 1) }))
+      : [0.25, 0.5, 0.75].map((f, i) => ({ nombre: `Punto ${i + 1}`, corto: `P${i + 1}`, km: Math.round(rio.total * f * 10) / 10, tipo: 'estacion' }));
+    pendiente = trazado.clase === 'stream' ? 0.01 : undefined;
+    const q = caudalSugerido(trazado);
+    caudal.min = q.minimo;
+    caudal.max = q.maximo;
+    caudal.step = q.maximo > 50 ? 1 : 0.1;
+    caudal.value = q.valor;
+    $('derrame-caudal-valor').textContent = `${Number(caudal.value).toLocaleString('es-HN')} m³/s`;
+    $('derrame-titulo').textContent = `Derrame en ${/^(río|quebrada|rio|arroyo|canal)\b/i.test(trazado.nombre) ? 'el ' : 'el río '}${trazado.nombre}`;
+    $('derrame-puntos-titulo').textContent = comunidades.length ? 'Comunidades río abajo' : 'Puntos de control río abajo';
+    derrame.t = 0;
+    prepararModelo();
+    estadoRio.textContent = `${trazado.nombre}: ${rio.total.toFixed(1)} km río abajo desde donde tocaste${comunidades.length ? `, con ${comunidades.length} comunidades en sus orillas` : ''}. Dale ▶ para ver el derrame.`;
+    // encuadra el tramo, dejando libre el panel en escritorio
+    const lons = rio.coords.map((c) => c[0]);
+    const lats = rio.coords.map((c) => c[1]);
+    const panelAncho = window.matchMedia('(min-width: 1001px)').matches ? $('centro-panel').offsetWidth + 24 : 0;
+    map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
+      padding: { top: 100, bottom: 60, left: 80, right: 40 + panelAncho },
+      pitch: 50,
+      duration: reducirMovimiento ? 0 : 2500,
+      maxZoom: 14,
+    });
+  };
+
+  // Lee del mapa los cauces y pueblos de los mosaicos que ya estan cargados.
+  const rasgosCargados = () => piezasDeRasgos(map.querySourceFeatures('osm', { sourceLayer: 'waterway' }).filter((r) => ['river', 'canal', 'stream'].includes(r.properties.class)));
+  const pueblosCargados = (pueblos) =>
+    map.querySourceFeatures('osm', { sourceLayer: 'place' }).forEach((r) => {
+      const { class: tipo, name } = r.properties;
+      if (['city', 'town', 'village'].includes(tipo) && name && r.geometry.type === 'Point' && !pueblos.has(name)) {
+        pueblos.set(name, { nombre: r.properties['name:es'] || name, tipo, lugar: r.geometry.coordinates });
+      }
+    });
+  const esperarMapa = () => new Promise((listo) => (map.loaded() && !map.isMoving() ? setTimeout(listo, 150) : map.once('idle', () => listo())));
+  // altura del terreno (con la exageracion del mapa da igual: solo se compara cual es mas bajo)
+  const elevacion = (punto) => map.queryTerrainElevation?.(punto) ?? null;
+  const MAX_KM = 120;
+
+  const elegirEn = async (evento) => {
+    // ¿toco cerca de un rio? (8 px alrededor del dedo o el cursor)
+    const { x, y } = evento.point;
+    const cerca = map.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + 8]], { layers: ['rios-mundo'] });
+    if (!cerca.length) {
+      estadoRio.textContent = 'Ahí no hay un río marcado. Toca justo sobre una línea celeste (acércate si hace falta).';
+      return;
+    }
+    ponerEligiendo(false);
+    const nombre = cerca[0].properties.name || 'el río';
+    const punto = [evento.lngLat.lng, evento.lngLat.lat];
+    consola.classList.add('consola--descargando');
+    const turno = (elegirEn.turno = (elegirEn.turno || 0) + 1);
+    const pueblos = new Map();
+    try {
+      estadoRio.textContent = `Siguiendo ${nombre} río abajo…`;
+      pueblosCargados(pueblos);
+      const estado = empezarCauce(rasgosCargados(), punto, { elevacion });
+      if (!estado) {
+        estadoRio.textContent = 'No pudimos seguir ese cauce. Acércate un poco y tócalo de nuevo.';
+        return;
+      }
+      // Recorre el rio con la camara: donde se acaba lo cargado, mueve el mapa y sigue.
+      seguirCauce(estado, rasgosCargados(), { maxKm: MAX_KM, elevacion });
+      for (let salto = 0; salto < 10 && estado.total < MAX_KM; salto++) {
+        map.jumpTo({ center: estado.coords.at(-1), zoom: Math.min(map.getZoom(), 11.5), pitch: 0 });
+        await esperarMapa();
+        if (turno !== elegirEn.turno) return;
+        pueblosCargados(pueblos);
+        estadoRio.textContent = `Siguiendo ${estado.nombre || nombre} río abajo… ${estado.total.toFixed(0)} km`;
+        if (seguirCauce(estado, rasgosCargados(), { maxKm: MAX_KM, elevacion }) < 0.05) break;
+      }
+      if (estado.total < 1) {
+        estadoRio.textContent = 'Ese tramo es muy corto para simular. Prueba más arriba en el río.';
+        return;
+      }
+      const trazado = { ...estado, nombre: cerca[0].properties.name || estado.nombre || (estado.clase === 'stream' ? 'Quebrada sin nombre' : 'Río sin nombre') };
+      usarRio(trazado, comunidadesRioAbajo([...pueblos.values()], trazado.coords));
+    } finally {
+      if (turno === elegirEn.turno) consola.classList.remove('consola--descargando');
+    }
+  };
+
+  botonElegir.addEventListener('click', () => ponerEligiendo(!eligiendo));
+  map.on('click', (evento) => {
+    if (eligiendo && modo === 'derrame') elegirEn(evento);
+  });
+  map.on('mousemove', 'rios-mundo', () => {
+    if (eligiendo) map.getCanvas().style.cursor = 'pointer';
+  });
+  map.on('mouseleave', 'rios-mundo', () => (map.getCanvas().style.cursor = ''));
+  consola.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && eligiendo) ponerEligiendo(false);
   });
 
   // Lectura de la grafica al pasar el mouse.
@@ -753,19 +992,36 @@ export function iniciarCentro() {
   });
 
   // ---------- calidad del aire ----------
-  const pintarAire = ({ ica, color }) => {
-    if (!map.getLayer('aire-columna')) return;
-    map.setPaintProperty('aire-columna', 'fill-extrusion-color', color);
-    map.setPaintProperty('aire-columna', 'fill-extrusion-height', 60 + Math.min(ica, 300) * 3.2);
-    map.setPaintProperty('aire-calor', 'heatmap-color', ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.25, hexARgba(color, 0.18), 0.6, hexARgba(color, 0.45), 1, hexARgba(color, 0.75)]);
-    map.setPaintProperty('aire-calor', 'heatmap-radius', ['interpolate', ['linear'], ['zoom'], 12, 12 + ica / 10, 16, 50 + ica / 2.5]);
-    const marca = document.querySelector('.centro-etiqueta--estacion');
-    if (marca) {
-      marca.style.setProperty('--estacion', color);
-      marca.querySelector('.centro-etiqueta__texto').innerHTML = `Estación UNICAH · <strong>ICA ${ica}</strong>`;
-    }
+  // Un circulo por punto con su ICA, como en el mapa de PurpleAir. Tocar uno lo elige.
+  const burbujas = new Map();
+  const pintarPuntosAire = (lista) => {
+    lista.forEach((p) => {
+      let marca = burbujas.get(p.id);
+      if (!marca) {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `burbuja-ica burbuja-ica--${p.tipo}`;
+        el.innerHTML = '<span class="burbuja-ica__numero"></span><span class="burbuja-ica__nombre"></span>';
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.dispatchEvent(new CustomEvent('aire:elegir', { detail: p.id }));
+        });
+        marca = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(p.lugar).addTo(map);
+        burbujas.set(p.id, marca);
+      }
+      const el = marca.getElement();
+      el.style.setProperty('--c', p.color);
+      el.style.setProperty('--t', p.texto);
+      el.classList.toggle('burbuja-ica--elegida', p.elegido);
+      el.classList.toggle('burbuja-ica--sin-dato', p.ica == null);
+      el.style.zIndex = p.elegido ? 3 : p.tipo === 'sensor' ? 2 : 1;
+      el.querySelector('.burbuja-ica__numero').textContent = p.ica ?? '…';
+      el.querySelector('.burbuja-ica__nombre').textContent = p.nombre;
+      el.setAttribute('aria-pressed', p.elegido);
+      el.setAttribute('aria-label', `${p.nombre}${p.tipo === 'modelo' ? ' (estimado por modelo)' : ' (sensor)'}: ${p.ica == null ? 'sin dato' : `ICA ${p.ica}, ${p.categoria}`}`);
+    });
   };
-  document.addEventListener('aire:ica', (e) => pintarAire(e.detail));
+  document.addEventListener('aire:puntos', (e) => pintarPuntosAire(e.detail));
 
   // ---------- modos ----------
   const botonesModo = consola.querySelectorAll('.consola__modo');
@@ -774,6 +1030,8 @@ export function iniciarCentro() {
     if (nuevo === modo) return;
     if (derrame.corriendo) pausar();
     detenerVuelo();
+    recorridoKai.terminar();
+    if (eligiendo) ponerEligiendo(false);
     modo = nuevo;
     consola.dataset.modo = modo;
     botonesModo.forEach((b) => {
@@ -788,24 +1046,41 @@ export function iniciarCentro() {
     document.querySelectorAll('.centro-etiqueta--derrame').forEach((el) => (el.hidden = modo !== 'derrame'));
     if (modo === 'derrame') pintarDerrame();
     tocar();
-    map.flyTo({ ...VISTAS[modo], duration: reducirMovimiento ? 0 : 3200, essential: true });
+    // en escritorio el panel tapa la derecha del mapa: en el modo aire se centra en lo que queda libre
+    const ladoPanel = modo === 'aire' && window.matchMedia('(min-width: 1001px)').matches ? $('centro-panel').offsetWidth + 24 : 0;
+    // en celular el mapa es angosto: un poco mas lejos para que quepa Honduras entera
+    const angosto = modo === 'aire' && window.matchMedia('(max-width: 700px)').matches;
+    map.flyTo({ ...VISTAS[modo], ...(angosto ? { zoom: VISTAS.aire.zoom - 1.1 } : {}), padding: { top: 0, bottom: 0, left: 0, right: ladoPanel }, duration: reducirMovimiento ? 0 : 3200, essential: true });
   };
   botonesModo.forEach((b) => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
 
+  // Desde Inicio se llega con ?modo=derrame o ?modo=aire: abre esa herramienta al cargar.
+  const modoPedido = new URLSearchParams(window.location.search).get('modo');
+  // (se aplica al final de la carga del mapa, mas abajo)
+
   // ---------- pantalla completa ----------
   const botonCompleta = $('centro-completa');
-  botonCompleta.hidden = !document.fullscreenEnabled;
-  botonCompleta.addEventListener('click', () =>
-    document.fullscreenElement ? document.exitFullscreen() : consola.requestFullscreen().catch(() => {})
-  );
-  document.addEventListener('fullscreenchange', () => {
-    const completa = document.fullscreenElement === consola;
+  // Safari usa los nombres con prefijo "webkit"; el iPhone no permite pantalla completa de un
+  // elemento, ahi el boton se oculta.
+  const elementoCompleto = () => document.fullscreenElement || document.webkitFullscreenElement;
+  botonCompleta.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  botonCompleta.addEventListener('click', () => {
+    if (elementoCompleto()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else {
+      const pedir = consola.requestFullscreen || consola.webkitRequestFullscreen;
+      Promise.resolve(pedir.call(consola)).catch(() => {});
+    }
+  });
+  const alCambiarCompleta = () => {
+    const completa = elementoCompleto() === consola;
     botonCompleta.setAttribute('aria-label', completa ? 'Salir de pantalla completa' : 'Ver en pantalla completa');
     botonCompleta.title = completa ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa';
     // En pantalla completa la rueda del mouse acerca el mapa sin pedir Ctrl.
     if (completa) map.cooperativeGestures.disable();
     else map.cooperativeGestures.enable();
-  });
+  };
+  document.addEventListener('fullscreenchange', alCambiarCompleta);
+  document.addEventListener('webkitfullscreenchange', alCambiarCompleta);
 
   // ---------- capas SIG ----------
   consola.querySelectorAll('[data-capa]').forEach((casilla) =>
@@ -828,16 +1103,11 @@ export function iniciarCentro() {
     agregarCapas(map, rio);
 
     etiqueta(map, choluteca[Math.round(choluteca.length * 0.72)], 'Río Choluteca', 'rio');
-    etiqueta(map, CAMPUS, 'Estación UNICAH', 'estacion');
     geo.areas.features.forEach((area) => {
       const anillo = area.geometry.type === 'Polygon' ? area.geometry.coordinates[0] : area.geometry.coordinates[0][0];
       const centroide = anillo.reduce((s, [lon, lat]) => [s[0] + lon / anillo.length, s[1] + lat / anillo.length], [0, 0]);
       etiqueta(map, centroide, area.properties.nombre, 'area');
     });
-    etiqueta(map, rio.coords[0], 'Punto del derrame', 'derrame');
-    datos.estaciones
-      .filter((km) => km <= rio.total)
-      .forEach((km, i) => etiqueta(map, rio.puntoA(km), `E${i + 1} · km ${km}`, 'derrame'));
     const frente = document.createElement('div');
     frente.className = 'centro-frente';
     derrame.marcadorFrente = new maplibregl.Marker({ element: frente }).setLngLat(rio.coords[0]).addTo(map);
@@ -845,22 +1115,454 @@ export function iniciarCentro() {
     document.querySelectorAll('.centro-etiqueta--derrame').forEach((el) => (el.hidden = true));
 
     prepararModelo();
-    const indice = Number(consola.dataset.ica);
-    const color = getComputedStyle(consola).getPropertyValue('--aire-color').trim();
-    if (Number.isFinite(indice) && color) pintarAire({ ica: indice, color });
+    if (ahorroDatos) {
+      consola.querySelectorAll('[data-capa]').forEach((casilla) => {
+        if (!casilla.checked) casilla.dispatchEvent(new Event('change'));
+      });
+    }
+    document.dispatchEvent(new CustomEvent('aire:pedir'));
 
     map.once('idle', () => {
       consola.classList.add('consola--lista');
       cargando.hidden = true;
       contenedor.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     });
+    if (modoPedido && modoPedido !== modo && VISTAS[modoPedido]) cambiarModo(modoPedido);
+    if (entrada) entrarDesdeElEspacio();
     window.requestAnimationFrame(girar);
   });
-  map.on('error', () => {
+  // Vuela del espacio a la cuenca de Tegucigalpa.
+  function entrarDesdeElEspacio() {
+    const volar = () => {
+      ultimoToque = performance.now() + 9000; // que no gire durante la entrada
+      map.flyTo({ ...VISTAS.sig, duration: 7500, curve: 1.6, essential: true });
+    };
+    // espera a que el mapa este en pantalla para que se vea el vuelo
+    if (enPantalla) window.setTimeout(volar, 900);
+    else {
+      const observador = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        observador.disconnect();
+        window.setTimeout(volar, 600);
+      });
+      observador.observe(contenedor);
+    }
+  }
+
+  map.on('error', (evento) => {
+    // queda en la consola del navegador para poder diagnosticar
+    if (evento?.error) console.warn('Mapa:', evento.error.message || evento.error);
     // Un mosaico que falla no detiene el mapa; solo quitamos el aviso de carga.
     window.setTimeout(() => {
       consola.classList.add('consola--lista');
       cargando.hidden = true;
     }, 4000);
+  });
+}
+
+// ---------- recorrido guiado con Kai ----------
+// Kai vuela de parada en parada (datos en src/data/simulaciones.js) y cuenta un dato en cada una.
+// Avanza solo despues de un tiempo de lectura; tocar el mapa lo pausa; Esc o la X lo terminan.
+function iniciarRecorridoKai({ map, consola, vistaGeneral, alMoverse, alLlegar, cambiarModo }) {
+  const $ = (id) => document.getElementById(id);
+  const caja = $('kai-tour');
+  const nada = { pausar() {}, terminar() {} };
+  if (!caja || !kai.paradas.length) return nada;
+
+  const paso = $('kai-paso');
+  const titulo = $('kai-titulo');
+  const texto = $('kai-texto');
+  const fuente = $('kai-fuente');
+  const barra = $('kai-barra');
+  const botonPausa = $('kai-pausa');
+  const anterior = $('kai-anterior');
+  const acciones = $('kai-acciones');
+  const final = $('kai-final');
+  const empezar = $('kai-empezar');
+  const total = kai.paradas.length;
+
+  let actual = -1;
+  let activo = false;
+  let pausado = false;
+  let llego = false;
+  let temporizador = null;
+  let restante = 0;
+  let inicioCuenta = 0;
+  let vueloId = 0;
+
+  // Tiempo para leer: unos 0.35 s por palabra, entre 8 y 16 segundos.
+  const tiempoLectura = (parada) => Math.min(16000, Math.max(8000, parada.texto.split(/\s+/).length * 350));
+
+  const pintarBarra = (ms, desde) => {
+    barra.style.transition = 'none';
+    barra.style.width = `${desde * 100}%`;
+    void barra.offsetWidth; // reinicia la transicion
+    barra.style.transition = `width ${ms}ms linear`;
+    barra.style.width = '100%';
+  };
+
+  const contar = (ms) => {
+    window.clearTimeout(temporizador);
+    restante = ms;
+    inicioCuenta = performance.now();
+    const parada = kai.paradas[actual];
+    if (parada.final) return;
+    pintarBarra(ms, 1 - ms / tiempoLectura(parada));
+    temporizador = window.setTimeout(() => ir(actual + 1), ms);
+  };
+
+  const congelarBarra = () => {
+    const ancho = getComputedStyle(barra).width;
+    barra.style.transition = 'none';
+    barra.style.width = ancho;
+  };
+
+  const ponerPausa = (valor) => {
+    pausado = valor;
+    botonPausa.textContent = pausado ? 'Seguir' : 'Pausa';
+    botonPausa.setAttribute('aria-pressed', pausado);
+    caja.classList.toggle('kai-tour--pausado', pausado);
+  };
+
+  const ir = (indice) => {
+    if (indice < 0 || indice >= total) return;
+    window.clearTimeout(temporizador);
+    actual = indice;
+    llego = false;
+    const parada = kai.paradas[indice];
+
+    paso.textContent = `Parada ${indice + 1} de ${total}`;
+    titulo.textContent = parada.titulo;
+    texto.textContent = parada.texto;
+    fuente.hidden = !parada.fuente;
+    if (parada.fuente) {
+      fuente.href = parada.fuente.enlace;
+      fuente.textContent = `Fuente: ${parada.fuente.nombre} ↗`;
+    }
+    anterior.disabled = indice === 0;
+    acciones.hidden = Boolean(parada.final);
+    final.hidden = !parada.final;
+    barra.style.transition = 'none';
+    barra.style.width = '0';
+    caja.classList.remove('kai-tour--hablando');
+    void caja.offsetWidth;
+    caja.classList.add('kai-tour--hablando');
+
+    alMoverse();
+    const id = ++vueloId;
+    const vista = parada.lugar
+      ? { center: parada.lugar, zoom: parada.vista[0], pitch: parada.vista[1], bearing: parada.vista[2] }
+      : vistaGeneral;
+    map.flyTo({ ...vista, duration: reducirMovimiento ? 0 : 5200, curve: 1.4, essential: true });
+    map.once('moveend', () => {
+      if (id !== vueloId || !activo) return;
+      llego = true;
+      alLlegar();
+      if (!pausado) contar(tiempoLectura(parada));
+    });
+  };
+
+  // En tableta y celular el globo va fijo abajo de la pantalla; dentro de la consola no se
+  // puede (su efecto de vidrio vuelve "fixed" relativo a ella), asi que se cuelga del body.
+  // En pantalla completa o escritorio se queda dentro de la consola, sobre el mapa.
+  const ubicar = () => {
+    const angosto = window.matchMedia('(max-width: 1000px)').matches;
+    const completa = document.fullscreenElement || document.webkitFullscreenElement;
+    const destino = angosto && !completa ? document.body : consola;
+    if (caja.parentElement !== destino) destino.appendChild(caja);
+  };
+  window.matchMedia('(max-width: 1000px)').addEventListener?.('change', ubicar);
+  document.addEventListener('fullscreenchange', ubicar);
+  document.addEventListener('webkitfullscreenchange', ubicar);
+
+  const abrir = () => {
+    activo = true;
+    ubicar();
+    caja.hidden = false;
+    consola.classList.add('consola--kai');
+    ponerPausa(false);
+    // en celular el mapa queda arriba de la pantalla para ver el vuelo
+    if (window.matchMedia('(max-width: 1000px)').matches) {
+      $('centro-mapa').scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth', block: 'start' });
+    }
+    ir(0);
+    $('kai-siguiente').focus({ preventScroll: true });
+  };
+
+  const terminar = () => {
+    if (!activo) return;
+    activo = false;
+    vueloId++;
+    window.clearTimeout(temporizador);
+    caja.hidden = true;
+    consola.classList.remove('consola--kai');
+  };
+
+  const pausar = () => {
+    if (!activo || pausado) return;
+    ponerPausa(true);
+    if (temporizador && llego) {
+      window.clearTimeout(temporizador);
+      restante = Math.max(0, restante - (performance.now() - inicioCuenta));
+      congelarBarra();
+    }
+  };
+
+  const seguir = () => {
+    if (!activo) return;
+    ponerPausa(false);
+    // si se pauso a mitad del vuelo, cuenta el tiempo completo desde ahora
+    contar(llego && restante > 0 ? restante : tiempoLectura(kai.paradas[actual]));
+  };
+
+  empezar?.addEventListener('click', abrir);
+  $('kai-cerrar').addEventListener('click', () => {
+    terminar();
+    empezar?.focus({ preventScroll: true });
+  });
+  $('kai-siguiente').addEventListener('click', () => ir(actual + 1));
+  anterior.addEventListener('click', () => ir(actual - 1));
+  botonPausa.addEventListener('click', () => (pausado ? seguir() : pausar()));
+  final.querySelectorAll('[data-kai-modo]').forEach((b) =>
+    b.addEventListener('click', () => {
+      terminar();
+      cambiarModo(b.dataset.kaiModo);
+    })
+  );
+  caja.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      terminar();
+      empezar?.focus({ preventScroll: true });
+    }
+  });
+
+  return { pausar, terminar };
+}
+
+// ---------- brujula ----------
+// Anillo con la N que gira con el mapa: un clic orienta al norte. Debajo, un boton cambia
+// entre vista 3D (inclinada) y vista desde arriba (2D).
+function crearBrujula() {
+  let map;
+  let caja;
+  return {
+    onAdd(mapa) {
+      map = mapa;
+      caja = document.createElement('div');
+      caja.className = 'maplibregl-ctrl brujula';
+      caja.innerHTML = `
+        <button class="brujula__anillo" type="button" aria-label="Orientar al norte" title="Orientar al norte">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" class="brujula__borde"/>
+            <g class="brujula__rosa">
+              <path d="M32 7 38 32H26Z" class="brujula__norte"/>
+              <path d="M32 57 26 32h12Z" class="brujula__sur"/>
+              <text x="32" y="22" text-anchor="middle">N</text>
+              <g class="brujula__marcas">${[0, 45, 90, 135, 180, 225, 270, 315].map((g) => `<line x1="32" y1="4.5" x2="32" y2="${g % 90 ? 7.5 : 9}" transform="rotate(${g} 32 32)"/>`).join('')}</g>
+            </g>
+          </svg>
+        </button>
+        <button class="brujula__vista" type="button" aria-pressed="true" title="Cambiar entre vista 3D y vista desde arriba">3D</button>`;
+      const rosa = caja.querySelector('.brujula__rosa');
+      const vista = caja.querySelector('.brujula__vista');
+      const pintar = () => {
+        rosa.setAttribute('transform', `rotate(${-map.getBearing()} 32 32)`);
+        const enTres = map.getPitch() > 5;
+        vista.textContent = enTres ? '3D' : '2D';
+        vista.setAttribute('aria-pressed', enTres);
+      };
+      map.on('rotate', pintar);
+      map.on('pitch', pintar);
+      pintar();
+      caja.querySelector('.brujula__anillo').addEventListener('click', () => map.easeTo({ bearing: 0, duration: 800 }));
+      vista.addEventListener('click', () => map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 62, duration: 900 }));
+      return caja;
+    },
+    onRemove() {
+      caja.remove();
+    },
+  };
+}
+
+// ---------- barra de estado ----------
+// Abajo del mapa, como en los visores de mapas profesionales: coordenadas del cursor en
+// grados, minutos y segundos, elevacion del terreno y altura de la camara ("alt. ojo").
+function crearBarraEstado() {
+  let caja;
+  const dms = (valor, positivo, negativo) => {
+    const abs = Math.abs(valor);
+    const g = Math.floor(abs);
+    const m = Math.floor((abs - g) * 60);
+    const seg = ((abs - g) * 60 - m) * 60;
+    return `${g}°${String(m).padStart(2, '0')}'${seg.toFixed(1).padStart(4, '0')}" ${valor >= 0 ? positivo : negativo}`;
+  };
+  const distancia = (metros) => (metros >= 1000 ? `${(metros / 1000).toLocaleString('es-HN', { maximumFractionDigits: metros >= 100000 ? 0 : 2 })} km` : `${Math.round(metros)} m`);
+  return {
+    onAdd(map) {
+      caja = document.createElement('div');
+      caja.className = 'maplibregl-ctrl estado';
+      caja.innerHTML = '<span class="estado__coordenadas"></span><span class="estado__elevacion"></span><span class="estado__ojo"></span>';
+      const [coordenadas, elevacion, ojo] = caja.children;
+      let punto = null;
+      let pendiente = false;
+      const pintar = () => {
+        pendiente = false;
+        const centro = map.getCenter();
+        const lugar = punto || centro;
+        coordenadas.textContent = `${dms(lugar.lat, 'N', 'S')}  ${dms(lugar.lng, 'E', 'O')}`;
+        const alt = map.getTerrain() ? map.queryTerrainElevation(lugar) : null;
+        elevacion.textContent = alt === null || alt === undefined ? '' : `elev. ${distancia(alt / EXAGERACION)}`;
+        // altura de la camara sobre el suelo: distancia al centro (en pixeles) por metros/pixel
+        const metrosPorPixel = (40075016.686 * Math.cos((centro.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+        const distanciaPx = map.getCanvas().clientHeight / 2 / Math.tan((36.87 * Math.PI) / 360);
+        ojo.textContent = `alt. ojo ${distancia(distanciaPx * metrosPorPixel * Math.cos((map.getPitch() * Math.PI) / 180))}`;
+      };
+      const pedir = () => {
+        if (pendiente) return;
+        pendiente = true;
+        window.requestAnimationFrame(pintar);
+      };
+      map.on('move', pedir);
+      map.on('mousemove', (e) => {
+        punto = e.lngLat;
+        pedir();
+      });
+      map.getCanvas().addEventListener('mouseleave', () => {
+        punto = null;
+        pedir();
+      });
+      map.once('load', pintar);
+      return caja;
+    },
+    onRemove() {
+      caja.remove();
+    },
+  };
+}
+
+// ---------- buscador ----------
+// Primero muestra los lugares del portal (recorrido de Kai y "Recorre el territorio"), sin
+// tildes ni mayusculas. La ultima opcion busca en todo el mundo con Nominatim (OpenStreetMap):
+// solo se consulta cuando la persona la elige, para respetar sus reglas de uso y no gastar datos.
+// Se maneja con el teclado: flechas, Enter y Esc.
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+
+function iniciarBuscador(alElegir) {
+  const campo = document.getElementById('buscar-lugar');
+  const lista = document.getElementById('buscar-resultados');
+  if (!campo || !lista) return;
+  const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const lugares = new Map();
+  [...kai.paradas, ...datos.recorridos].forEach((l) => {
+    const nombre = l.titulo || l.nombre;
+    if (l.lugar && l.vista && !lugares.has(nombre)) lugares.set(nombre, { tipo: 'local', nombre, lugar: l.lugar, vista: l.vista, detalle: l.texto || '' });
+  });
+  const todos = [...lugares.values()];
+  let opciones = [];
+  let marcado = -1;
+  let consulta = 0;
+
+  const abrir = () => {
+    lista.hidden = false;
+    campo.setAttribute('aria-expanded', 'true');
+  };
+  const cerrar = () => {
+    lista.hidden = true;
+    campo.setAttribute('aria-expanded', 'false');
+    campo.removeAttribute('aria-activedescendant');
+    marcado = -1;
+  };
+  const marcar = (i) => {
+    marcado = i;
+    [...lista.querySelectorAll('[role="option"]')].forEach((li, j) => li.setAttribute('aria-selected', j === i));
+    if (i >= 0) campo.setAttribute('aria-activedescendant', `lugar-${i}`);
+  };
+
+  const pintar = (nuevas, aviso = '') => {
+    opciones = nuevas;
+    lista.innerHTML = '';
+    opciones.forEach((o, i) => {
+      const li = document.createElement('li');
+      li.id = `lugar-${i}`;
+      li.className = `buscador__opcion buscador__opcion--${o.tipo}`;
+      li.setAttribute('role', 'option');
+      if (o.tipo === 'buscar-mundo') li.innerHTML = `<span aria-hidden="true">🌎</span> Buscar «<strong></strong>» en todo el mundo`;
+      else li.innerHTML = '<span class="buscador__nombre"></span><span class="buscador__detalle"></span>';
+      if (o.tipo === 'buscar-mundo') li.querySelector('strong').textContent = o.texto;
+      else {
+        li.querySelector('.buscador__nombre').textContent = o.nombre;
+        li.querySelector('.buscador__detalle').textContent = o.tipo === 'mundo' ? o.detalle : 'Lugar del recorrido';
+      }
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // que el campo no pierda el foco antes de elegir
+        elegir(i);
+      });
+      lista.appendChild(li);
+    });
+    if (aviso) {
+      const li = document.createElement('li');
+      li.className = 'buscador__vacio';
+      li.textContent = aviso;
+      lista.appendChild(li);
+    }
+    abrir();
+  };
+
+  const mostrarLocales = () => {
+    const texto = campo.value.trim();
+    const q = normal(texto);
+    const locales = todos.filter((l) => !q || normal(l.nombre).includes(q) || normal(l.detalle).includes(q));
+    const nuevas = texto.length >= 2 ? [...locales, { tipo: 'buscar-mundo', texto }] : locales;
+    pintar(nuevas);
+    marcar(q && nuevas.length ? 0 : -1);
+  };
+
+  const buscarEnElMundo = async (texto) => {
+    const id = ++consulta;
+    pintar([], 'Buscando en el mapa del mundo…');
+    try {
+      const url = `${NOMINATIM}?${new URLSearchParams({ q: texto, format: 'jsonv2', limit: '6', 'accept-language': 'es' })}`;
+      const respuesta = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!respuesta.ok) throw new Error(respuesta.status);
+      const datosMundo = await respuesta.json();
+      if (id !== consulta) return;
+      const encontrados = datosMundo.map((r) => {
+        const [sur, norte, oeste, este] = r.boundingbox.map(Number);
+        const partes = r.display_name.split(', ');
+        return { tipo: 'mundo', nombre: partes[0], detalle: partes.slice(1).join(', '), punto: [Number(r.lon), Number(r.lat)], limites: [[oeste, sur], [este, norte]] };
+      });
+      pintar(encontrados, encontrados.length ? '' : `No encontramos «${texto}». Prueba con otro nombre.`);
+      marcar(encontrados.length ? 0 : -1);
+    } catch {
+      if (id === consulta) pintar([], 'No se pudo buscar ahora. Revisa tu conexión e inténtalo de nuevo.');
+    }
+  };
+
+  function elegir(i) {
+    const opcion = opciones[i];
+    if (!opcion) return;
+    if (opcion.tipo === 'buscar-mundo') return buscarEnElMundo(opcion.texto);
+    campo.value = opcion.nombre;
+    cerrar();
+    alElegir(opcion);
+  }
+
+  campo.addEventListener('input', mostrarLocales);
+  campo.addEventListener('focus', mostrarLocales);
+  campo.addEventListener('blur', () => window.setTimeout(cerrar, 150));
+  campo.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (lista.hidden) mostrarLocales();
+      if (!opciones.length) return;
+      const paso = e.key === 'ArrowDown' ? 1 : -1;
+      marcar((marcado + paso + opciones.length) % opciones.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (marcado >= 0) return elegir(marcado);
+      // Enter sin elegir: si no hay lugar del portal, busca en el mundo
+      const texto = campo.value.trim();
+      if (texto.length >= 2) buscarEnElMundo(texto);
+    } else if (e.key === 'Escape') cerrar();
   });
 }
