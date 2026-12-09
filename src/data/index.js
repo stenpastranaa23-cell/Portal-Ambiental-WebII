@@ -1,4 +1,5 @@
 import { sitio, menu, redes } from './site.js';
+import { apoyos, acciones } from './sumate.js';
 
 // Vite llama a esta funcion por cada pagina (pagePath: "/index.html").
 // Devuelve lo que las plantillas Handlebars pueden usar.
@@ -8,6 +9,8 @@ const getPageContext = (pagePath) => {
   return {
     sitio,
     redes,
+    apoyos,
+    acciones,
     menu: menu.map((grupo) => ({
       ...grupo,
       enlaces: grupo.enlaces.map((enlace) => ({

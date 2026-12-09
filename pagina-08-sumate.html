@@ -1,4 +1,4 @@
-{{#> Layout titulo="Súmate"}}
+{{#> Layout titulo="Súmate" descripcion="Apoya a la carrera de Ingeniería Ambiental de UNICAH: becas, equipo de laboratorio, alianzas de investigación, visitas de colegios y estudiantes en práctica."}}
 <section class="sumate-hero">
     <h1 class="sumate-hero__titulo">Tú también puedes ser parte de esta historia</h1>
     <p class="sumate-hero__texto">Cada aporte <span>suma</span> una nueva página a esta historia</p>
@@ -7,27 +7,9 @@
 <section class="sumate-apoyos" aria-labelledby="titulo-apoyos">
     <h2 id="titulo-apoyos" class="sumate-titulo">Formas de apoyar</h2>
     <div class="sumate-apoyos__lista">
-        <a class="sumate-card" href="https://www.unicah.edu/becas-pregrado/" target="_blank" rel="noopener">
-            <img src="img/Inicio/IMGHero2.jpg" alt="Estudiante de Ingeniería Ambiental sonriendo con sus libros en el campus">
-            <div class="sumate-card__info">
-                <h3>Becas</h3>
-                <p>Conoce las becas que abren el camino a un futuro profesional ambiental.</p>
-            </div>
-        </a>
-        <a class="sumate-card" href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20apoyar%20con%20equipo%20de%20laboratorio" target="_blank" rel="noopener">
-            <img src="img/vida-estudiantil/formacion-academica.jpg" alt="Estudiantes analizando muestras de rocas, suelo y agua en una exhibición académica">
-            <div class="sumate-card__info">
-                <h3>Equipo de laboratorio</h3>
-                <p>Equipa las manos que analizan el agua, el suelo y el aire.</p>
-            </div>
-        </a>
-        <a class="sumate-card" href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20hacer%20una%20alianza%20de%20investigaci%C3%B3n" target="_blank" rel="noopener">
-            <img src="img/vida-estudiantil/formacion-equipo.jpg" alt="Grupo de estudiantes y docentes en una gira de campo institucional">
-            <div class="sumate-card__info">
-                <h3>Alianzas de investigación</h3>
-                <p>Une a tu institución con proyectos que cambian comunidades.</p>
-            </div>
-        </a>
+        {{#each apoyos}}
+        {{>ApoyoCard}}
+        {{/each}}
     </div>
 </section>
 
@@ -36,26 +18,9 @@
     <p class="sumate-vinculo__intro">La carrera sale del aula para trabajar con instituciones, colegios y comunidades, con el desarrollo sostenible como eje.</p>
 
     <div class="sumate-vinculo__lista">
-        <article class="sumate-accion">
-            <h3>Investiga con nosotros</h3>
-            <p>Propón un proyecto de investigación o extensión junto a la Facultad.</p>
-            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20proponer%20un%20proyecto" target="_blank" rel="noopener">Proponer un proyecto</a>
-        </article>
-        <article class="sumate-accion">
-            <h3>Visitas de colegios</h3>
-            <p>Coordina una visita para que tus estudiantes conozcan la carrera.</p>
-            <a href="{{sitio.whatsapp}}?text=Hola%2C%20queremos%20coordinar%20una%20visita%20de%20colegio" target="_blank" rel="noopener">Coordinar una visita</a>
-        </article>
-        <article class="sumate-accion">
-            <h3>Dona equipo</h3>
-            <p>Un sensor u otro equipo ayuda a medir y cuidar nuestra casa común.</p>
-            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20donar%20equipo" target="_blank" rel="noopener">Quiero donar</a>
-        </article>
-        <article class="sumate-accion">
-            <h3>Estudiantes en práctica</h3>
-            <p>Solicita estudiantes para que realicen prácticas en tu organización.</p>
-            <a href="{{sitio.whatsapp}}?text=Hola%2C%20quiero%20solicitar%20estudiantes%20en%20pr%C3%A1ctica" target="_blank" rel="noopener">Solicitar estudiantes</a>
-        </article>
+        {{#each acciones}}
+        {{>AccionCard}}
+        {{/each}}
     </div>
 </section>
 
