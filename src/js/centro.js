@@ -1,7 +1,7 @@
 // Centro de modelacion ambiental: mapa 3D de Tegucigalpa con relieve real, imagen
 // satelital, calles, edificios 3D y nombres (OpenStreetMap via OpenFreeMap), red de rios
 // y areas protegidas. Tres modos:
-//   - Capas SIG: encender y apagar capas y recorrer lugares (vuelo sobre el Choluteca).
+//   - Capas SIG: encender y apagar capas y el viaje guiado de Kai por Honduras.
 //   - Derrame en el rio: modelo de adveccion-dispersion (src/js/modelo-derrame.js) con
 //     linea de tiempo, grafica y estaciones de monitoreo.
 //   - Calidad del aire: al estilo del mapa de PurpleAir, un circulo de color con el ICA por
@@ -17,7 +17,7 @@ import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import geo from '../data/geo/tegucigalpa.json';
 import { centro as datos, kai } from '../data/simulaciones.js';
 import { crearModelo } from './modelo-derrame.js';
-import { empezarCauce, seguirCauce, piezasDeRasgos, comunidadesRioAbajo, caudalSugerido } from './rio-osm.js';
+import { empezarCauce, seguirCauce, piezasDeRasgos, comunidadesRioAbajo, caudalSugerido, unirRios } from './rio-osm.js';
 
 const EXAGERACION = 1.6;
 const CAMPUS = [-87.247828, 14.054234];
@@ -46,8 +46,8 @@ const VISTA_ESPACIO = { center: [-86.5, 15.5], zoom: 1.7, pitch: 0, bearing: 0 }
 const VISTAS = {
   sig: { center: datos.centro, zoom: 12.2, pitch: 62, bearing: -28 },
   derrame: { center: [-87.212, 14.155], zoom: 11.2, pitch: 60, bearing: -12 },
-  // aire: Honduras entera, plano y hacia el norte, como el mapa de PurpleAir
-  aire: { center: [-86.55, 14.85], zoom: 6.9, pitch: 0, bearing: 0 },
+  // aire: el campus de la UNICAH en 3D, donde esta la estacion
+  aire: { center: CAMPUS, zoom: 16.2, pitch: 62, bearing: -35 },
 };
 
 // ---------- utilidades geograficas ----------
@@ -83,27 +83,6 @@ function medirLinea(coords) {
   return { coords, total, puntoA };
 }
 
-// Camino suave para la camara: remuestrea el rio cada 100 m y promedia ±1.5 km,
-// asi la camara no sigue cada curva del cauce (eso era lo que la hacia "trabarse").
-function caminoSuave(linea) {
-  const paso = 0.1;
-  const puntos = [];
-  for (let km = 0; km <= linea.total; km += paso) puntos.push(linea.puntoA(km));
-  const ventana = 15;
-  const suave = puntos.map((_, i) => {
-    let lon = 0;
-    let lat = 0;
-    let n = 0;
-    for (let j = Math.max(0, i - ventana); j <= Math.min(puntos.length - 1, i + ventana); j++) {
-      lon += puntos[j][0];
-      lat += puntos[j][1];
-      n++;
-    }
-    return [lon / n, lat / n];
-  });
-  return medirLinea(suave);
-}
-
 // Circulo (poligono) de cierto radio en metros, para la columna de la estacion.
 function circulo([lon, lat], metros, lados = 48) {
   const anillo = [];
@@ -114,6 +93,14 @@ function circulo([lon, lat], metros, lados = 48) {
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [anillo] } };
 }
 
+// Mosaicos de NASA GIBS (Web Mercator) de una capa y un dia (AAAA-MM-DD, en UTC)
+const nasaMosaicos = (capa, nivel, formato, fecha) =>
+  `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${capa}/default/${fecha}/GoogleMapsCompatible_${nivel}/{z}/{y}/{x}.${formato}`;
+// los satelites pasan por Honduras a medio dia; la imagen completa del dia sale al siguiente
+const diaUtc = (atras) => new Date(Date.now() - atras * 86400000).toISOString().slice(0, 10);
+let diasAtras = 1;
+let fechaNasa = diaUtc(diasAtras);
+
 // Los nombres vienen de OpenStreetMap: se escapan antes de meterlos en HTML.
 const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -122,7 +109,6 @@ const hexARgba = (hex, alfa) => {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`;
 };
 
-const suavizar = (actual, objetivo, dt, tau) => actual + (objetivo - actual) * (1 - Math.exp(-dt / tau));
 
 // ---------- estilo del mapa ----------
 
@@ -153,6 +139,8 @@ function crearEstilo({ relieve = true } = {}) {
       osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap · OpenFreeMap' },
       dem,
       'dem-sombras': { ...dem },
+      // tolerance alta = linea suavizada: los rios serpentean tanto que el nombre no cabria en las curvas
+      'rios-nombres': { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 10 },
     },
     ...(relieve ? { terrain: { source: 'dem', exaggeration: EXAGERACION } } : {}),
     // De lejos la Tierra se ve como un globo; al acercarse pasa a mapa plano (mas liviano).
@@ -180,7 +168,31 @@ function crearEstilo({ relieve = true } = {}) {
         source: 'dem-sombras',
         paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#0b140f', 'hillshade-highlight-color': 'rgba(255, 245, 220, 0.18)' },
       },
-      // Rios de todo el mundo (OpenStreetMap): solo se ven en el modo derrame, para elegir uno
+      // Red de rios de todo el mundo (OpenStreetMap), como en Google Earth: los rios grandes
+      // desde la vista del pais, los canales desde zoom 10 y las quebradas desde zoom 11.
+      {
+        id: 'rios-red-brillo',
+        type: 'line',
+        source: 'osm',
+        'source-layer': 'waterway',
+        filter: ['==', ['get', 'class'], 'river'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#38bdf8', 'line-blur': 3, 'line-opacity': 0.35, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.5, 10, 4, 15, 12] },
+      },
+      {
+        id: 'rios-red',
+        type: 'line',
+        source: 'osm',
+        'source-layer': 'waterway',
+        filter: ['any', ['==', ['get', 'class'], 'river'], ['all', ['==', ['get', 'class'], 'canal'], ['>=', ['zoom'], 10]], ['all', ['==', ['get', 'class'], 'stream'], ['>=', ['zoom'], 11]]],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['match', ['get', 'class'], 'river', '#9ddcfb', '#7cc4e8'],
+          'line-opacity': ['match', ['get', 'class'], 'river', 0.95, 0.75],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['get', 'class'], 'river', 0.8, 0.3], 10, ['match', ['get', 'class'], 'river', 1.6, 0.6], 15, ['match', ['get', 'class'], 'river', 4.5, 1.8]],
+        },
+      },
+      // Rios de todo el mundo (OpenStreetMap) resaltados en el modo derrame, para elegir uno
       {
         id: 'rios-mundo',
         type: 'line',
@@ -266,6 +278,24 @@ function crearEstilo({ relieve = true } = {}) {
         layout: { 'text-field': nombre, 'text-font': FUENTE, 'text-size': 12 },
         paint: { ...halo, 'text-color': '#bde9ff' },
       },
+      // Nombres de los rios: en los mosaicos cada rio viene en pedazos cortos donde no cabe el
+      // nombre, por eso se unen en el navegador (unirRios) y se dibujan desde 'rios-nombres'.
+      {
+        id: 'nombres-rios',
+        type: 'symbol',
+        source: 'rios-nombres',
+        minzoom: 8,
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 250,
+          'text-field': ['get', 'nombre'],
+          'text-font': ['Noto Sans Italic'], // agua en cursiva, como en los mapas impresos
+          'text-size': ['interpolate', ['linear'], ['zoom'], 8, 11.5, 12, 13, 15, 14.5],
+          'text-letter-spacing': 0.04,
+          'text-max-angle': 60,
+        },
+        paint: { ...halo, 'text-halo-width': 2, 'text-color': '#d6f1ff' },
+      },
       {
         id: 'nombres-barrios',
         type: 'symbol',
@@ -290,8 +320,6 @@ function crearEstilo({ relieve = true } = {}) {
 }
 
 function agregarCapas(map, rioDerrame) {
-  map.addSource('rios', { type: 'geojson', data: geo.rios });
-  map.addSource('choluteca', { type: 'geojson', data: geo.choluteca });
   map.addSource('areas', { type: 'geojson', data: geo.areas });
   map.addSource('derrame', {
     type: 'geojson',
@@ -306,35 +334,57 @@ function agregarCapas(map, rioDerrame) {
     antes
   );
 
-  const anchoRio = (base) => ['interpolate', ['linear'], ['zoom'], 10, ['case', ['get', 'principal'], base * 1.6, base * 0.6], 16, ['case', ['get', 'principal'], base * 4, base * 2]];
-  map.addLayer(
-    { id: 'rios-brillo', type: 'line', source: 'rios', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#38bdf8', 'line-width': anchoRio(3), 'line-blur': 4, 'line-opacity': 0.3 } },
-    antes
-  );
-  map.addLayer(
-    { id: 'rios-linea', type: 'line', source: 'rios', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#9ddcfb', 'line-width': anchoRio(0.8), 'line-opacity': 0.85 } },
-    antes
-  );
-  map.addLayer(
-    {
-      id: 'choluteca-brillo',
-      type: 'line',
-      source: 'choluteca',
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#38bdf8', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 8, 16, 26], 'line-blur': 7, 'line-opacity': 0.4 },
-    },
-    antes
-  );
-  map.addLayer(
-    {
-      id: 'choluteca-linea',
-      type: 'line',
-      source: 'choluteca',
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#c7efff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 16, 5] },
-    },
-    antes
-  );
+  // Estacion de calidad del aire del campus. Todo se dibuja dentro del mapa (no con elementos
+  // HTML encima), asi no tiembla al girar ni al inclinar la camara. Es UNA medicion en un
+  // punto: las ondas son simbolicas y pequenas, no un mapa de contaminacion.
+  // Satelites de la NASA (GIBS, sin clave): imagen del dia del satelite NOAA-20 (VIIRS) y su
+  // espesor optico de aerosoles (AOD "Deep Blue"): cuanto humo, polvo y contaminacion hay en
+  // toda la columna de aire, en pixeles de ~6 km. Una imagen por dia.
+  map.addSource('nasa-color', { type: 'raster', tiles: [nasaMosaicos('VIIRS_NOAA20_CorrectedReflectance_TrueColor', 'Level9', 'jpg', fechaNasa)], tileSize: 256, maxzoom: 9, attribution: 'Satélite: NASA GIBS / NOAA-20 VIIRS' });
+  map.addSource('nasa-aod', { type: 'raster', tiles: [nasaMosaicos('VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean', 'Level6', 'png', fechaNasa)], tileSize: 256, maxzoom: 6 });
+  map.addLayer({ id: 'nasa-color', type: 'raster', source: 'nasa-color', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.95, 'raster-fade-duration': 300 } }, 'sombras');
+  map.addLayer({ id: 'nasa-aod', type: 'raster', source: 'nasa-aod', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.72, 'raster-resampling': 'linear', 'raster-fade-duration': 300 } }, 'sombras');
+
+  map.addSource('aire-sensor', { type: 'geojson', data: { type: 'Feature', properties: { ica: '…', color: '#64748b', texto: '#ffffff' }, geometry: { type: 'Point', coordinates: CAMPUS } } });
+  map.addSource('aire-viento', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'Viento: Open-Meteo' });
+  const oculto = { visibility: 'none' };
+  // viento: rayitas blancas que viajan con la direccion y velocidad del viento
+  map.addLayer({
+    id: 'aire-viento',
+    type: 'line',
+    source: 'aire-viento',
+    layout: { ...oculto, 'line-cap': 'round' },
+    paint: { 'line-color': '#f8fafc', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 17, 2.2], 'line-opacity': ['get', 'a'] },
+  });
+  // ondas en el suelo: laten si la estacion esta en linea; grises y quietas si no reporta
+  map.addLayer({
+    id: 'aire-pulso',
+    type: 'circle',
+    source: 'aire-sensor',
+    layout: oculto,
+    paint: { 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': 30, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2.5, 'circle-stroke-opacity': 0.8 },
+  });
+  map.addLayer({
+    id: 'aire-punto',
+    type: 'circle',
+    source: 'aire-sensor',
+    layout: oculto,
+    paint: { 'circle-radius': 22, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 },
+  });
+  map.addLayer({
+    id: 'aire-numero',
+    type: 'symbol',
+    source: 'aire-sensor',
+    layout: { ...oculto, 'text-field': ['to-string', ['get', 'ica']], 'text-font': ['Noto Sans Bold'], 'text-size': 17, 'text-allow-overlap': true, 'text-ignore-placement': true },
+    paint: { 'text-color': ['get', 'texto'] },
+  });
+  map.addLayer({
+    id: 'aire-nombre',
+    type: 'symbol',
+    source: 'aire-sensor',
+    layout: { ...oculto, 'text-field': ['get', 'rotulo'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 2.6], 'text-allow-overlap': true },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(10, 22, 16, 0.9)', 'text-halo-width': 2 },
+  });
 
   // Tramo simulado (antes de que llegue la mancha)
   map.addLayer({
@@ -366,11 +416,12 @@ const CAPAS_POR_CLAVE = {
   calles: ['calles-menores', 'calles-secundarias', 'calles-principales-brillo', 'calles-principales'],
   edificios: ['edificios'],
   nombres: ['nombres-calles', 'nombres-agua', 'nombres-barrios', 'nombres-ciudades'],
-  rios: ['rios-brillo', 'rios-linea', 'choluteca-brillo', 'choluteca-linea'],
+  rios: ['rios-red-brillo', 'rios-red', 'nombres-rios'],
   areas: ['areas-relleno', 'areas-borde'],
 };
 const CAPAS_POR_MODO = {
   derrame: ['rios-mundo', 'derrame-tramo', 'derrame-brillo', 'derrame-linea'],
+  aire: ['aire-pulso', 'aire-punto', 'aire-numero', 'aire-nombre'],
 };
 
 // Etiqueta HTML sobre el mapa.
@@ -454,8 +505,6 @@ export function iniciarCentro() {
   const $ = (id) => document.getElementById(id);
   const cargando = $('centro-cargando');
   const choluteca = geo.choluteca.geometry.coordinates;
-  const rioCompleto = medirLinea(choluteca);
-  const caminoVuelo = caminoSuave(rioCompleto);
   let rio = medirLinea(choluteca.slice(INICIO_DERRAME));
   // Lugares rio abajo donde se mide el impacto: las estaciones del Choluteca o, en otro rio,
   // los pueblos y ciudades de sus orillas.
@@ -554,73 +603,13 @@ export function iniciarCentro() {
   };
   new IntersectionObserver(([entrada]) => (enPantalla = entrada.isIntersecting)).observe(contenedor);
 
-  // ---------- recorridos y vuelo sobre el Choluteca ----------
-  const botonesRecorrido = consola.querySelectorAll('[data-recorrido]');
-  const marcarRecorrido = (indice) => botonesRecorrido.forEach((b) => b.classList.toggle('recorridos__boton--activo', Number(b.dataset.recorrido) === indice));
-
+  // vuelo: animacion de camara en curso (la usa el giro lento; se detiene al tocar el mapa)
   const detenerVuelo = () => {
     if (!vuelo) return;
     window.cancelAnimationFrame(vuelo);
     vuelo = null;
     consola.classList.remove('consola--volando');
-    marcarRecorrido(-1);
   };
-
-  // Camara que sigue el camino suave del rio a velocidad constante, mirando hacia adelante.
-  const volarRio = (indice) => {
-    girando = false;
-    consola.classList.add('consola--volando');
-    marcarRecorrido(indice);
-    const velocidad = 0.75; // km por segundo de pantalla
-    const adelante = 1.8; // km que mira por delante
-    let km = 0;
-    let rumboCamara = rumbo(caminoVuelo.puntoA(0), caminoVuelo.puntoA(adelante));
-    vuelo = -1; // preparando: la camara va al inicio del rio
-    map.flyTo({ center: caminoVuelo.puntoA(0), zoom: 13, pitch: 66, bearing: rumboCamara, duration: 2500, essential: true });
-    map.once('moveend', () => {
-      if (vuelo !== -1) return;
-      let antes = performance.now();
-      const paso = (ahora) => {
-        const dt = Math.min(0.05, (ahora - antes) / 1000);
-        antes = ahora;
-        km += velocidad * dt;
-        const aqui = caminoVuelo.puntoA(km);
-        const objetivo = rumbo(aqui, caminoVuelo.puntoA(km + adelante));
-        const diferencia = ((objetivo - rumboCamara + 540) % 360) - 180;
-        rumboCamara = suavizar(rumboCamara, rumboCamara + diferencia, dt, 1.2);
-        map.jumpTo({ center: aqui, bearing: rumboCamara });
-        if (km < caminoVuelo.total) vuelo = window.requestAnimationFrame(paso);
-        else {
-          detenerVuelo();
-          map.flyTo({ ...VISTAS.sig, duration: 4000 });
-        }
-      };
-      vuelo = window.requestAnimationFrame(paso);
-    });
-  };
-
-  const irA = (indice) => {
-    const recorrido = datos.recorridos[indice];
-    detenerVuelo();
-    if (recorrido.tipo === 'vuelo') return volarRio(indice);
-    const [zoom, pitch, bearing] = recorrido.vista;
-    marcarRecorrido(indice);
-    girando = false;
-    map.flyTo({ center: recorrido.lugar, zoom, pitch, bearing, duration: reducirMovimiento ? 0 : 5000, curve: 1.5, essential: true });
-    // Al llegar gira despacio alrededor del lugar.
-    map.once('moveend', () => {
-      ultimoToque = 0;
-    });
-  };
-  botonesRecorrido.forEach((b) =>
-    b.addEventListener('click', () => {
-      const indice = Number(b.dataset.recorrido);
-      // Un segundo clic en el vuelo que esta corriendo lo detiene.
-      if (vuelo && b.classList.contains('recorridos__boton--activo')) return detenerVuelo();
-      recorridoKai.terminar();
-      irA(indice);
-    })
-  );
 
   // ---------- recorrido guiado con Kai ----------
   const recorridoKai = iniciarRecorridoKai({
@@ -640,7 +629,6 @@ export function iniciarCentro() {
   iniciarBuscador((lugar) => {
     recorridoKai.terminar();
     detenerVuelo();
-    marcarRecorrido(-1);
     girando = false;
     const duracion = reducirMovimiento ? 0 : 4500;
     if (lugar.tipo === 'mundo') {
@@ -992,36 +980,138 @@ export function iniciarCentro() {
   });
 
   // ---------- calidad del aire ----------
-  // Un circulo por punto con su ICA, como en el mapa de PurpleAir. Tocar uno lo elige.
-  const burbujas = new Map();
+  // aire.js manda la lectura del sensor; aqui se pinta el punto y sus ondas
+  let aireVigente = false;
   const pintarPuntosAire = (lista) => {
-    lista.forEach((p) => {
-      let marca = burbujas.get(p.id);
-      if (!marca) {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = `burbuja-ica burbuja-ica--${p.tipo}`;
-        el.innerHTML = '<span class="burbuja-ica__numero"></span><span class="burbuja-ica__nombre"></span>';
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          document.dispatchEvent(new CustomEvent('aire:elegir', { detail: p.id }));
-        });
-        marca = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(p.lugar).addTo(map);
-        burbujas.set(p.id, marca);
-      }
-      const el = marca.getElement();
-      el.style.setProperty('--c', p.color);
-      el.style.setProperty('--t', p.texto);
-      el.classList.toggle('burbuja-ica--elegida', p.elegido);
-      el.classList.toggle('burbuja-ica--sin-dato', p.ica == null);
-      el.style.zIndex = p.elegido ? 3 : p.tipo === 'sensor' ? 2 : 1;
-      el.querySelector('.burbuja-ica__numero').textContent = p.ica ?? '…';
-      el.querySelector('.burbuja-ica__nombre').textContent = p.nombre;
-      el.setAttribute('aria-pressed', p.elegido);
-      el.setAttribute('aria-label', `${p.nombre}${p.tipo === 'modelo' ? ' (estimado por modelo)' : ' (sensor)'}: ${p.ica == null ? 'sin dato' : `ICA ${p.ica}, ${p.categoria}`}`);
+    const p = lista[0];
+    const fuente = map.getSource('aire-sensor');
+    if (!p || !fuente) return;
+    aireVigente = p.vigente;
+    const colorOndas = p.vigente ? p.color : '#94a3b8';
+    fuente.setData({
+      type: 'Feature',
+      properties: { ica: p.ica ?? '…', color: p.color, texto: p.texto, rotulo: p.vigente ? 'Estación UNICAH · en vivo' : 'Estación UNICAH · última lectura' },
+      geometry: { type: 'Point', coordinates: p.lugar },
     });
+    map.setPaintProperty('aire-pulso', 'circle-stroke-color', colorOndas);
   };
   document.addEventListener('aire:puntos', (e) => pintarPuntosAire(e.detail));
+
+  // Viento del modelo Open-Meteo en el campus (no es del sensor: se marca como modelo)
+  const viento = { velocidad: null, direccion: null };
+  const leerViento = async () => {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CAMPUS[1]}&longitude=${CAMPUS[0]}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=America%2FTegucigalpa`;
+      const { current } = await (await fetch(url)).json();
+      viento.velocidad = current.wind_speed_10m;
+      viento.direccion = current.wind_direction_10m;
+      const rumbos = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+      const desde = rumbos[Math.round(viento.direccion / 45) % 8];
+      const caja = $('aire-viento');
+      if (caja) {
+        caja.innerHTML = `<span class="viento__flecha" style="transform:rotate(${viento.direccion + 180}deg)" aria-hidden="true">↑</span> ${(viento.velocidad * 3.6).toFixed(0)} km/h <small>del ${desde}</small>`;
+      }
+    } catch {
+      // sin viento la vista sigue con la estacion; solo no hay particulas
+    }
+  };
+
+  // Particulas de viento: unas 240 rayitas en ~1.3 km alrededor del campus
+  const ALCANCE = 650; // metros desde el centro
+  const metrosA = ([x, y]) => [CAMPUS[0] + x / (111320 * Math.cos(aRad(CAMPUS[1]))), CAMPUS[1] + y / 110540];
+  const particulas = Array.from({ length: 240 }, () => ({ x: 0, y: 0, edad: 0, vida: 0, giro: 0 }));
+  const nacer = (p, alAzar = true) => {
+    p.x = (Math.random() * 2 - 1) * ALCANCE;
+    p.y = (Math.random() * 2 - 1) * ALCANCE;
+    p.vida = 4 + Math.random() * 5;
+    p.edad = alAzar ? Math.random() * p.vida : 0;
+    p.giro = (Math.random() - 0.5) * 0.5; // un poco de turbulencia por particula
+  };
+  particulas.forEach((p) => nacer(p));
+  let animacionAire = null;
+  let antesAire = 0;
+  let cuadroAire = 0;
+  let fasePulso = 0;
+  const pasoAire = (ahora) => {
+    const dt = Math.min(0.05, (ahora - antesAire) / 1000 || 0);
+    antesAire = ahora;
+    // ondas: crecen y se desvanecen cada 2.4 s (quietas si la estacion no reporta)
+    if (aireVigente) {
+      fasePulso = (fasePulso + dt / 2.4) % 1;
+      map.setPaintProperty('aire-pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 13, 4 + fasePulso * 18, 18, 30 + fasePulso * 260]);
+      map.setPaintProperty('aire-pulso', 'circle-stroke-opacity', 0.9 * (1 - fasePulso));
+    } else {
+      map.setPaintProperty('aire-pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 13, 10, 18, 160]);
+      map.setPaintProperty('aire-pulso', 'circle-stroke-opacity', 0.6);
+    }
+    if (viento.velocidad != null && vistaAire === 'estacion' && ++cuadroAire % 2 === 0) {
+      const rumbo = aRad(viento.direccion + 180); // el viento "del norte" va hacia el sur
+      const rapidez = 10 + viento.velocidad * 14; // m/s en pantalla (acelerado para verlo)
+      const rayas = [];
+      particulas.forEach((p) => {
+        p.edad += dt * 2;
+        const vx = Math.sin(rumbo + p.giro) * rapidez;
+        const vy = Math.cos(rumbo + p.giro) * rapidez;
+        p.x += vx * dt * 2;
+        p.y += vy * dt * 2;
+        if (p.edad > p.vida || Math.abs(p.x) > ALCANCE || Math.abs(p.y) > ALCANCE) return nacer(p, false);
+        const cola = 1.4; // segundos de estela
+        const a = Math.min(1, p.edad / 0.8, (p.vida - p.edad) / 0.8) * 0.75;
+        rayas.push({ type: 'Feature', properties: { a }, geometry: { type: 'LineString', coordinates: [metrosA([p.x - vx * cola, p.y - vy * cola]), metrosA([p.x, p.y])] } });
+      });
+      map.getSource('aire-viento')?.setData({ type: 'FeatureCollection', features: rayas });
+    }
+    animacionAire = window.requestAnimationFrame(pasoAire);
+  };
+  const animarAire = (encender) => {
+    if (encender && !animacionAire && !reducirMovimiento) {
+      antesAire = performance.now();
+      animacionAire = window.requestAnimationFrame(pasoAire);
+    } else if (!encender && animacionAire) {
+      window.cancelAnimationFrame(animacionAire);
+      animacionAire = null;
+    }
+  };
+  document.addEventListener('visibilitychange', () => animarAire(modo === 'aire' && !document.hidden));
+
+  // Dos vistas del modo aire: la estacion del campus (3D, con viento) o los satelites de la NASA
+  let vistaAire = 'estacion';
+  // en celular el mapa es angosto: un poco mas lejos para que quepa Honduras
+  const VISTA_NASA = { center: [-86.6, 14.75], zoom: window.matchMedia('(max-width: 700px)').matches ? 5.4 : 6.3, pitch: 30, bearing: 0 };
+  const fechaLarga = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const pintarFechaNasa = () => {
+    if ($('nasa-fecha')) $('nasa-fecha').textContent = fechaLarga(fechaNasa);
+    if ($('nasa-antes')) $('nasa-antes').disabled = diasAtras >= 10;
+    if ($('nasa-despues')) $('nasa-despues').disabled = diasAtras <= 1;
+  };
+  const cambiarDiaNasa = (paso) => {
+    diasAtras = Math.min(10, Math.max(1, diasAtras + paso));
+    fechaNasa = diaUtc(diasAtras);
+    map.getSource('nasa-color').setTiles([nasaMosaicos('VIIRS_NOAA20_CorrectedReflectance_TrueColor', 'Level9', 'jpg', fechaNasa)]);
+    map.getSource('nasa-aod').setTiles([nasaMosaicos('VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean', 'Level6', 'png', fechaNasa)]);
+    pintarFechaNasa();
+  };
+  $('nasa-antes')?.addEventListener('click', () => cambiarDiaNasa(1));
+  $('nasa-despues')?.addEventListener('click', () => cambiarDiaNasa(-1));
+  pintarFechaNasa();
+
+  // muestra las capas de la vista elegida (solo dentro del modo aire)
+  const capasVistaAire = () => {
+    const nasa = modo === 'aire' && vistaAire === 'nasa';
+    ['nasa-color', 'nasa-aod'].forEach((c) => map.setLayoutProperty(c, 'visibility', nasa ? 'visible' : 'none'));
+    map.setLayoutProperty('aire-viento', 'visibility', modo === 'aire' && !nasa ? 'visible' : 'none');
+    consola.dataset.vistaAire = vistaAire;
+  };
+  const elegirVistaAire = (nueva) => {
+    vistaAire = nueva;
+    document.querySelectorAll('[data-vista-aire]').forEach((b) => b.setAttribute('aria-checked', b.dataset.vistaAire === nueva));
+    capasVistaAire();
+    animarAire(modo === 'aire');
+    tocar(); // para el giro lento, que si no corta el vuelo
+    const ladoPanel = window.matchMedia('(min-width: 1001px)').matches ? $('centro-panel').offsetWidth + 24 : 0;
+    map.flyTo({ ...(nueva === 'nasa' ? VISTA_NASA : VISTAS.aire), padding: { top: 0, bottom: 0, left: 0, right: ladoPanel }, duration: reducirMovimiento ? 0 : 3200, essential: true });
+  };
+  document.querySelectorAll('[data-vista-aire]').forEach((b) => b.addEventListener('click', () => b.getAttribute('aria-checked') !== 'true' && elegirVistaAire(b.dataset.vistaAire)));
 
   // ---------- modos ----------
   const botonesModo = consola.querySelectorAll('.consola__modo');
@@ -1045,12 +1135,14 @@ export function iniciarCentro() {
     );
     document.querySelectorAll('.centro-etiqueta--derrame').forEach((el) => (el.hidden = modo !== 'derrame'));
     if (modo === 'derrame') pintarDerrame();
+    if (modo === 'aire' && viento.velocidad == null) leerViento();
+    capasVistaAire();
+    animarAire(modo === 'aire');
     tocar();
     // en escritorio el panel tapa la derecha del mapa: en el modo aire se centra en lo que queda libre
     const ladoPanel = modo === 'aire' && window.matchMedia('(min-width: 1001px)').matches ? $('centro-panel').offsetWidth + 24 : 0;
-    // en celular el mapa es angosto: un poco mas lejos para que quepa Honduras entera
-    const angosto = modo === 'aire' && window.matchMedia('(max-width: 700px)').matches;
-    map.flyTo({ ...VISTAS[modo], ...(angosto ? { zoom: VISTAS.aire.zoom - 1.1 } : {}), padding: { top: 0, bottom: 0, left: 0, right: ladoPanel }, duration: reducirMovimiento ? 0 : 3200, essential: true });
+    const vista = modo === 'aire' && vistaAire === 'nasa' ? VISTA_NASA : VISTAS[modo];
+    map.flyTo({ ...vista, padding: { top: 0, bottom: 0, left: 0, right: ladoPanel }, duration: reducirMovimiento ? 0 : 3200, essential: true });
   };
   botonesModo.forEach((b) => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
 
@@ -1094,15 +1186,43 @@ export function iniciarCentro() {
       (CAPAS_POR_CLAVE[clave] || []).forEach((capa) => map.getLayer(capa) && map.setLayoutProperty(capa, 'visibility', casilla.checked ? 'visible' : 'none'));
     })
   );
-  $('sig-rios').textContent = geo.rios.features.length;
-  $('sig-km').textContent = `${rioCompleto.total.toFixed(1)} km`;
+  // Rios a la vista y el rio mas cercano al centro del mapa (se actualiza al moverse)
+  const contarRios = () => {
+    if (!map.getLayer('rios-red') || map.getLayoutProperty('rios-red', 'visibility') === 'none') {
+      $('sig-rios').textContent = '—';
+      $('sig-km').textContent = '—';
+      return;
+    }
+    const nombres = new Set(map.queryRenderedFeatures({ layers: ['rios-red'] }).map((r) => r.properties.name).filter(Boolean));
+    $('sig-rios').textContent = nombres.size.toLocaleString('es-HN');
+    const { x, y } = map.project(map.getCenter());
+    let cerca = null;
+    for (const lado of [40, 120, 260]) {
+      cerca = map.queryRenderedFeatures([[x - lado, y - lado], [x + lado, y + lado]], { layers: ['rios-red'] }).find((r) => r.properties.name);
+      if (cerca) break;
+    }
+    $('sig-km').textContent = cerca ? cerca.properties.name : '—';
+  };
+  map.on('idle', contarRios);
+
+  // nombres de rios: se rehacen al terminar de mover el mapa
+  let ultimaVista = '';
+  const nombrarRios = () => {
+    const fuente = map.getSource('rios-nombres');
+    if (!fuente || map.getZoom() < 8 || map.getLayoutProperty('nombres-rios', 'visibility') === 'none') return;
+    const vista = `${map.getCenter().lng.toFixed(3)},${map.getCenter().lat.toFixed(3)},${map.getZoom().toFixed(1)}`;
+    if (vista === ultimaVista) return;
+    ultimaVista = vista;
+    const rasgos = map.querySourceFeatures('osm', { sourceLayer: 'waterway', filter: ['==', ['get', 'class'], 'river'] });
+    fuente.setData(unirRios(rasgos));
+  };
+  map.on('idle', nombrarRios);
   $('sig-areas').textContent = geo.areas.features.length;
 
   // ---------- carga ----------
   map.on('load', () => {
     agregarCapas(map, rio);
 
-    etiqueta(map, choluteca[Math.round(choluteca.length * 0.72)], 'Río Choluteca', 'rio');
     geo.areas.features.forEach((area) => {
       const anillo = area.geometry.type === 'Polygon' ? area.geometry.coordinates[0] : area.geometry.coordinates[0][0];
       const centroide = anillo.reduce((s, [lon, lat]) => [s[0] + lon / anillo.length, s[1] + lat / anillo.length], [0, 0]);
@@ -1120,7 +1240,7 @@ export function iniciarCentro() {
         if (!casilla.checked) casilla.dispatchEvent(new Event('change'));
       });
     }
-    document.dispatchEvent(new CustomEvent('aire:pedir'));
+    document.dispatchEvent(new CustomEvent('aire:pedir')); // la lectura del sensor, si ya llego
 
     map.once('idle', () => {
       consola.classList.add('consola--lista');
@@ -1162,6 +1282,52 @@ export function iniciarCentro() {
 
 // ---------- recorrido guiado con Kai ----------
 // Kai vuela de parada en parada (datos en src/data/simulaciones.js) y cuenta un dato en cada una.
+// ---------- precarga de mosaicos ----------
+// Mientras Kai habla, el navegador ya descarga la imagen de satelite, el relieve y las calles
+// del proximo lugar; asi al volar el mapa los saca de la memoria del navegador (cache) y no
+// se queda borroso ni se traba. Solo pide unos mosaicos alrededor del centro.
+const precargados = new Set();
+function mosaicosAlrededor([lon, lat], z, radio) {
+  const n = 2 ** z;
+  const x = Math.floor(((lon + 180) / 360) * n);
+  const r = (lat * Math.PI) / 180;
+  const y = Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n);
+  const lista = [];
+  for (let dx = -radio; dx <= radio; dx++) {
+    for (let dy = -radio; dy <= radio; dy++) {
+      const yy = y + dy;
+      if (yy >= 0 && yy < n) lista.push([z, (((x + dx) % n) + n) % n, yy]);
+    }
+  }
+  return lista;
+}
+
+function precargarLugar(map, centro, zoom) {
+  if (navigator.connection?.saveData) return; // modo ahorro de datos: no se adelanta nada
+  const plantilla = (fuente) => map.getSource(fuente)?.tiles?.[0];
+  const pedidos = [];
+  // [fuente, zoom del mosaico, radio]: los de 256 px van un nivel arriba del zoom del mapa
+  const zr = Math.round(zoom);
+  [
+    ['satelite', Math.min(18, zr + 1), 2],
+    ['satelite', Math.min(17, zr), 1],
+    ['satelite', Math.min(16, zr - 1), 1],
+    ['dem', Math.min(12, zr + 1), 2],
+    ['dem', Math.min(11, zr), 1],
+    ['osm', Math.min(14, Math.floor(zoom)), 1],
+    ['osm', Math.min(13, Math.floor(zoom) - 1), 1],
+  ].forEach(([fuente, z, radio]) => {
+    const url = plantilla(fuente);
+    if (!url || z < 0) return;
+    mosaicosAlrededor(centro, z, radio).forEach(([tz, tx, ty]) => pedidos.push(url.replace('{z}', tz).replace('{x}', tx).replace('{y}', ty)));
+  });
+  pedidos.forEach((url) => {
+    if (precargados.has(url)) return;
+    precargados.add(url);
+    fetch(url).catch(() => precargados.delete(url));
+  });
+}
+
 // Avanza solo despues de un tiempo de lectura; tocar el mapa lo pausa; Esc o la X lo terminan.
 function iniciarRecorridoKai({ map, consola, vistaGeneral, alMoverse, alLlegar, cambiarModo }) {
   const $ = (id) => document.getElementById(id);
@@ -1253,12 +1419,30 @@ function iniciarRecorridoKai({ map, consola, vistaGeneral, alMoverse, alLlegar, 
     const vista = parada.lugar
       ? { center: parada.lugar, zoom: parada.vista[0], pitch: parada.vista[1], bearing: parada.vista[2] }
       : vistaGeneral;
-    map.flyTo({ ...vista, duration: reducirMovimiento ? 0 : 5200, curve: 1.4, essential: true });
+    // en escritorio el panel tapa la derecha del mapa: el lugar se centra en lo que queda libre
+    const panel = window.matchMedia('(min-width: 1001px)').matches ? consola.querySelector('#centro-panel')?.offsetWidth + 24 || 0 : 0;
+    map.flyTo({ ...vista, padding: { top: 0, bottom: 0, left: 0, right: panel }, duration: reducirMovimiento ? 0 : 6000, curve: 1.4, essential: true });
     map.once('moveend', () => {
       if (id !== vueloId || !activo) return;
-      llego = true;
-      alLlegar();
-      if (!pausado) contar(tiempoLectura(parada));
+      // espera a que el lugar termine de cargar (maximo 5 s) antes de empezar a contar
+      paso.textContent = `Parada ${indice + 1} de ${total} · cargando el lugar…`;
+      let listo = false;
+      const empezarLectura = () => {
+        if (listo || id !== vueloId || !activo) return;
+        listo = true;
+        paso.textContent = `Parada ${indice + 1} de ${total}`;
+        llego = true;
+        alLlegar();
+        if (!pausado) contar(tiempoLectura(parada));
+        // mientras se lee, se adelanta la descarga del proximo lugar
+        const siguiente = kai.paradas[indice + 1];
+        if (siguiente?.lugar) precargarLugar(map, siguiente.lugar, siguiente.vista[0]);
+      };
+      if (map.areTilesLoaded?.()) empezarLectura();
+      else {
+        map.once('idle', empezarLectura);
+        window.setTimeout(empezarLectura, 5000);
+      }
     });
   };
 
@@ -1275,8 +1459,13 @@ function iniciarRecorridoKai({ map, consola, vistaGeneral, alMoverse, alLlegar, 
   document.addEventListener('fullscreenchange', ubicar);
   document.addEventListener('webkitfullscreenchange', ubicar);
 
+  // al acercarse al boton ya se adelanta la descarga de las dos primeras paradas
+  const precargarInicio = () => kai.paradas.slice(0, 2).forEach((p) => p.lugar && precargarLugar(map, p.lugar, p.vista[0]));
+  ['pointerenter', 'focus', 'touchstart'].forEach((evento) => empezar?.addEventListener(evento, precargarInicio, { once: true, passive: true }));
+
   const abrir = () => {
     activo = true;
+    precargarInicio();
     ubicar();
     caja.hidden = false;
     consola.classList.add('consola--kai');
@@ -1453,7 +1642,7 @@ function iniciarBuscador(alElegir) {
   if (!campo || !lista) return;
   const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const lugares = new Map();
-  [...kai.paradas, ...datos.recorridos].forEach((l) => {
+  kai.paradas.forEach((l) => {
     const nombre = l.titulo || l.nombre;
     if (l.lugar && l.vista && !lugares.has(nombre)) lugares.set(nombre, { tipo: 'local', nombre, lugar: l.lugar, vista: l.vista, detalle: l.texto || '' });
   });

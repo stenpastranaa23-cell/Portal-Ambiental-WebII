@@ -53,3 +53,12 @@ test('sugiere un caudal segun el tipo de cauce', () => {
   assert.equal(caudalSugerido({ clase: 'stream' }).valor, 1);
   assert.equal(caudalSugerido({ clase: 'river' }).valor, 15);
 });
+
+test('une los pedazos de cada rio para que quepa su nombre', async () => {
+  const { unirRios } = await import('../src/js/rio-osm.js');
+  const r = (name, coordinates) => ({ properties: { name }, geometry: { type: 'LineString', coordinates } });
+  const { features } = unirRios([r('A', [[0, 0], [1, 0]]), r('A', [[2, 0], [1, 0]]), r('A', [[2, 0], [3, 0]]), r('B', [[5, 5], [6, 6]]), r('', [[7, 7], [8, 8]])]);
+  assert.equal(features.length, 2);
+  assert.deepEqual(features[0].geometry.coordinates, [[0, 0], [1, 0], [2, 0], [3, 0]]);
+  assert.equal(features[1].properties.nombre, 'B');
+});

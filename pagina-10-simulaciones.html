@@ -10,7 +10,7 @@
     </div>
 
     <div class="consola" id="consola" data-sensor="{{aire.sensor}}">
-        <div class="consola__mapa" id="centro-mapa" role="region" aria-label="Mapa 3D de Tegucigalpa y la cuenca del río Choluteca"></div>
+        <div class="consola__mapa" id="centro-mapa" role="region" aria-label="Mapa 3D de Honduras y del mundo"></div>
         <!-- Leyenda del modo aire, al estilo de la barra de colores de PurpleAir -->
         <div class="aire-leyenda" aria-hidden="true">
             <p class="aire-leyenda__titulo">Índice de calidad del aire (ICA · EPA)</p>
@@ -18,7 +18,13 @@
                 <span style="--c:#3fbf5a" title="Buena"></span><span style="--c:#e3c51b" title="Moderada"></span><span style="--c:#ff8a1f" title="Dañina para grupos sensibles"></span><span style="--c:#e8423f" title="Dañina"></span><span style="--c:#9b4fb0" title="Muy dañina"></span><span style="--c:#8a1131" title="Peligrosa"></span>
             </div>
             <div class="aire-leyenda__numeros"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span><span>500</span></div>
-            <div class="aire-leyenda__tipos"><span class="aire-leyenda__sensor">Sensor (medido)</span><span class="aire-leyenda__modelo">Modelo (estimado)</span></div>
+        </div>
+        <!-- Leyenda de la vista satelital: espesor optico de aerosoles (NASA) -->
+        <div class="aire-leyenda aire-leyenda--nasa" aria-hidden="true">
+            <p class="aire-leyenda__titulo">Aerosoles en el aire (AOD · NASA)</p>
+            <div class="aire-leyenda__degradado"></div>
+            <div class="aire-leyenda__numeros"><span>0</span><span>0.25</span><span>0.5</span><span>0.75+</span></div>
+            <div class="aire-leyenda__numeros aire-leyenda__extremos"><span>Aire limpio</span><span>Humo o polvo denso</span></div>
         </div>
         <div class="consola__cargando" id="centro-cargando"><span></span>Cargando terreno 3D…</div>
 
@@ -107,19 +113,11 @@
                     {{/each}}
                 </div>
                 <dl class="panel__metricas">
-                    <div><dt>Ríos mapeados</dt><dd id="sig-rios">—</dd></div>
-                    <div><dt>Río Choluteca</dt><dd id="sig-km">—</dd></div>
+                    <div><dt>Ríos a la vista</dt><dd id="sig-rios">—</dd></div>
+                    <div><dt>Río más cercano</dt><dd id="sig-km" class="panel__dato-texto">—</dd></div>
                     <div><dt>Áreas protegidas</dt><dd id="sig-areas">—</dd></div>
                     <div><dt>Exageración vertical</dt><dd>1.6×</dd></div>
                 </dl>
-                <div class="recorridos">
-                    <p class="panel__subtitulo">Recorre el territorio</p>
-                    <div class="recorridos__lista">
-                        {{#each centro.recorridos}}
-                        <button class="recorridos__boton" type="button" data-recorrido="{{@index}}">{{nombre}}</button>
-                        {{/each}}
-                    </div>
-                </div>
                 <p class="panel__nota">Arrastra para moverte; con clic derecho (o dos dedos) inclinas y giras; Ctrl + rueda acerca. Calles, edificios y nombres: OpenStreetMap.</p>
             </div>
 
@@ -208,6 +206,20 @@
                     <h2 class="panel__titulo" id="aire-titulo">Calidad del aire</h2>
                     <span class="panel__estado" id="aire-estado"><span class="panel__luz"></span><span id="aire-estado-texto">Conectando…</span></span>
                 </header>
+                <div class="vistas-aire" role="radiogroup" aria-label="Qué mostrar en el mapa">
+                    <button type="button" role="radio" aria-checked="true" data-vista-aire="estacion">Estación del campus</button>
+                    <button type="button" role="radio" aria-checked="false" data-vista-aire="nasa">Satélite NASA</button>
+                </div>
+                <section class="nasa" aria-label="Vista satelital">
+                    <div class="nasa__dia">
+                        <button type="button" id="nasa-antes" aria-label="Día anterior">‹</button>
+                        <span><small>Imagen del satélite NOAA-20</small><strong id="nasa-fecha">--</strong></span>
+                        <button type="button" id="nasa-despues" aria-label="Día siguiente">›</button>
+                    </div>
+                    <p class="nasa__texto">Lo que ven hoy los satélites de la NASA sobre Honduras y Centroamérica: la foto real del día y, encima, el <strong>espesor óptico de aerosoles</strong> (AOD), cuánto humo, polvo y contaminación hay en toda la columna de aire. Amarillo es aire limpio; naranja y rojo, humo de quemas o polvo. Los huecos son nubes, donde el satélite no puede medir.</p>
+                    <p class="nasa__texto nasa__texto--nota">Un píxel mide unos 6 km: sirve para ver el país y la región. El aire que respiras en el campus lo mide la estación.</p>
+                    <p class="nasa__fuente">Datos: <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview / GIBS</a> · VIIRS Deep Blue AOD.</p>
+                </section>
                 <!-- Como en el mapa de PurpleAir: el mismo promedio para todos los puntos del mapa -->
                 <div class="promedios" role="radiogroup" aria-label="Promedio de tiempo de las lecturas" id="aire-promedios"></div>
                 <div class="medidor">
@@ -232,14 +244,14 @@
                     <div class="solo-sensor"><dt>Humedad</dt><dd id="aire-humedad">--</dd></div>
                     <div class="solo-sensor"><dt>Temperatura</dt><dd id="aire-temperatura">--</dd></div>
                     <div class="solo-sensor"><dt>Presión</dt><dd id="aire-presion">--</dd></div>
-                    <div class="solo-modelo"><dt>Fuente</dt><dd>Modelo CAMS</dd></div>
+                    <div class="viento"><dt>Viento en el campus <small>(modelo Open-Meteo)</small></dt><dd id="aire-viento">--</dd></div>
                 </dl>
                 <figure class="grafica">
                     <figcaption class="grafica__titulo" id="aire-barras-titulo">Promedios del sensor (ICA)</figcaption>
                     <div class="barras" id="aire-barras"></div>
                 </figure>
                 <ul class="consejos" id="aire-consejos"></ul>
-                <p class="panel__nota"><span id="aire-hora"></span> <a id="aire-fuente" href="{{aire.enlace}}" data-sensor-enlace="{{aire.enlace}}" data-modelo-enlace="{{aire.modelo.enlace}}" target="_blank" rel="noopener">Ver en PurpleAir →</a></p>
+                <p class="panel__nota"><span id="aire-hora"></span> <a id="aire-fuente" href="{{aire.enlace}}" target="_blank" rel="noopener">Ver en PurpleAir →</a></p>
             </div>
         </aside>
     </div>

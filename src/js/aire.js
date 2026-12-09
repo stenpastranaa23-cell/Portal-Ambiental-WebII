@@ -1,17 +1,13 @@
-// Modo "Calidad del aire" del centro de modelacion, al estilo del mapa de PurpleAir:
-// el sensor PurpleAir de la Facultad (medido, en vivo) y las ciudades de Honduras estimadas con
-// el modelo CAMS (Open-Meteo), cada punto con su ICA en un circulo de color. Se elige el
-// promedio de tiempo (ahora, 10 min ... 7 dias) y un punto para ver su detalle en el panel.
+// Modo "Calidad del aire" del centro de modelacion: el sensor PurpleAir del campus de la
+// UNICAH (medido, en vivo). Se elige el promedio de tiempo (ahora, 10 min ... 7 dias), como en
+// el mapa de PurpleAir, y se puede simular otro nivel.
 // PurpleAir no deja leer sus datos con fetch desde otro sitio (CORS), pero si con JSONP,
-// que es lo mismo que usa su widget oficial. Los puntos se anuncian con el evento
-// "aire:puntos" para que el mapa (centro.js) los dibuje; al tocar uno, el mapa avisa con
-// "aire:elegir". Sale sin hacer nada si no hay panel.
+// que es lo mismo que usa su widget oficial. La lectura se anuncia con el evento "aire:puntos"
+// para que el mapa (centro.js) la dibuje. Sale sin hacer nada si no hay panel.
 
 import { aire as datosAire } from '../data/simulaciones.js';
 
 const ACTUALIZAR_CADA = 2 * 60 * 1000;
-const ACTUALIZAR_MODELO_CADA = 30 * 60 * 1000; // el modelo cambia cada hora
-const OPEN_METEO = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const SENSOR = 'sensor';
 const SIN_CONEXION = 60 * 60; // segundos sin reportar para avisar que la estacion esta apagada
 const ICA_MAXIMO = 300; // el medidor y el simulador llegan hasta "Muy danina"
@@ -33,8 +29,7 @@ const CONSEJOS = [
   { tema: 'Ventanas', si: 'Abiertas', cuidado: 'Ventilar poco', no: 'Cerradas' },
 ];
 
-// Promedios que PurpleAir guarda en "Stats" (v = ahora ... v6 = una semana) y las horas que
-// abarcan, para sacar el mismo promedio de los datos horarios del modelo.
+// Promedios que PurpleAir guarda en "Stats" (v = ahora ... v6 = una semana).
 const PROMEDIOS = [
   ['v', 'Ahora', 0],
   ['v1', '10 min', 0],
@@ -47,24 +42,6 @@ const PROMEDIOS = [
 
 // Texto oscuro sobre los colores claros (verde, amarillo, naranja), blanco sobre los oscuros.
 export const textoSobre = (color) => (['#3fbf5a', '#e3c51b', '#ff8a1f'].includes(color) ? '#10210f' : '#ffffff');
-
-// Del JSON de Open-Meteo (una ciudad) saca el PM2.5 de cada promedio.
-export function promediosDelModelo(lugar) {
-  const { current, hourly } = lugar;
-  const ahora = Number(current?.pm2_5);
-  // ultima hora ya transcurrida
-  let fin = hourly.time.findLastIndex((t) => t <= current.time);
-  if (fin < 0) fin = hourly.time.length - 1;
-  const media = (horas) => {
-    const valores = hourly.pm2_5.slice(Math.max(0, fin - horas + 1), fin + 1).filter((v) => Number.isFinite(v));
-    return valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : null;
-  };
-  const pm = {};
-  PROMEDIOS.forEach(([clave, , horas]) => {
-    pm[clave] = horas === 0 ? (Number.isFinite(ahora) ? ahora : media(1)) : media(horas);
-  });
-  return pm;
-}
 
 export function categoriaPorIca(ica) {
   return CORTES.find((corte) => ica <= corte.rango[1]) || CORTES.at(-1);
@@ -166,16 +143,13 @@ export function iniciarAire() {
   const $ = (id) => document.getElementById(id);
   const simulador = $('aire-simulador');
   const botonReal = $('aire-real');
-  const fuente = $('aire-fuente');
   dibujarMedidor();
   let simulando = false;
   let promedioActual = 'v1'; // PurpleAir abre con el promedio de 10 min
   let elegido = SENSOR;
 
-  // Puntos del mapa: el sensor del campus y las ciudades del modelo.
-  // pm: PM2.5 por promedio ({ v, v1, ... v6 }); null mientras no hay lectura.
+  // El sensor del campus. pm: PM2.5 por promedio ({ v, v1, ... v6 }); null mientras no hay lectura.
   const puntos = new Map([[SENSOR, { id: SENSOR, nombre: 'UNICAH', lugarNombre: datosAire.lugar, tipo: 'sensor', lugar: [-87.247828, 14.054234], pm: null }]]);
-  datosAire.ciudades.forEach((c, i) => puntos.set(`ciudad-${i}`, { id: `ciudad-${i}`, nombre: c.nombre, tipo: 'modelo', lugar: c.lugar, pm: null }));
 
   const icaDe = (punto, clave = promedioActual) => {
     const pm = punto.pm?.[clave];
@@ -222,25 +196,15 @@ export function iniciarAire() {
     }).join('');
   };
 
-  // Panel con el punto elegido
+  // Panel con la lectura del sensor
   const pintarPanel = () => {
     const punto = puntos.get(elegido);
-    const esSensor = punto.tipo === 'sensor';
-    consola.dataset.aireTipo = punto.tipo;
-    $('aire-titulo').textContent = esSensor ? 'Calidad del aire' : punto.nombre;
-    $('aire-barras-titulo').textContent = esSensor ? 'Promedios del sensor (ICA)' : 'Promedios del modelo (ICA)';
-    fuente.href = esSensor ? fuente.dataset.sensorEnlace : fuente.dataset.modeloEnlace;
-    fuente.textContent = esSensor ? 'Ver en PurpleAir →' : 'Sobre el modelo →';
-    if (!esSensor) {
-      $('aire-estacion').textContent = 'Estimación del modelo · Honduras';
-      $('aire-estado-texto').textContent = 'Modelo CAMS';
-      $('aire-hora').textContent = `${datosAire.modelo.nombre}: aire estimado en una celda de unos 10 km, no es una medición.`;
-    } else if (punto.estado) {
+    if (punto.estado) {
       $('aire-estacion').textContent = punto.estado.etiqueta;
       $('aire-estado-texto').textContent = punto.estado.texto;
       $('aire-hora').textContent = punto.estado.hora;
     }
-    consola.classList.toggle('consola--aire-sin-conexion', esSensor && Boolean(punto.estado?.desconectada));
+    consola.classList.toggle('consola--aire-sin-conexion', Boolean(punto.estado?.desconectada));
     const lectura = icaDe(punto);
     $('aire-pm').textContent = lectura ? `${lectura.pm.toFixed(1)} µg/m³` : '--';
     pintarBarras(punto);
@@ -250,7 +214,7 @@ export function iniciarAire() {
         simulador.value = lectura.ica;
       } else {
         $('aire-indice').textContent = '--';
-        $('aire-categoria').textContent = esSensor ? 'Leyendo la estación…' : 'Leyendo el modelo…';
+        $('aire-categoria').textContent = 'Leyendo la estación…';
       }
     }
   };
@@ -266,6 +230,7 @@ export function iniciarAire() {
         tipo: p.tipo,
         lugar: p.lugar,
         elegido: p.id === elegido,
+        vigente: Boolean(p.estado) && !p.estado.desconectada,
         ica: lectura?.ica ?? null,
         categoria: lectura?.nombre ?? '',
         color: lectura?.color ?? '#64748b',
@@ -279,14 +244,6 @@ export function iniciarAire() {
     pintarPanel();
     avisarMapa();
   };
-
-  document.addEventListener('aire:elegir', (e) => {
-    if (!puntos.has(e.detail)) return;
-    elegido = e.detail;
-    simulando = false;
-    botonReal.hidden = true;
-    pintarTodo();
-  });
 
   // --- sensor PurpleAir ---
   const pintarSensor = (datos) => {
@@ -321,31 +278,6 @@ export function iniciarAire() {
         pintarTodo();
       });
 
-  // --- modelo de las ciudades (una sola consulta para todas) ---
-  const leerModelo = async () => {
-    const ciudades = [...puntos.values()].filter((p) => p.tipo === 'modelo');
-    const parametros = new URLSearchParams({
-      latitude: ciudades.map((c) => c.lugar[1].toFixed(3)).join(','),
-      longitude: ciudades.map((c) => c.lugar[0].toFixed(3)).join(','),
-      current: 'pm2_5',
-      hourly: 'pm2_5',
-      past_days: '7',
-      forecast_days: '1',
-      timezone: 'America/Tegucigalpa',
-    });
-    try {
-      const respuesta = await fetch(`${OPEN_METEO}?${parametros}`);
-      if (!respuesta.ok) throw new Error(respuesta.status);
-      const datos = await respuesta.json();
-      (Array.isArray(datos) ? datos : [datos]).forEach((lugar, i) => {
-        if (ciudades[i]) ciudades[i].pm = promediosDelModelo(lugar);
-      });
-      pintarTodo();
-    } catch {
-      // sin el modelo el mapa sigue con el sensor; los circulos quedan grises
-    }
-  };
-
   // Simulador: mueve el medidor y el punto elegido sin tocar el dato real.
   simulador.addEventListener('input', () => {
     simulando = true;
@@ -365,7 +297,5 @@ export function iniciarAire() {
   // el mapa puede cargar despues: cuando este listo pide los puntos otra vez
   document.addEventListener('aire:pedir', avisarMapa);
   leerSensor();
-  leerModelo();
   window.setInterval(leerSensor, ACTUALIZAR_CADA);
-  window.setInterval(leerModelo, ACTUALIZAR_MODELO_CADA);
 }

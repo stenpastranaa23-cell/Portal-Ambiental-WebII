@@ -5,7 +5,7 @@ export const pagina = {
   etiqueta: 'LABORATORIO VIRTUAL',
   titulo: 'Simulaciones ambientales',
   texto:
-    'Herramientas con las que trabaja un ingeniero ambiental: un mapa 3D real de Tegucigalpa, un modelo de derrame en el río Choluteca y la estación de calidad del aire del campus.',
+    'Herramientas con las que trabaja un ingeniero ambiental: un mapa 3D real de Honduras y del mundo, un modelo de derrame para cualquier río y la calidad del aire del país, con la estación del campus.',
 };
 
 // Centro de modelacion ambiental: mapa 3D real (terreno + satelite) de Tegucigalpa con
@@ -15,7 +15,7 @@ export const centro = {
   etiqueta: 'CENTRO DE MODELACIÓN AMBIENTAL',
   titulo: 'Modelamos el territorio',
   texto:
-    'Así trabaja un ingeniero ambiental: con mapas, datos y modelos. Explora la cuenca de Tegucigalpa en 3D, simula un derrame en el río Choluteca y consulta el aire del campus.',
+    'Así trabaja un ingeniero ambiental: con mapas, datos y modelos. Viaja con Kai por Honduras en 3D, simula un derrame en cualquier río y consulta el aire del país.',
   centro: [-87.205, 14.075],
   modos: [
     { clave: 'sig', nombre: 'Capas SIG' },
@@ -30,17 +30,6 @@ export const centro = {
     { clave: 'nombres', nombre: 'Nombres de lugares', color: '#ffffff', activa: true },
     { clave: 'rios', nombre: 'Red de ríos', color: '#7dd3fc', activa: true },
     { clave: 'areas', nombre: 'Áreas protegidas', color: '#8bc34a', activa: true },
-  ],
-  // Lugares para recorrer en el modo SIG (coordenadas de OpenStreetMap).
-  // vista: zoom, inclinacion y giro de la camara al llegar.
-  recorridos: [
-    { nombre: 'Río Choluteca', tipo: 'vuelo' },
-    { nombre: 'Centro histórico', lugar: [-87.2042, 14.1055], vista: [16.2, 62, 20] },
-    { nombre: 'Campus UNICAH', lugar: [-87.2478, 14.0542], vista: [16, 64, -30] },
-    { nombre: 'Represa Los Laureles', lugar: [-87.2407, 14.0677], vista: [14.6, 60, 120] },
-    { nombre: 'Represa La Concepción', lugar: [-87.2629, 13.9888], vista: [14.2, 62, -60] },
-    { nombre: 'Cerro El Picacho', lugar: [-87.1978, 14.1187], vista: [15, 66, 200] },
-    { nombre: 'Parque Nacional La Tigra', lugar: [-87.12, 14.2117], vista: [12.8, 68, 160] },
   ],
   // Derrame instantaneo en el Choluteca frente al centro de Tegucigalpa.
   // masa: kg vertidos; k: decaimiento (1/dia); norma: limite de referencia en mg/L.
@@ -63,38 +52,6 @@ export const aire = {
   texto:
     'La Facultad mide el aire del campus con su propia estación. Los datos son abiertos y se actualizan solos.',
   sensor: 269846,
-  // Mapa al estilo PurpleAir: ademas del sensor del campus (dato medido), el aire estimado en
-  // las ciudades de Honduras con el modelo CAMS de Copernicus (servicio gratuito Open-Meteo,
-  // celdas de unos 10 km). Es una estimacion, no una medicion: el mapa lo marca distinto.
-  modelo: {
-    nombre: 'Modelo CAMS (Copernicus) vía Open-Meteo',
-    enlace: 'https://open-meteo.com/en/docs/air-quality-api',
-  },
-  // lugar: [lon, lat]
-  ciudades: [
-    // (Tegucigalpa no va: ahi esta el sensor del campus, que si mide)
-    { nombre: 'San Pedro Sula', lugar: [-88.0250, 15.5042] },
-    { nombre: 'La Ceiba', lugar: [-86.7822, 15.7597] },
-    { nombre: 'Choluteca', lugar: [-87.1917, 13.3007] },
-    { nombre: 'Comayagua', lugar: [-87.6375, 14.4514] },
-    { nombre: 'El Progreso', lugar: [-87.8000, 15.4000] },
-    { nombre: 'Danlí', lugar: [-86.5786, 14.0306] },
-    { nombre: 'Juticalpa', lugar: [-86.2192, 14.6664] },
-    { nombre: 'Catacamas', lugar: [-85.8994, 14.8481] },
-    { nombre: 'Santa Rosa de Copán', lugar: [-88.7794, 14.7667] },
-    { nombre: 'Siguatepeque', lugar: [-87.8333, 14.6000] },
-    { nombre: 'Puerto Cortés', lugar: [-87.9411, 15.8481] },
-    { nombre: 'Tela', lugar: [-87.4553, 15.7739] },
-    { nombre: 'Trujillo', lugar: [-85.9572, 15.9150] },
-    { nombre: 'Roatán', lugar: [-86.5167, 16.3167] },
-    { nombre: 'La Esperanza', lugar: [-88.1767, 14.3111] },
-    { nombre: 'Gracias', lugar: [-88.5822, 14.5878] },
-    { nombre: 'Nacaome', lugar: [-87.4917, 13.5306] },
-    { nombre: 'Olanchito', lugar: [-86.5747, 15.4817] },
-    { nombre: 'Yoro', lugar: [-87.1333, 15.1333] },
-    { nombre: 'Ocotepeque', lugar: [-89.1828, 14.4361] },
-    { nombre: 'Puerto Lempira', lugar: [-83.7833, 15.2667] },
-  ],
   enlace:
     'https://map.purpleair.com/air-quality-standards-us-epa-aqi?opt=%2F1%2Flp%2Fa10%2Fp604800%2FcC0&select=269846#16/14.054234/-87.247828',
 };
@@ -102,36 +59,19 @@ export const aire = {
 // Recorrido guiado del modo SIG: Kai (la tortuga de Inicio) vuela por la cuenca y cuenta un
 // dato en cada parada. El codigo esta en src/js/centro.js (iniciarRecorridoKai).
 // lugar: [lon, lat] (sin lugar = vista general); vista: zoom, inclinacion y giro de la camara.
+// Con zoom bajo (vistas de una region) la inclinacion va baja: si no, la camara ve hasta el
+// horizonte y el mapa tiene que cargar muchisimo terreno.
 // Cada dato lleva su fuente; si cambias un dato, cambia tambien la fuente.
 export const kai = {
   nombre: 'Kai',
   imagen: 'img/Inicio/guia-tortuga.webp',
-  invitacion: 'Vuela conmigo por la cuenca de Tegucigalpa: te muestro 8 lugares y lo que un ingeniero ambiental ve en cada uno.',
+  invitacion: 'Viaja conmigo por Honduras: te muestro 10 lugares clave para la ingeniería ambiental, del bosque nublado al arrecife.',
   paradas: [
     {
-      titulo: '¡Bienvenido a Tegucigalpa!',
-      texto: 'Soy Kai y seré tu guía. Lo que ves es la ciudad en 3D, con imagen de satélite, relieve, ríos y calles. Fíjate: la capital está en un valle rodeado de montañas, y eso cambia cómo se mueven el agua y el aire.',
-    },
-    {
-      titulo: 'Centro histórico',
-      texto: 'Aquí empezó la ciudad. La Catedral de San Miguel Arcángel se inauguró en 1782 y es Monumento Nacional desde 1967.',
-      lugar: [-87.2042, 14.1055],
-      vista: [16.2, 62, 20],
-      fuente: { nombre: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/Tegucigalpa_Cathedral' },
-    },
-    {
-      titulo: 'Río Choluteca',
-      texto: 'El Choluteca se forma en Tegucigalpa, donde se unen los ríos Guacerique y Grande, y viaja hasta el golfo de Fonseca, en el Pacífico. En 1998 el huracán Mitch lo desbordó y destruyó barrios enteros: por eso se estudian sus crecidas.',
-      lugar: [-87.2058, 14.1006],
-      vista: [15.2, 64, 150],
-      fuente: { nombre: 'USGS', enlace: 'https://pubs.usgs.gov/of/2002/ofr02261/pdf/OFR02261.pdf' },
-    },
-    {
-      titulo: 'Cerro El Picacho',
-      texto: 'A unos 6 km del centro está el Parque Naciones Unidas El Picacho, un pulmón verde de la ciudad. Su Cristo, de unos 30 metros, se inauguró en 1998.',
-      lugar: [-87.1978, 14.1187],
-      vista: [15, 66, 200],
-      fuente: { nombre: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/Christ_at_El_Picacho' },
+      titulo: '¡Bienvenido a Honduras!',
+      texto: 'Soy Kai y seré tu guía. Vamos a recorrer el país en 3D: montañas que fabrican agua, un lago en peligro, el valle que se inunda, el arrecife y la selva. En cada lugar hay un problema real que resuelve un ingeniero ambiental.',
+      lugar: [-86.6, 14.85],
+      vista: [6.9, 0, 0],
     },
     {
       titulo: 'Parque Nacional La Tigra',
@@ -141,22 +81,57 @@ export const kai = {
       fuente: { nombre: 'Wikipedia', enlace: 'https://es.wikipedia.org/wiki/Parque_nacional_La_Tigra' },
     },
     {
-      titulo: 'Represa Los Laureles',
-      texto: 'Es una de las dos grandes represas que dan agua a la capital. En época seca se pasa agua de aquí a La Concepción por una conducción de unos 10 km.',
-      lugar: [-87.2407, 14.0677],
-      vista: [14.6, 60, 120],
-      fuente: { nombre: 'El Heraldo', enlace: 'https://www.elheraldo.hn/tegucigalpa/pruebas-trasvase-agua-represas-laureles-concepcion-HE32274056' },
+      titulo: 'Lago de Yojoa',
+      texto: 'Es el lago natural de agua dulce más grande del país, de unos 80 km², y sitio Ramsar desde 2005. Lo contaminan las jaulas industriales de tilapia, la agricultura y la deforestación; en 2023 el gobierno suspendió las licencias de la acuicultura industrial a gran escala.',
+      lugar: [-87.985, 14.86],
+      vista: [11.4, 50, -20],
+      fuente: { nombre: 'AFP / Excélsior', enlace: 'https://www.excelsior.com.mx/global/honduras-lanza-plan-de-rescate-de-su-unico-lago-de-agua-dulce/1589660' },
     },
     {
-      titulo: 'Represa La Concepción',
-      texto: 'Se terminó en 1992 pensada para unas 500 000 personas; hoy abastece a más de 1.1 millones. Cuidar su cuenca es un trabajo de ingeniería ambiental.',
-      lugar: [-87.2629, 13.9888],
-      vista: [14.2, 62, -60],
-      fuente: { nombre: 'El Heraldo', enlace: 'https://www.elheraldo.hn/tegucigalpa/represa-la-concepcion-insuficiente-disenada-500-mil-personas-hoy-abastece-millon-JJ30931008' },
+      titulo: 'Represa El Cajón',
+      texto: 'La central hidroeléctrica Francisco Morazán empezó a operar en 1985 y puede generar 300 megavatios. Además de dar energía, su embalse retiene las crecidas que bajarían hacia el Valle de Sula.',
+      lugar: [-87.744, 15.03],
+      vista: [13, 66, 40],
+      fuente: { nombre: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/El_Caj%C3%B3n_Dam_(Honduras)' },
+    },
+    {
+      titulo: 'Valle de Sula',
+      texto: 'En noviembre de 2020 las tormentas Eta e Iota desbordaron los ríos Ulúa y Chamelecón: se inundaron La Lima, Villanueva, Choloma y El Progreso, y hasta el aeropuerto quedó bajo el agua. Prevenir inundaciones es trabajo de ingeniería.',
+      lugar: [-87.92, 15.43],
+      vista: [10.6, 45, 10],
+      fuente: { nombre: 'La Prensa', enlace: 'https://www.laprensa.hn/honduras/1423510-410/inundaciones-valle-sula-cinco-rios-crecidas-iota-lluvias-honduras' },
+    },
+    {
+      titulo: 'Arrecife Mesoamericano',
+      texto: 'Frente a las Islas de la Bahía pasa el segundo sistema de arrecifes más grande del mundo, de casi 1000 km desde México hasta Honduras. Las aguas residuales y el calentamiento del mar lo ponen en riesgo.',
+      lugar: [-86.55, 16.33],
+      vista: [10.8, 45, -30],
+      fuente: { nombre: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/Mesoamerican_Barrier_Reef_System' },
+    },
+    {
+      titulo: 'Reserva del Río Plátano',
+      texto: 'Es Patrimonio de la Humanidad desde 1982 y protege unas 500 000 hectáreas de selva en La Mosquitia. Desde 2011 está en la lista de patrimonio en peligro por la tala ilegal, la invasión de tierras y el narcotráfico.',
+      lugar: [-85.0, 15.65],
+      vista: [9.6, 40, 20],
+      fuente: { nombre: 'UNESCO', enlace: 'https://whc.unesco.org/en/list/196' },
+    },
+    {
+      titulo: 'Montaña de Celaque',
+      texto: 'Aquí está el Cerro Las Minas, el punto más alto de Honduras, a unos 2850 metros. El parque se creó en 1987 y su bosque nublado es fuente de agua para las comunidades de alrededor.',
+      lugar: [-88.667, 14.533],
+      vista: [12.4, 62, 60],
+      fuente: { nombre: 'Wikipedia', enlace: 'https://en.wikipedia.org/wiki/Celaque_National_Park' },
+    },
+    {
+      titulo: 'Golfo de Fonseca',
+      texto: 'Sus manglares, lagunas y esteros forman el Sistema de Humedales de la Zona Sur, sitio Ramsar desde 1999. La tala de mangle para hacer camaroneras es una de sus mayores amenazas.',
+      lugar: [-87.45, 13.2],
+      vista: [9.8, 40, -10],
+      fuente: { nombre: 'Ramsar', enlace: 'https://rsis.ramsar.org/ris/1000' },
     },
     {
       titulo: 'Campus UNICAH',
-      texto: '¡Llegamos a casa! Aquí estudias Ingeniería Ambiental y aquí está la estación de calidad del aire de la Facultad. ¿Qué quieres explorar ahora?',
+      texto: '¡Llegamos a casa! Aquí estudias Ingeniería Ambiental para cuidar todo lo que acabamos de ver. ¿Qué quieres explorar ahora?',
       lugar: [-87.2478, 14.0542],
       vista: [16, 64, -30],
       final: true,

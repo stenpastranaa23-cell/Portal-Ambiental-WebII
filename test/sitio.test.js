@@ -96,17 +96,8 @@ test('cada parada del recorrido de Kai tiene texto, y lugar y fuente cuando cuen
   assert.ok(kai.paradas.at(-1).final, 'la ultima parada debe ser la final');
 });
 
-test('promedios del modelo de aire: ahora, 1 h, 6 h y 24 h desde los datos horarios', async () => {
-  const { promediosDelModelo, textoSobre } = await import('../src/js/aire.js');
-  const horas = Array.from({ length: 48 }, (_, i) => `2026-12-08T${String(i % 24).padStart(2, '0')}:00`);
-  // 24 horas de ayer con 20 µg/m³ y 24 de hoy con 10; "ahora" es la hora 05 de hoy (indice 29)
-  const pm = horas.map((_, i) => (i < 24 ? 20 : 10));
-  const lugar = { current: { time: '2026-12-09T05:00', pm2_5: 8 }, hourly: { time: horas.map((t, i) => (i < 24 ? t.replace('12-08', '12-08') : t.replace('12-08', '12-09'))), pm2_5: pm } };
-  const r = promediosDelModelo(lugar);
-  assert.equal(r.v, 8);
-  assert.equal(r.v3, 10);
-  assert.equal(r.v4, 10);
-  assert.equal(r.v5, (18 * 20 + 6 * 10) / 24);
+test('texto legible sobre cada color del ICA', async () => {
+  const { textoSobre } = await import('../src/js/aire.js');
   assert.equal(textoSobre('#e3c51b'), '#10210f');
   assert.equal(textoSobre('#9b4fb0'), '#ffffff');
 });

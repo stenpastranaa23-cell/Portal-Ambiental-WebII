@@ -139,7 +139,7 @@ export const laboratorio = {
   etiqueta: 'LABORATORIO VIRTUAL',
   titulo: 'Simulaciones',
   texto:
-    'Simulaciones interactivas para aprender ingeniería ambiental en Tegucigalpa: recorre la ciudad en 3D, simula un derrame en el río Choluteca y conoce cómo se mide la calidad del aire.',
+    'Simulaciones interactivas para aprender ingeniería ambiental: viaja por Honduras en 3D, simula un derrame en cualquier río y conoce cómo se mide la calidad del aire.',
   href: 'pagina-10-simulaciones.html',
   boton: 'Abrir el laboratorio',
   // Cada tarjeta abre la pagina Simulaciones en esa herramienta (?modo=...).

@@ -187,3 +187,45 @@ export function caudalSugerido({ clase }) {
   if (clase === 'canal') return { valor: 5, minimo: 0.5, maximo: 40 };
   return { valor: 15, minimo: 0.5, maximo: 1000 }; // un rio grande como el Ulua pasa de 500 m³/s
 }
+
+// ---------- nombres de rios ----------
+// Une los pedazos de cada rio (mismo nombre, extremos que se tocan) en lineas largas para que
+// el nombre quepa a lo largo del cauce. Los extremos se comparan redondeados (unos 10 m).
+export function unirRios(rasgos) {
+  const clave = ([lon, lat]) => `${lon.toFixed(4)},${lat.toFixed(4)}`;
+  const porNombre = new Map();
+  rasgos.forEach((r) => {
+    const nombre = r.properties['name:es'] || r.properties.name;
+    if (!nombre) return;
+    const { type, coordinates } = r.geometry;
+    const lineas = type === 'LineString' ? [coordinates] : type === 'MultiLineString' ? coordinates : [];
+    if (!porNombre.has(nombre)) porNombre.set(nombre, []);
+    lineas.forEach((l) => l.length > 1 && porNombre.get(nombre).push(l));
+  });
+  const salida = [];
+  porNombre.forEach((pedazos, nombre) => {
+    const libres = new Set(pedazos.map((_, i) => i));
+    const extremos = new Map(); // punta -> indices de pedazos que empiezan o terminan ahi
+    pedazos.forEach((l, i) => [l[0], l.at(-1)].forEach((p) => {
+      const k = clave(p);
+      if (!extremos.has(k)) extremos.set(k, []);
+      extremos.get(k).push(i);
+    }));
+    const tomar = (punta) => {
+      const i = (extremos.get(clave(punta)) || []).find((j) => libres.has(j));
+      if (i === undefined) return null;
+      libres.delete(i);
+      const l = pedazos[i];
+      return clave(l[0]) === clave(punta) ? l : [...l].reverse();
+    };
+    while (libres.size) {
+      const inicio = libres.values().next().value;
+      libres.delete(inicio);
+      let cadena = [...pedazos[inicio]];
+      for (let siguiente = tomar(cadena.at(-1)); siguiente; siguiente = tomar(cadena.at(-1))) cadena = cadena.concat(siguiente.slice(1));
+      for (let previo = tomar(cadena[0]); previo; previo = tomar(cadena[0])) cadena = [...previo].reverse().concat(cadena.slice(1));
+      salida.push({ type: 'Feature', properties: { nombre }, geometry: { type: 'LineString', coordinates: cadena } });
+    }
+  });
+  return { type: 'FeatureCollection', features: salida };
+}
