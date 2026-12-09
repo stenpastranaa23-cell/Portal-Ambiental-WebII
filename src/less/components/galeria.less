@@ -1,0 +1,96 @@
+.galeria {
+  min-height: 70vh;
+  padding: 130px 40px 80px;
+  background: @verde-oscuro;
+  color: @blanco;
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    text-align: center;
+    color: @dorado;
+  }
+
+  &__intro {
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  &__lista {
+    max-width: 1200px;
+    margin: 0 auto;
+    columns: 3 280px;
+    column-gap: 16px;
+  }
+
+  &__item {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: @verde-medio;
+  }
+
+  &__enlace {
+    display: block;
+
+    &:focus-visible {
+      outline: 3px solid @resaltado;
+      outline-offset: -3px;
+    }
+  }
+
+  &__foto {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__pie {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: @movil) {
+  .galeria {
+    padding: 100px 16px 48px;
+  }
+}
+
+.visor {
+  margin: auto;
+  max-width: 92vw;
+  max-height: 92vh;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.85);
+  }
+
+  &__foto {
+    display: block;
+    max-width: 92vw;
+    max-height: 90vh;
+  }
+
+  &__cerrar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: @verde-oscuro;
+    color: @blanco;
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+}
+

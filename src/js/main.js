@@ -3,6 +3,8 @@
 
 import { iniciarCarga } from './loader.js';
 import { iniciarMenu } from './menu.js';
+import { iniciarGaleria } from './galeria.js';
 
 iniciarCarga();
 iniciarMenu();
+iniciarGaleria();

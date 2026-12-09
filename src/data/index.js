@@ -1,4 +1,5 @@
 import { sitio, menu, redes } from './site.js';
+import { galeria } from './galeria.js';
 
 // Vite llama a esta funcion por cada pagina (pagePath: "/index.html").
 // Devuelve lo que las plantillas Handlebars pueden usar.
@@ -8,6 +9,7 @@ const getPageContext = (pagePath) => {
   return {
     sitio,
     redes,
+    galeria,
     menu: menu.map((grupo) => ({
       ...grupo,
       enlaces: grupo.enlaces.map((enlace) => ({
@@ -19,3 +21,4 @@ const getPageContext = (pagePath) => {
 };
 
 export default getPageContext;
+
