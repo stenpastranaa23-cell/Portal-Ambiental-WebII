@@ -1,8 +1,10 @@
 // Noticias ambientales (pagina-06-blog.html + js/noticias.js).
+// La noticia destacada va de orilla a orilla: su foto de fondo a todo el ancho y el texto en un panel
+// de vidrio esmerilado (glassmorphism) encima, a la derecha.
 // Como la referencia: imagen grande a la izquierda con flechas, linea y numero; titular y resumen a
 // la derecha; y un carrusel de las siguientes noticias montado sobre el borde de la imagen.
 
-@noticia-alto: 600px;
+@noticia-alto: 620px;
 
 .noticias {
   .seccion-blog();
@@ -43,7 +45,16 @@
     }
   }
 
+  // De orilla a orilla de la pantalla, aunque la seccion tenga su columna centrada.
+  &__visor {
+    max-width: none;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
   &__aviso {
+    max-width: 1120px;
+    margin: 0 auto;
     padding: 40px 20px;
     border-radius: 20px;
     background: @blanco;
@@ -68,16 +79,15 @@
 .destacada {
   position: relative;
   display: grid;
-  grid-template-columns: 48% 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 560px);
   height: @noticia-alto;
   overflow: hidden;
-  border-radius: 24px;
-  background: @blanco;
-  box-shadow: 0 24px 60px fade(@verde-oscuro, 16%);
+  background: @verde-oscuro;
 
-  // ---- lado de la imagen ----
+  // ---- la foto, de fondo a todo el ancho ----
   &__lado {
-    position: relative;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     color: @blanco;
 
@@ -85,7 +95,9 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, fade(#000, 35%) 0%, fade(#000, 0%) 30%, fade(#000, 0%) 60%, fade(#000, 60%) 100%);
+      background:
+        linear-gradient(180deg, fade(#000, 35%) 0%, fade(#000, 0%) 28%, fade(#000, 0%) 62%, fade(#000, 60%) 100%),
+        linear-gradient(90deg, fade(#000, 0%) 55%, fade(#000, 25%) 100%);
       pointer-events: none;
     }
   }
@@ -106,20 +118,21 @@
   &__fuente {
     position: absolute;
     z-index: 1;
-    top: 20px;
-    left: 22px;
+    top: 26px;
+    left: max(28px, calc(50vw - 560px));
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
 
+  // Controles abajo a la izquierda, alineados con la columna del contenido.
   &__controles {
     position: absolute;
     z-index: 1;
-    left: 22px;
-    right: 22px;
-    bottom: 22px;
+    left: max(28px, calc(50vw - 560px));
+    width: min(30%, 400px);
+    bottom: 28px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -172,12 +185,22 @@
   }
 
   // ---- lado del texto ----
+  // Panel de vidrio esmerilado sobre la foto.
   &__texto {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    padding: 36px clamp(22px, 3vw, 44px) 236px; // abajo queda el carrusel
+    margin: 28px max(28px, calc(50vw - 560px)) 28px 0;
+    padding: 30px clamp(22px, 2.6vw, 36px) 212px; // abajo queda el carrusel
+    border: 1px solid fade(@blanco, 55%);
+    border-radius: 24px;
+    background: fade(@blanco, 52%);
+    box-shadow: 0 24px 60px fade(#000, 22%), inset 0 1px 0 fade(@blanco, 70%);
+    backdrop-filter: blur(24px) saturate(160%);
     animation: noticia-entra 0.6s ease both;
   }
 
@@ -257,12 +280,13 @@
   }
 
   // ---- carrusel montado sobre el borde de la imagen ----
+  // Carrusel montado entre la foto y el panel de vidrio.
   &__carrusel {
     position: absolute;
     z-index: 2;
-    left: 36%;
+    left: 42%;
     right: 0;
-    bottom: 28px;
+    bottom: 30px;
     display: flex;
     gap: 14px;
     margin: 0;
@@ -375,22 +399,34 @@
 }
 
 // Tableta y celular: imagen arriba, texto debajo y el carrusel en una fila que se desliza.
+// Tableta y celular: la foto sigue de fondo; arriba se ve la foto con sus controles, debajo el panel
+// de vidrio y al final el carrusel en una fila que se desliza.
 @media (max-width: 900px) {
   .destacada {
-    grid-template-columns: 1fr;
+    display: block;
     height: auto;
+    padding-top: min(62vw, 420px);
 
-    &__lado {
-      aspect-ratio: 16 / 10;
+    &__fuente {
+      left: 20px;
+    }
+
+    &__controles {
+      left: 20px;
+      right: 20px;
+      width: auto;
+      top: calc(min(62vw, 420px) - 64px);
+      bottom: auto;
     }
 
     &__texto {
-      padding: 22px 20px 12px;
+      margin: 0 14px;
+      padding: 22px 20px;
     }
 
     &__carrusel {
       position: static;
-      padding: 8px 20px 20px;
+      padding: 16px 20px 22px;
     }
   }
 
