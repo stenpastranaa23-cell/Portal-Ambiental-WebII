@@ -1,5 +1,17 @@
 {{#> Layout titulo="Vida Estudiantil"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Vida Estudiantil</h1>
+<section class="vida-hero">
+    <h1 class="vida-hero__titulo">Vida Estudiantil</h1>
+    <p class="vida-hero__texto">De la teoría a la práctica.</p>
+</section>
+
+<section class="vida-tarjetas">
+    {{#each vidaEstudiantil.tarjetas}}
+    {{> TarjetaVida}}
+    {{/each}}
+</section>
+
+<section class="vida-semana">
+    <h2 class="vida-semana__titulo">Semana de Ingeniería Ambiental</h2>
+    <p class="vida-semana__texto">[falta el dato]</p>
 </section>
 {{/Layout}}
