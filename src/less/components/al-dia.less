@@ -1,0 +1,148 @@
+// Seccion "Mantente al dia" con las publicaciones de Instagram (pagina-06-blog.html + js/instagram.js)
+
+.al-dia {
+  .seccion-blog();
+  background: @fondo-alterno;
+
+  &__titulo {
+    .titulo-seccion();
+  }
+
+  &__texto {
+    .texto-seccion();
+  }
+
+  &__publicaciones {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__fila {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  &__boton {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: @verde-oscuro;
+    font-weight: 700;
+    color: @blanco;
+    text-decoration: none;
+    .foco-visible();
+
+    &:hover {
+      background: @verde-medio;
+    }
+  }
+}
+
+.publicacion {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  .tarjeta();
+  color: @texto-oscuro;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  .foco-visible();
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: @sombra-fuerte;
+  }
+
+  &__imagen {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    background: @tarjeta-borde;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &--sin-imagen img {
+      display: none;
+    }
+  }
+
+  &__video {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    .pastilla();
+    background: fade(@verde-oscuro, 80%);
+    color: @blanco;
+  }
+
+  &__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+  }
+
+  &__etiqueta {
+    .pastilla();
+    align-self: flex-start;
+    background: @dorado;
+    color: @blanco;
+  }
+
+  &__fecha {
+    font-size: 0.8rem;
+    color: @texto-suave;
+  }
+
+  &__texto {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    line-height: 1.45;
+  }
+
+  &__ir {
+    font-weight: 700;
+    color: @verde-medio;
+  }
+
+  // La destacada es mas grande y muestra mas texto.
+  &--destacada &__cuerpo {
+    padding: 20px;
+  }
+
+  &--destacada &__texto {
+    -webkit-line-clamp: 5;
+    font-size: 1.05rem;
+  }
+
+  // Sin publicaciones: una invitacion a seguir la cuenta.
+  &--perfil {
+    grid-column: 1 / -1;
+    gap: 10px;
+    padding: 32px;
+    background: linear-gradient(135deg, @verde-oscuro 0%, @verde-medio 100%);
+    color: @blanco;
+
+    .publicacion__texto {
+      font-size: 1.2rem;
+    }
+
+    .publicacion__ir {
+      color: @resaltado;
+    }
+  }
+}
