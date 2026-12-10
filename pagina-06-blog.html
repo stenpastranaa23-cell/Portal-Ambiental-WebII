@@ -3,6 +3,11 @@
 <section class="lab-portada" aria-labelledby="lab-titulo">
     <div class="lab-portada__escena">
         <div class="lab-portada__imagen" aria-hidden="true">
+            {{#each fotosPortada}}
+            <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1280.webp"
+                 srcset="img/blog/portada/{{this}}-640.webp 640w, img/blog/portada/{{this}}-1280.webp 1280w"
+                 sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
+            {{/each}}
         </div>
 
         <div class="lab-portada__contenido">

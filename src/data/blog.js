@@ -5,6 +5,10 @@
 import { GRUPOS } from '../js/oportunidades-logica.js';
 import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 
+// Fotos reales de giras y actividades de la carrera que pasan en el fondo de la portada.
+// Se preparan con "npm run fotos" (recorte, color de los videos y WebP en 1280 y 640 px).
+export const fotosPortada = ['bosque', 'planta-agua', 'zoologia', 'laguna'];
+
 // Portada: las ultimas publicaciones de Instagram, insertadas con el codigo oficial de Instagram
 // (blockquote + embed.js). La mas reciente primero. No se actualizan solas: al publicar algo nuevo,
 // se agrega su enlace arriba y se quita el ultimo. Enlaces sin "?..." (ahi va quien lo compartio).
