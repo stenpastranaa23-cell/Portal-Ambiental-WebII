@@ -7,6 +7,7 @@ import { iniciarLaboratorio } from './laboratorio/index.js';
 import { iniciarDatosCuriosos } from './datos-curiosos.js';
 import { iniciarInstagram } from './instagram.js';
 import { iniciarOportunidades } from './oportunidades.js';
+import { iniciarCalendario } from './calendario.js';
 
 iniciarCarga();
 iniciarMenu();
@@ -14,3 +15,4 @@ iniciarLaboratorio();
 iniciarDatosCuriosos();
 iniciarInstagram();
 iniciarOportunidades();
+iniciarCalendario();

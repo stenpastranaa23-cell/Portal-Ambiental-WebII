@@ -20,6 +20,7 @@
         <p class="lab-portada__bajar" aria-hidden="true">Desliza</p>
 
         <div class="lab-portada__galeria">
+            <h2 class="lab-portada__galeria-titulo">Lo último en Instagram</h2>
             <ul class="lab-portada__tarjetas">
                 {{#each instagramPortada}}
                 <li class="lab-portada__tarjeta">
@@ -212,6 +213,44 @@
         </form>
         <p class="simulador__nota">Versión simplificada de los índices de macroinvertebrados como el BMWP.</p>
     </template>
+</section>
+
+<section class="calendario" id="calendario-ambiental" aria-labelledby="calendario-titulo">
+    <h2 class="calendario__titulo" id="calendario-titulo">Calendario ambiental</h2>
+    <p class="calendario__texto">Fechas ambientales de Honduras y del mundo. Toca un día marcado para saber qué se celebra y por qué.</p>
+    <div class="calendario__escenario">
+        <div class="calendario__vidrio">
+            <div class="calendario__mes">
+                <div class="calendario__barra">
+                    <button type="button" class="calendario__flecha" data-mover="-1" aria-label="Mes anterior">‹</button>
+                    <p class="calendario__nombre-mes" aria-live="polite"></p>
+                    <button type="button" class="calendario__flecha" data-mover="1" aria-label="Mes siguiente">›</button>
+                </div>
+                <table class="calendario__tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col" abbr="Domingo">D</th>
+                            <th scope="col" abbr="Lunes">L</th>
+                            <th scope="col" abbr="Martes">M</th>
+                            <th scope="col" abbr="Miércoles">M</th>
+                            <th scope="col" abbr="Jueves">J</th>
+                            <th scope="col" abbr="Viernes">V</th>
+                            <th scope="col" abbr="Sábado">S</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="calendario__pie">
+                    <button type="button" class="calendario__volver">Volver a hoy</button>
+                    <p class="calendario__leyenda">
+                        <span class="calendario__clave--honduras">Honduras</span>
+                        <span>Mundial</span>
+                    </p>
+                </div>
+            </div>
+            <div class="calendario__detalle" aria-live="polite"></div>
+        </div>
+    </div>
 </section>
 
 <section class="sabias" aria-labelledby="sabias-titulo">

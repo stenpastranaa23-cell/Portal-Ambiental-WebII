@@ -329,6 +329,18 @@
     }
   }
 
+  // Nombre de la galeria, con la letra del titulo de la portada y el verde de las secciones.
+  &__galeria-titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.6rem, 4.6vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    color: @verde-oscuro;
+    opacity: var(--intro, 0);
+    transform: translateY(calc((1 - var(--intro, 0)) * 20px));
+  }
+
   &__intro {
     max-width: 520px;
     font-size: 0.95rem;
