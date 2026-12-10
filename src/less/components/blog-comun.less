@@ -102,31 +102,6 @@
   white-space: nowrap;
 }
 
-// Desplazamiento por secciones (solo en esta pagina): cada vuelta de la rueda deja la pagina justo al
-// inicio de una seccion.
-// Las secciones mas altas que la pantalla se pueden recorrer por dentro con normalidad.
-html:has(.lab-portada) {
-  scroll-snap-type: y mandatory;
-
-  footer {
-    scroll-snap-align: end;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    scroll-snap-type: y proximity;
-  }
-
-  // Con mouse o trackpad los saltos los hace js/secciones.js (el ajuste de CSS se trababa con la rueda).
-  &.secciones-con-rueda {
-    scroll-snap-type: none;
-  }
-}
-
-.lab-portada,
-.vivencias,
-.laboratorio,
-.calendario,
-.noticias,
-.oportunidades {
-  scroll-snap-align: start;
-}
+// Desplazamiento por secciones: solo con mouse o trackpad, y lo hace js/secciones.js.
+// Con el dedo la pagina se desliza libre: un ajuste de CSS (scroll-snap) jalaba el dedo hacia el
+// inicio de cada seccion y se sentia trabado, sobre todo en las secciones mas altas que la pantalla.

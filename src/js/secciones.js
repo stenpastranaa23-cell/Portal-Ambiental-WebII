@@ -1,7 +1,7 @@
 // Scroll por secciones en el blog (pagina-06-blog.html), con mouse o trackpad.
 // Cada giro de la rueda lleva al inicio de la seccion siguiente (o anterior). Si una seccion es mas
 // alta que la pantalla, primero se recorre por dentro y al llegar a su final se pasa a la siguiente.
-// En pantallas tactiles se queda el ajuste de CSS (scroll-snap), que con el dedo funciona bien.
+// En pantallas tactiles no hace nada: con el dedo la pagina se desliza libre (sin ajuste por secciones).
 
 const SELECTOR_PARADAS = '.lab-portada, .vivencias, .laboratorio, .calendario, .noticias, .oportunidades';
 // Tras un salto se ignoran los giros hasta que la rueda se quede quieta este tiempo: un deslizamiento
@@ -28,10 +28,6 @@ export function iniciarSecciones() {
       else ocupado = false;
     }, QUIETUD);
   }
-
-  const activar = () => raiz.classList.toggle('secciones-con-rueda', conMouse.matches);
-  activar();
-  conMouse.addEventListener('change', activar);
 
   // Inicio y final de cada tramo, en pixeles desde arriba, ordenados y sin repetidos.
   function tramos() {
