@@ -1,0 +1,99 @@
+// Pagina Sobre la Carrera.
+
+.carrera-intro,
+.carrera-areas,
+.carrera-perfil,
+.carrera-laboral,
+.carrera-plan {
+  padding: 60px 40px;
+
+  @media (max-width: @movil) {
+    padding: 40px 20px;
+  }
+}
+
+.carrera-intro {
+  padding-top: 160px;
+  background: @verde-oscuro;
+  color: @blanco;
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    color: @dorado;
+  }
+
+  &__texto {
+    margin-top: 12px;
+    font-size: 1.15rem;
+  }
+
+  &__dato {
+    margin-top: 16px;
+    font-weight: 700;
+    color: @resaltado;
+  }
+}
+
+.carrera-seccion__titulo {
+  margin-bottom: 20px;
+  font-family: @fuente-titulo;
+  font-size: clamp(2rem, 6vw, 3rem);
+  color: @verde-medio;
+}
+
+.carrera-areas {
+  background: @fondo-alterno;
+
+  &__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 10px 20px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 999px;
+    background: @tarjeta-fondo;
+    color: @texto-oscuro;
+  }
+}
+
+.carrera-perfil__texto,
+.carrera-laboral__intro {
+  color: @texto-suave;
+}
+
+.carrera-laboral {
+  background: @fondo-alterno;
+
+  &__tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  &__tarjeta {
+    padding: 24px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 12px;
+    background: @tarjeta-fondo;
+    color: @texto-oscuro;
+  }
+}
+
+.carrera-plan__enlace {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: @dorado;
+  color: @blanco;
+  text-decoration: none;
+
+  &:hover {
+    background: @dorado-hover;
+  }
+}
