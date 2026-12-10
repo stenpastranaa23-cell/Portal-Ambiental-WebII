@@ -374,35 +374,61 @@
   }
 }
 
-// Tableta y celular: la foto arriba con el texto encima; la rueda pasa a una fila de circulos abajo.
+// Tableta y celular: el texto arriba, sobre la foto; debajo la rueda pasa a una fila de circulos y al
+// final los controles. Todo cabe en una pantalla.
 @media (max-width: 900px) {
   .destacada {
     height: auto;
-    min-height: 560px;
-    padding: 0 20px 24px;
+    padding: 22px 18px 18px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    gap: 18px;
+    gap: 14px;
 
     &__velo {
-      background: linear-gradient(0deg, fade(#0c1a10, 88%) 0%, fade(#0c1a10, 60%) 55%, fade(#0c1a10, 10%) 100%);
+      background: linear-gradient(180deg, fade(#0c1a10, 86%) 0%, fade(#0c1a10, 62%) 55%, fade(#0c1a10, 88%) 100%);
     }
 
     &__texto {
       position: static;
       width: auto;
-      padding-top: 160px;
+      gap: 8px;
       transform: none;
     }
 
+    &__etiqueta {
+      font-size: 0.74rem;
+    }
+
     &__titular {
-      font-size: 1.45rem;
+      -webkit-line-clamp: 3;
+      font-size: 1.3rem;
+      line-height: 1.22;
+    }
+
+    &__meta {
+      font-size: 0.78rem;
+    }
+
+    &__resumen {
+      -webkit-line-clamp: 2;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    &__leer {
+      margin-top: 2px;
+      padding: 9px 18px;
+      font-size: 0.72rem;
     }
 
     &__controles {
       position: static;
       order: 3;
+    }
+
+    &__flecha {
+      width: 36px;
+      height: 36px;
     }
 
     &__rueda {
@@ -418,18 +444,37 @@
   }
 
   .circulo {
-    --lado: 64px;
+    --lado: 56px;
     position: static;
     flex: none;
     transform: none;
     opacity: 1;
 
     &--actual {
-      --lado: 64px;
+      --lado: 56px;
       order: -1;
     }
 
     &__rotulo {
+      display: none;
+    }
+  }
+}
+
+// Celular: encabezado compacto (titulo, texto y filtros juntos arriba) y sin la linea de fuentes:
+// cada noticia ya dice de que medio viene.
+@media (max-width: @movil) {
+  .noticias {
+    &__filtros {
+      margin-bottom: 14px;
+    }
+
+    &__filtro {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+
+    &__pie {
       display: none;
     }
   }

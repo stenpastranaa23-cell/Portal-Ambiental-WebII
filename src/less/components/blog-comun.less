@@ -20,8 +20,9 @@
     margin-right: auto;
   }
 
+  // Celular: margenes cortos para que cada seccion quepa en una pantalla.
   @media (max-width: @movil) {
-    padding: 48px 20px;
+    padding: 28px 16px;
   }
 }
 
@@ -46,6 +47,12 @@
   margin-bottom: 28px;
   text-align: center;
   color: @texto-suave;
+
+  @media (max-width: @movil) {
+    margin-bottom: 14px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
 }
 
 .foco-visible() {

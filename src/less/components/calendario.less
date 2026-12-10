@@ -283,18 +283,79 @@
     font-weight: 700;
   }
 
+  // Celular: todo el calendario y el dia elegido caben en una pantalla.
   @media (max-width: @movil) {
-    &__dia {
-      font-size: 0.85rem;
-      border-radius: 10px;
+    &__vidrio {
+      gap: 10px;
+      padding: 12px;
+      border-radius: 20px;
     }
 
-    &__tabla th {
+    &__barra {
+      margin-bottom: 4px;
+    }
+
+    &__nombre-mes {
+      font-size: 1.8rem;
+    }
+
+    &__flecha {
+      width: 34px;
+      height: 34px;
+      font-size: 1.2rem;
+    }
+
+    &__tabla {
+      border-spacing: 2px;
+
+      th {
+        padding-bottom: 2px;
+        font-size: 0.66rem;
+      }
+    }
+
+    &__dia {
+      aspect-ratio: auto;
+      height: 34px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    &__pie {
+      margin-top: 6px;
+    }
+
+    &__volver {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    &__leyenda {
+      font-size: 0.74rem;
+    }
+
+    &__detalle {
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    &__cuando {
       font-size: 0.68rem;
     }
 
     &__fecha {
-      font-size: 1.05rem;
+      margin-top: -4px;
+      font-size: 1rem;
+    }
+
+    &__vacio {
+      font-size: 0.88rem;
+    }
+
+    &__proxima {
+      padding: 8px 12px;
+      font-size: 0.88rem;
     }
 
     &__escenario::before,
