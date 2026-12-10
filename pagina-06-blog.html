@@ -5,11 +5,14 @@
     <div class="lab-portada__escena">
         <div class="lab-portada__imagen" aria-hidden="true">
             {{#each fotosPortada}}
-            <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1280.webp"
-                 srcset="img/blog/portada/{{this}}-640.webp 640w, img/blog/portada/{{this}}-1280.webp 1280w"
+            <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1920.webp"
+                 srcset="img/blog/portada/{{this}}-960.webp 960w, img/blog/portada/{{this}}-1920.webp 1920w"
                  sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
             {{/each}}
         </div>
+
+        <div class="lab-portada__sombra" aria-hidden="true"></div>
+        <div class="lab-portada__crema" aria-hidden="true"></div>
 
         <div class="lab-portada__contenido">
             <p class="lab-portada__etiqueta">Toca · Mueve · Descubre</p>
