@@ -7,7 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "oportunidades": "node scripts/generar-oportunidades.js",
+    "instagram": "node scripts/generar-instagram.js",
+    "datos": "npm run oportunidades && npm run instagram",
+    "predev": "npm run datos",
+    "prebuild": "npm run datos",
+    "videos": "node scripts/preparar-videos.js"
   },
   "devDependencies": {
     "less": "^4.9.1",

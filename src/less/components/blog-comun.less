@@ -1,0 +1,84 @@
+// Piezas comunes de la pagina Laboratorio de Areas Ambientales (pagina-06-blog.html).
+// Se importa antes que laboratorio.less, sabias.less, al-dia.less y oportunidades.less.
+
+@ancho-contenido: 1120px;
+@radio: 16px;
+@radio-chico: 10px;
+@sombra-suave: 0 6px 20px rgba(26, 46, 26, 0.08);
+@sombra-fuerte: 0 14px 36px rgba(26, 46, 26, 0.18);
+@azul-agua: #3b82c4;
+@estado-optimo: #3f8f4a;
+@estado-estres: #d19a2b;
+@estado-critico: #b5402f;
+
+.seccion-blog() {
+  padding: 72px 40px;
+
+  > * {
+    max-width: @ancho-contenido;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: @movil) {
+    padding: 48px 20px;
+  }
+}
+
+.titulo-seccion() {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: @verde-oscuro;
+}
+
+.texto-seccion() {
+  margin-top: 6px;
+  margin-bottom: 28px;
+  color: @texto-suave;
+}
+
+.foco-visible() {
+  &:focus-visible {
+    outline: 3px solid @resaltado;
+    outline-offset: 3px;
+  }
+}
+
+.tarjeta() {
+  border: 1px solid @tarjeta-borde;
+  border-radius: @radio;
+  background: @blanco;
+  box-shadow: @sombra-suave;
+}
+
+.pastilla() {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+// Colores de los estados Optimo / Estres / Critico, que comparten varios simuladores.
+.color-estado() {
+  &[data-estado='optimo'] {
+    background: @estado-optimo;
+  }
+
+  &[data-estado='estres'] {
+    background: @estado-estres;
+  }
+
+  &[data-estado='critico'] {
+    background: @estado-critico;
+  }
+}
+
+// Oculta a la vista pero lo sigue leyendo el lector de pantalla.
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
