@@ -65,7 +65,7 @@ test('un archivo sin la lista de oportunidades da error', () => {
 test('la busqueda ignora tildes, mayusculas y terminos de una letra', () => {
   const lista = [base, { ...base, id: 'otra', titulo: 'Jornada de reciclaje', tipo: 'voluntariado', area: 'residuos' }];
   assert.equal(filtrarOportunidades(lista, { busqueda: 'PRACTICA' }).length, 1);
-  assert.equal(filtrarOportunidades(lista, { busqueda: 'desechos' }).length, 1);
+  assert.equal(filtrarOportunidades(lista, { busqueda: 'residuos' }).length, 1); // nombre del area
   assert.equal(filtrarOportunidades(lista, { busqueda: 'a' }).length, 2);
   assert.equal(filtrarOportunidades(lista, { modalidad: 'remota' }).length, 0);
 });
@@ -88,4 +88,10 @@ test('las oportunidades cargadas a mano son validas', () => {
 
 test('las busquedas guardadas enlazan con https', () => {
   for (const { href } of busquedas) assert.match(href, /^https:\/\//);
+});
+
+test('filtra por area de trabajo', () => {
+  const lista = [base, { ...base, id: 'sig-1', titulo: 'Especialista en SIG', area: 'sig' }];
+  assert.deepEqual(filtrarOportunidades(lista, { area: 'sig' }).map(({ id }) => id), ['sig-1']);
+  assert.equal(filtrarOportunidades(lista, { area: '' }).length, 2);
 });

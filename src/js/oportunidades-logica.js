@@ -34,12 +34,17 @@ export const MODALIDADES = {
   hibrida: 'Híbrida',
 };
 
+// Areas de trabajo del perfil ambiental: son las pestanas de la seccion. No es solo "ingeniero
+// ambiental": tambien SIG y cartografia, gestion de riesgos, salud y seguridad, forestal, etc.
 export const AREAS = {
-  agua: 'Agua y cuencas',
-  aire: 'Aire',
-  suelo: 'Suelo',
-  residuos: 'Desechos sólidos',
-  energia: 'Energías renovables',
+  agua: 'Agua y saneamiento',
+  clima: 'Clima y riesgos',
+  sig: 'SIG y cartografía',
+  bosques: 'Bosques, suelos y agro',
+  biodiversidad: 'Biodiversidad y costas',
+  energia: 'Energía',
+  residuos: 'Residuos',
+  seguridad: 'Salud y seguridad',
   general: 'Gestión ambiental',
 };
 
@@ -135,12 +140,13 @@ export function normalizarBusqueda(texto) {
   return sinTildes(texto).replace(/\s+/g, ' ').trim().slice(0, LARGO_MAXIMO_BUSQUEDA);
 }
 
-export function filtrarOportunidades(lista, { busqueda = '', tipo = '', modalidad = '', grupo = '' } = {}) {
+export function filtrarOportunidades(lista, { busqueda = '', tipo = '', modalidad = '', grupo = '', area = '' } = {}) {
   const termino = normalizarBusqueda(busqueda);
   const buscarTexto = termino.length >= LARGO_MINIMO_BUSQUEDA;
 
   return lista.filter((oportunidad) => {
     if (grupo && grupoDe(oportunidad.tipo) !== grupo) return false;
+    if (area && oportunidad.area !== area) return false;
     if (tipo && oportunidad.tipo !== tipo) return false;
     if (modalidad && oportunidad.modalidad !== modalidad) return false;
     if (!buscarTexto) return true;

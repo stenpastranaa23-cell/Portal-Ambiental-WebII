@@ -2,7 +2,7 @@
 // Las oportunidades viven en public/data/oportunidades.json y las publicaciones de Instagram en
 // public/data/instagram.json: los genera "npm run oportunidades" y la pagina los lee al abrirse.
 
-import { GRUPOS } from '../js/oportunidades-logica.js';
+import { AREAS } from '../js/oportunidades-logica.js';
 import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 
 // Fotos reales de giras y actividades de la carrera que pasan en el fondo de la portada.
@@ -117,4 +117,5 @@ export const busquedas = [
   { plataforma: 'Voluntarios ONU', titulo: 'Voluntariado en línea', href: 'https://app.unv.org/' },
 ];
 
-export const grupos = Object.entries(GRUPOS).map(([valor, { texto }]) => ({ valor, texto }));
+// Pestanas de oportunidades: una por area de trabajo del perfil ambiental.
+export const areasEmpleo = Object.entries(AREAS).map(([valor, texto]) => ({ valor, texto }));

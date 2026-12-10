@@ -24,7 +24,8 @@ test('deja pasar los puestos ambientales y descarta los que no son del perfil', 
   assert.equal(esAmbiental(porTitulo('Especialista Ambiental')), true);
   assert.equal(esAmbiental(porTitulo('Asesor Técnico Comercial')), false);
   assert.equal(esAmbiental(porTitulo('Oficial de Adquisiciones')), false);
-  assert.equal(esAmbiental(porTitulo('Técnico Agrícola')), false);
+  // Agro, forestal, SIG o salud y seguridad tambien son del perfil (no solo "ambiental").
+  assert.equal(esAmbiental(porTitulo('Técnico Agrícola')), true);
 });
 
 test('una campaña audiovisual no entra aunque mencione algo sostenible', () => {

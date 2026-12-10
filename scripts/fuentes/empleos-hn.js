@@ -3,14 +3,25 @@
 // De cada publicacion se toman solo datos basicos (titulo, lugar, fechas); el detalle se lee en su sitio.
 
 import { sinTildes } from '../../src/js/oportunidades-logica.js';
+import { deducirArea, deducirTipo, esDelPerfil } from './perfil-ambiental.js';
 
 export const FUENTE = 'Empleos.hn (RDS-HN)';
 
+// Cada canal trae sus 10 publicaciones mas recientes. Se leen las categorias donde aparecen los
+// puestos del perfil (no solo "ambiental": forestal, agro, riesgos, salud y seguridad, ingenieria...).
 export const CANALES = [
-  // Categoria "Agronomia y Ciencias Ambientales": unas 10 publicaciones por semana.
-  'https://empleos.hn/taxonomy/term/48/feed',
-  // Canal general: puestos ambientales publicados en otras categorias.
-  'https://empleos.hn/rss.xml',
+  'https://empleos.hn/taxonomy/term/48/feed', // Agronomia y Ciencias Ambientales
+  'https://empleos.hn/taxonomy/term/26/feed', // Ciencias ambientales
+  'https://empleos.hn/taxonomy/term/29/feed', // Ciencias forestales
+  'https://empleos.hn/taxonomy/term/27/feed', // Agronomia
+  'https://empleos.hn/taxonomy/term/22/feed', // Consultorias
+  'https://empleos.hn/taxonomy/term/54/feed', // Consultorias (categoria nueva)
+  'https://empleos.hn/taxonomy/term/56/feed', // Ingenieria y Tecnico
+  'https://empleos.hn/taxonomy/term/52/feed', // Investigacion y Desarrollo cientifico
+  'https://empleos.hn/taxonomy/term/35/feed', // Produccion y Control de Calidad
+  'https://empleos.hn/taxonomy/term/38/feed', // Arquitectura, Construccion y Bienes Raices
+  'https://empleos.hn/taxonomy/term/51/feed', // Desarrollo Social y Comunitario
+  'https://empleos.hn/rss.xml', // Canal general
 ];
 
 const DIAS_SI_NO_HAY_FECHA_LIMITE = 30;
@@ -32,38 +43,6 @@ const ETIQUETAS = [
   'Compartir esta publicación',
   'Descripción',
 ];
-
-// Palabras que, en el titulo, bastan para considerar un puesto ambiental (sin tildes).
-const TERMINOS_TITULO = [
-  'ambient', 'conservacion', 'forestal', 'bosque', 'cuenca', 'hidric', 'hidrolog', 'agua potable',
-  'saneamiento', 'residuo', 'desecho', 'reciclaj', 'climat', 'carbono', 'emision', 'biodiversidad',
-  'vida silvestre', 'area protegida', 'areas protegidas', 'parque nacional', 'renovable', 'solar',
-  'eolic', 'ecolog', 'manglar', 'arrecife', 'marino', 'costero', 'hse',
-];
-
-// Frases tecnicas que, si aparecen al menos dos en la descripcion, tambien lo hacen ambiental.
-const TERMINOS_DESCRIPCION = [
-  'impacto ambiental', 'gestion ambiental', 'ingenieria ambiental', 'ingeniero ambiental',
-  'ingeniera ambiental', 'cambio climatico', 'areas protegidas', 'vida silvestre', 'cuencas',
-  'recursos hidricos', 'calidad del agua', 'aguas residuales', 'residuos solidos',
-  'energia renovable', 'energias renovables', 'biodiversidad', 'conservacion', 'reforestacion',
-  'licencia ambiental', 'monitoreo ambiental', 'saneamiento',
-];
-
-// Puestos que no son del perfil aunque se publiquen en la categoria ambiental.
-const TITULOS_EXCLUIDOS = [
-  'contador', 'adquisiciones', 'administrador', 'comercial', 'ventas', 'vendedor', 'licitacion',
-  'cajer', 'conductor', 'motorista', 'audiovisual', 'comunicacion', 'diseno grafico', 'periodis',
-  'financier', 'finanzas', 'contab', 'auditor', 'recursos humanos', 'juridic', 'legal',
-];
-
-const AREAS_POR_PALABRA = {
-  agua: ['agua', 'hidric', 'cuenca', 'saneamiento', 'residual', 'hidrolog'],
-  aire: ['calidad del aire', 'emision', 'carbono', 'climat'],
-  suelo: ['suelo', 'forestal', 'bosque', 'reforest', 'agricol', 'agroforest'],
-  residuos: ['residuo', 'desecho', 'reciclaj', 'relleno sanitario'],
-  energia: ['energia', 'solar', 'eolic', 'renovable', 'hidroelectric'],
-};
 
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -116,38 +95,7 @@ export function parsearRss(xml) {
   });
 }
 
-const contiene = (texto, terminos) => terminos.filter((termino) => texto.includes(termino)).length;
-
-export function esAmbiental({ titulo, texto }) {
-  const tituloLimpio = sinTildes(titulo);
-  if (contiene(tituloLimpio, TERMINOS_TITULO) > 0) return true;
-  if (contiene(tituloLimpio, TITULOS_EXCLUIDOS) > 0) return false;
-  return contiene(sinTildes(texto), TERMINOS_DESCRIPCION) >= 2;
-}
-
-function deducirTipo(titulo) {
-  const texto = sinTildes(titulo);
-  if (/consultor|servicios profesionales/.test(texto)) return 'consultoria';
-  if (/pasant|practica|practicante/.test(texto)) return 'practica';
-  if (/voluntari/.test(texto)) return 'voluntariado';
-  if (/\bbeca/.test(texto)) return 'beca';
-  if (/congreso|seminario|taller|foro/.test(texto)) return 'evento';
-  return 'empleo';
-}
-
-function deducirArea(titulo, texto) {
-  const completo = sinTildes(`${titulo} ${titulo} ${texto}`);
-  let mejor = 'general';
-  let puntos = 0;
-  for (const [area, palabras] of Object.entries(AREAS_POR_PALABRA)) {
-    const encontradas = contiene(completo, palabras);
-    if (encontradas > puntos) {
-      mejor = area;
-      puntos = encontradas;
-    }
-  }
-  return mejor;
-}
+export const esAmbiental = ({ titulo, texto }) => esDelPerfil(titulo, texto);
 
 function deducirModalidad(valor = '') {
   const texto = sinTildes(valor);
