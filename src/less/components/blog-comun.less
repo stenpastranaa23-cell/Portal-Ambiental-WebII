@@ -108,6 +108,11 @@ html:has(.lab-portada) {
   @media (prefers-reduced-motion: reduce) {
     scroll-snap-type: y proximity;
   }
+
+  // Con mouse o trackpad los saltos los hace js/secciones.js (el ajuste de CSS se trababa con la rueda).
+  &.secciones-con-rueda {
+    scroll-snap-type: none;
+  }
 }
 
 .lab-portada,

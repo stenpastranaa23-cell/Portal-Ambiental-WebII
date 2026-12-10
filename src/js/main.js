@@ -9,6 +9,7 @@ import { iniciarInstagram } from './instagram.js';
 import { iniciarOportunidades } from './oportunidades.js';
 import { iniciarCalendario } from './calendario.js';
 import { iniciarNoticias } from './noticias.js';
+import { iniciarSecciones } from './secciones.js';
 
 iniciarCarga();
 iniciarMenu();
@@ -18,3 +19,4 @@ iniciarInstagram();
 iniciarOportunidades();
 iniciarCalendario();
 iniciarNoticias();
+iniciarSecciones();

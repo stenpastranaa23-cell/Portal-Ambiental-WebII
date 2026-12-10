@@ -1,8 +1,11 @@
 // Noticias ambientales (pagina-06-blog.html + js/noticias.js).
+// La noticia destacada va de orilla a orilla: la foto a la izquierda y el texto a la derecha en un
+// panel de vidrio esmerilado (glassmorphism) sobre el crema de la pagina, con dos manchas suaves de
+// color detras (como en el calendario) para que el vidrio se note.
 // Como la referencia: imagen grande a la izquierda con flechas, linea y numero; titular y resumen a
 // la derecha; y un carrusel de las siguientes noticias montado sobre el borde de la imagen.
 
-@noticia-alto: 600px;
+@noticia-alto: 620px;
 
 .noticias {
   .seccion-blog();
@@ -43,7 +46,16 @@
     }
   }
 
+  // De orilla a orilla de la pantalla, aunque la seccion tenga su columna centrada.
+  &__visor {
+    max-width: none;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
   &__aviso {
+    max-width: 1120px;
+    margin: 0 auto;
     padding: 40px 20px;
     border-radius: 20px;
     background: @blanco;
@@ -68,18 +80,48 @@
 .destacada {
   position: relative;
   display: grid;
-  grid-template-columns: 48% 1fr;
+  grid-template-columns: 52% 1fr;
   height: @noticia-alto;
   overflow: hidden;
-  border-radius: 24px;
-  background: @blanco;
-  box-shadow: 0 24px 60px fade(@verde-oscuro, 16%);
+  isolation: isolate;
+
+  // Manchas de color detras del vidrio, sobre el crema.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+  }
+
+  &::before {
+    top: -60px;
+    left: 58%;
+    width: 380px;
+    height: 380px;
+    background: fade(#4f8a4f, 50%);
+  }
+
+  &::after {
+    right: 4%;
+    bottom: -40px;
+    width: 420px;
+    height: 340px;
+    background: fade(@dorado, 45%);
+  }
 
   // ---- lado de la imagen ----
+  // La foto se mete por debajo del panel de vidrio y se desvanece: no se nota una division.
+  @fundido: 220px;
+
   &__lado {
     position: relative;
     overflow: hidden;
+    margin-right: -@fundido;
     color: @blanco;
+    mask-image: linear-gradient(90deg, #000 calc(100% - @fundido), transparent);
 
     &::after {
       content: '';
@@ -106,26 +148,28 @@
   &__fuente {
     position: absolute;
     z-index: 1;
-    top: 20px;
-    left: 22px;
+    top: 26px;
+    left: max(28px, calc(50vw - 560px));
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
 
+  // Controles abajo a la izquierda, alineados con la columna del contenido.
   &__controles {
     position: absolute;
     z-index: 1;
-    left: 22px;
-    right: 22px;
-    bottom: 22px;
+    left: max(28px, calc(50vw - 560px));
+    right: 28px;
+    bottom: 28px;
     display: flex;
     align-items: center;
     gap: 10px;
   }
 
-  &__flecha {
+  &__flecha,
+  &__pausa {
     width: 40px;
     height: 40px;
     flex: none;
@@ -144,6 +188,11 @@
     &:hover {
       background: fade(@blanco, 25%);
     }
+  }
+
+  &__pausa {
+    font-size: 0.7rem;
+    letter-spacing: -0.1em;
   }
 
   &__linea {
@@ -172,13 +221,28 @@
   }
 
   // ---- lado del texto ----
+  // Lado del texto: vidrio esmerilado (antes era blanco) sobre la foto difuminada.
   &__texto {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    padding: 36px clamp(22px, 3vw, 44px) 236px; // abajo queda el carrusel
+    padding: 40px max(28px, calc(50vw - 560px)) 236px clamp(28px, 3.4vw, 52px); // abajo queda el carrusel
+    isolation: isolate;
     animation: noticia-entra 0.6s ease both;
+
+    // El vidrio va en una capa propia que aparece de a poco desde la orilla de la foto.
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: fade(@blanco, 40%);
+      backdrop-filter: blur(24px) saturate(150%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 @fundido);
+    }
   }
 
   &__ambito {
@@ -218,51 +282,46 @@
   }
 
   // Boton con el circulo dorado, como "Explore" en la referencia.
+  // Boton en vidrio, como una pildora: se ilumina al pasar el mouse.
   &__leer {
     position: relative;
     align-self: flex-start;
-    margin-top: 4px;
-    padding: 10px 4px 10px 22px;
-    font-size: 0.8rem;
+    margin-top: 6px;
+    padding: 11px 22px;
+    border: 1px solid fade(@blanco, 70%);
+    border-radius: 999px;
+    background: fade(@blanco, 35%);
+    box-shadow: 0 8px 24px fade(@verde-oscuro, 14%), inset 0 1px 0 fade(@blanco, 80%);
+    backdrop-filter: blur(14px) saturate(160%);
+    font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     text-decoration: none;
     color: @verde-oscuro;
-    isolation: isolate; // el circulo dorado (z-index -1) queda detras del texto, no de la tarjeta
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
     .foco-visible();
-
-    &::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      left: 0;
-      top: 50%;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: fade(@dorado, 55%);
-      transform: translateY(-50%);
-      transition: width 0.3s ease, border-radius 0.3s ease;
-    }
 
     &::after {
       content: ' →';
     }
 
-    &:hover::before {
-      width: 100%;
-      border-radius: 999px;
+    &:hover {
+      background: fade(@blanco, 60%);
+      box-shadow: 0 12px 30px fade(@verde-oscuro, 20%), inset 0 1px 0 @blanco;
+      transform: translateY(-1px);
     }
   }
 
+
   // ---- carrusel montado sobre el borde de la imagen ----
+  // Carrusel montado entre la foto y el panel de vidrio.
   &__carrusel {
     position: absolute;
     z-index: 2;
-    left: 36%;
+    left: 40%;
     right: 0;
-    bottom: 28px;
+    bottom: 30px;
     display: flex;
     gap: 14px;
     margin: 0;
@@ -374,7 +433,7 @@
   }
 }
 
-// Tableta y celular: imagen arriba, texto debajo y el carrusel en una fila que se desliza.
+// Tableta y celular: imagen arriba, el panel de vidrio debajo y el carrusel en una fila que se desliza.
 @media (max-width: 900px) {
   .destacada {
     grid-template-columns: 1fr;
@@ -382,15 +441,31 @@
 
     &__lado {
       aspect-ratio: 16 / 10;
+      margin: 0 0 -90px;
+      mask-image: linear-gradient(180deg, #000 calc(100% - 90px), transparent);
+    }
+
+    &__fuente,
+    &__controles {
+      left: 20px;
+    }
+
+    &__controles {
+      right: 20px;
+      bottom: 104px; // encima del fundido de la foto
     }
 
     &__texto {
-      padding: 22px 20px 12px;
+      padding: 70px 20px 22px;
+
+      &::before {
+        mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+      }
     }
 
     &__carrusel {
       position: static;
-      padding: 8px 20px 20px;
+      padding: 16px 20px 22px;
     }
   }
 

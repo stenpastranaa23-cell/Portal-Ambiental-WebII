@@ -4,6 +4,8 @@
 
 const TIEMPO_LIMITE_CARGA = 8000;
 const EN_CARRUSEL = 8;
+// Pase automatico: lo usual en carruseles de noticias es entre 5 y 8 s, el tiempo de leer un titular.
+const SEGUNDOS_POR_NOTICIA = 7;
 const formatoFecha = new Intl.DateTimeFormat('es-HN', { day: 'numeric', month: 'long', year: 'numeric' });
 const AMBITO = { honduras: 'En Honduras', mundial: 'En el mundo' };
 
@@ -48,6 +50,25 @@ export function iniciarNoticias() {
   let lista = [];
   let actual = 0;
 
+  // ---- pase automatico ----
+  // Se detiene con el mouse encima, con el foco dentro, fuera de pantalla, con la pestana oculta o si
+  // la persona pide menos movimiento; el boton de pausa lo detiene del todo (WCAG 2.2.2).
+  const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let pausadoPorUsuario = sinMovimiento.matches;
+  let encima = false;
+  let enfocado = false;
+  let enPantalla = false;
+  let reloj = null;
+
+  const puedePasar = () =>
+    !pausadoPorUsuario && !encima && !enfocado && enPantalla && !document.hidden && lista.length > 1;
+
+  function programar() {
+    window.clearTimeout(reloj);
+    visor.classList.toggle('noticias__visor--corriendo', puedePasar());
+    if (puedePasar()) reloj = window.setTimeout(() => mover(1), SEGUNDOS_POR_NOTICIA * 1000);
+  }
+
   function pintar({ enfocar = false } = {}) {
     if (!lista.length) {
       visor.replaceChildren(crear('p', 'noticias__aviso', 'No hay noticias de este tipo por ahora.'));
@@ -72,7 +93,19 @@ export function iniciarNoticias() {
     linea.style.setProperty('--avance', `${((actual + 1) / lista.length) * 100}%`);
     const numero = crear('span', 'destacada__numero', String(actual + 1).padStart(2, '0'));
     numero.setAttribute('aria-label', `Noticia ${actual + 1} de ${lista.length}`);
-    controles.append(anterior, siguiente, linea, numero);
+    const pausa = crear('button', 'destacada__pausa');
+    pausa.type = 'button';
+    pausa.setAttribute('aria-pressed', String(pausadoPorUsuario));
+    pausa.setAttribute('aria-label', pausadoPorUsuario ? 'Pasar las noticias solas' : 'Detener el pase de noticias');
+    pausa.textContent = pausadoPorUsuario ? '▶' : '❚❚';
+    pausa.addEventListener('click', () => {
+      pausadoPorUsuario = !pausadoPorUsuario;
+      pausa.setAttribute('aria-pressed', String(pausadoPorUsuario));
+      pausa.setAttribute('aria-label', pausadoPorUsuario ? 'Pasar las noticias solas' : 'Detener el pase de noticias');
+      pausa.textContent = pausadoPorUsuario ? '▶' : '❚❚';
+      programar();
+    });
+    controles.append(anterior, siguiente, pausa, linea, numero);
     lado.append(controles);
 
     // Titular, medio y fecha, resumen y enlace a la nota completa.
@@ -106,7 +139,9 @@ export function iniciarNoticias() {
 
     destacada.append(lado, texto, carrusel);
     visor.replaceChildren(destacada);
+    destacada.style.setProperty('--segundos', `${SEGUNDOS_POR_NOTICIA}s`);
     if (enfocar) titular.focus({ preventScroll: true });
+    programar();
   }
 
   function ir(indice, opciones) {
@@ -124,6 +159,19 @@ export function iniciarNoticias() {
   }
 
   filtros.forEach((filtro) => filtro.addEventListener('click', () => filtrar(filtro.dataset.ambito)));
+  visor.addEventListener('pointerenter', () => { encima = true; programar(); });
+  visor.addEventListener('pointerleave', () => { encima = false; programar(); });
+  visor.addEventListener('focusin', () => { enfocado = true; programar(); });
+  visor.addEventListener('focusout', (evento) => {
+    if (visor.contains(evento.relatedTarget)) return;
+    enfocado = false;
+    programar();
+  });
+  document.addEventListener('visibilitychange', programar);
+  new IntersectionObserver(([entrada]) => {
+    enPantalla = entrada.isIntersecting;
+    programar();
+  }, { threshold: 0.5 }).observe(visor);
   visor.addEventListener('keydown', (evento) => {
     if (evento.target.closest('.destacada__carrusel')) return;
     if (evento.key === 'ArrowLeft') mover(-1);
