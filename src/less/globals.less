@@ -7,7 +7,9 @@
 html,
 body {
   width: 100%;
-  overflow-x: hidden;
+  // "clip" y no "hidden": recorta igual el desborde lateral, pero no convierte a html/body en
+  // contenedores de desplazamiento, asi que position: sticky sigue funcionando (portada del laboratorio).
+  overflow-x: clip;
   font-family: @fuente-texto;
 }
 
