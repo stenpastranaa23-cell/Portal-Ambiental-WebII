@@ -3,7 +3,7 @@
 // alta que la pantalla, primero se recorre por dentro y al llegar a su final se pasa a la siguiente.
 // En pantallas tactiles se queda el ajuste de CSS (scroll-snap), que con el dedo funciona bien.
 
-const SELECTOR_PARADAS = '.lab-portada, .lab-portada__parada, .laboratorio, .calendario, .noticias, .oportunidades';
+const SELECTOR_PARADAS = '.lab-portada, .vivencias, .laboratorio, .calendario, .noticias, .oportunidades';
 // Tras un salto se ignoran los giros hasta que la rueda se quede quieta este tiempo: un deslizamiento
 // del trackpad sigue mandando giros (inercia) hasta un par de segundos despues de soltarlo, y cada uno
 // haria otro salto (la portada se saltaba la galeria de Instagram y llegaba a las estaciones).

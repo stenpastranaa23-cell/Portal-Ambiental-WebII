@@ -1,52 +1,77 @@
 {{#> Layout titulo="Blog"}}
 {{#with blog}}
 <section class="lab-portada" aria-labelledby="lab-titulo">
-    <div class="lab-portada__parada" aria-hidden="true"></div>
-    <div class="lab-portada__escena">
-        <div class="lab-portada__imagen" aria-hidden="true">
-            {{#each fotosPortada}}
-            <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1920.webp"
-                 srcset="img/blog/portada/{{this}}-960.webp 960w, img/blog/portada/{{this}}-1920.webp 1920w"
-                 sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
-            {{/each}}
-        </div>
+    <div class="lab-portada__imagen" aria-hidden="true">
+        {{#each fotosPortada}}
+        <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1920.webp"
+             srcset="img/blog/portada/{{this}}-960.webp 960w, img/blog/portada/{{this}}-1920.webp 1920w"
+             sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
+        {{/each}}
+    </div>
+    <div class="lab-portada__sombra" aria-hidden="true"></div>
 
-        <div class="lab-portada__sombra" aria-hidden="true"></div>
-        <div class="lab-portada__crema" aria-hidden="true"></div>
-
-        <div class="lab-portada__contenido">
+    <div class="lab-portada__contenido">
+        <div class="lab-portada__textos">
             <p class="lab-portada__etiqueta">Toca · Mueve · Descubre</p>
             <h1 class="lab-portada__titulo" id="lab-titulo">Conoce lo que pasa a tu alrededor</h1>
             <p class="lab-portada__texto">
                 Prueba un poco de lo que mide un ingeniero ambiental, mira cómo se vive la carrera y entérate de lo que pasa en Honduras y el mundo.
             </p>
         </div>
-        <p class="lab-portada__bajar" aria-hidden="true">Desliza</p>
 
-        <div class="lab-portada__galeria">
-            <h2 class="lab-portada__galeria-titulo">Así se vive la carrera</h2>
-            <p class="lab-portada__intro">Giras de campo, eventos y el día a día de Ingeniería Ambiental, desde nuestro Instagram.</p>
-            <ul class="lab-portada__tarjetas">
-                {{#each instagramPortada}}
-                <li class="lab-portada__tarjeta">
-                    <a class="lab-portada__perfil" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">
-                        <img src="img/compartido/Logo Ambiental.png" alt="">
-                        <span class="lab-portada__cuenta">ambientalunicah</span>
-                        <span class="lab-portada__ver-perfil">Ver perfil</span>
-                    </a>
-                    <blockquote class="instagram-media" data-instgrm-permalink="{{this}}?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14">
-                        <a href="{{this}}" target="_blank" rel="noopener noreferrer">Ver publicación en Instagram</a>
-                    </blockquote>
-                    <a class="lab-portada__abrir" href="{{this}}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
-                    <a class="lab-portada__ver" href="{{this}}" target="_blank" rel="noopener noreferrer">Ver en Instagram <span aria-hidden="true">↗</span></a>
-                </li>
-                {{/each}}
-            </ul>
-            <div class="lab-portada__botones">
-                <a class="lab-portada__boton" href="#laboratorio">Recorrer las estaciones</a>
-                <a class="lab-portada__boton lab-portada__boton--claro" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">Síguenos en Instagram <span aria-hidden="true">↗</span></a>
+        <nav class="lab-portada__carrusel" aria-label="Secciones del blog">
+            <div class="lab-portada__flechas">
+                <button class="lab-portada__flecha" type="button" data-paso="-1" aria-label="Sección anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <button class="lab-portada__flecha" type="button" data-paso="1" aria-label="Sección siguiente">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
             </div>
-        </div>
+            <div class="lab-portada__ventana">
+                <ul class="lab-portada__pista">
+                    {{#each seccionesPortada}}
+                    <li class="lab-portada__seccion{{#if @first}} es-actual{{/if}}">
+                        <a class="lab-portada__enlace" href="#{{destino}}">
+                            <img src="img/blog/secciones/{{imagen}}.webp" alt="" width="520" height="340" loading="lazy" decoding="async">
+                            <span class="lab-portada__nombre">{{nombre}}</span>
+                            <span class="lab-portada__detalle">{{texto}}</span>
+                        </a>
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
+            <div class="lab-portada__puntos">
+                {{#each seccionesPortada}}
+                <button class="lab-portada__punto" type="button" data-indice="{{@index}}" aria-label="Ver {{nombre}}"{{#if @first}} aria-current="true"{{/if}}></button>
+                {{/each}}
+            </div>
+        </nav>
+    </div>
+</section>
+
+<section class="vivencias" id="vivencias" aria-labelledby="vivencias-titulo">
+    <h2 class="vivencias__titulo" id="vivencias-titulo">Nuestras vivencias</h2>
+    <p class="vivencias__intro">Giras de campo, eventos y el día a día de Ingeniería Ambiental, desde nuestro Instagram.</p>
+    <ul class="vivencias__tarjetas">
+        {{#each instagramPortada}}
+        <li class="vivencias__tarjeta">
+            <a class="vivencias__perfil" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">
+                <img src="img/compartido/Logo Ambiental.png" alt="">
+                <span class="vivencias__cuenta">ambientalunicah</span>
+                <span class="vivencias__ver-perfil">Ver perfil</span>
+            </a>
+            <blockquote class="instagram-media" data-instgrm-permalink="{{this}}?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14">
+                <a href="{{this}}" target="_blank" rel="noopener noreferrer">Ver publicación en Instagram</a>
+            </blockquote>
+            <a class="vivencias__abrir" href="{{this}}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="vivencias__ver" href="{{this}}" target="_blank" rel="noopener noreferrer">Ver en Instagram <span aria-hidden="true">↗</span></a>
+        </li>
+        {{/each}}
+    </ul>
+    <div class="vivencias__botones">
+        <a class="vivencias__boton" href="#laboratorio">Recorrer las estaciones</a>
+        <a class="vivencias__boton vivencias__boton--claro" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">Síguenos en Instagram <span aria-hidden="true">↗</span></a>
     </div>
 </section>
 

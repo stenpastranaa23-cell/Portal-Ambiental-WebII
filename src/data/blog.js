@@ -9,6 +9,16 @@ import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 // Solo las que se ven nitidas a pantalla completa; si agregan otra, que sea de buena resolucion.
 export const fotosPortada = ['laguna', 'zoologia'];
 
+// Tarjetas del carrusel de la portada: cada una lleva a una seccion de la pagina (destino = su id).
+// Las imagenes estan en public/img/blog/secciones/ (sacadas de los videos y fotos que ya hay).
+export const seccionesPortada = [
+  { destino: 'laboratorio', imagen: 'estaciones', nombre: 'Recorre las estaciones', texto: 'Mide como un ingeniero ambiental' },
+  { destino: 'vivencias', imagen: 'vivencias', nombre: 'Nuestras vivencias', texto: 'Giras, eventos y el día a día' },
+  { destino: 'calendario-ambiental', imagen: 'calendario', nombre: 'Calendario ambiental', texto: 'Las fechas ambientales del año' },
+  { destino: 'noticias', imagen: 'noticias', nombre: 'Noticias ambientales', texto: 'Honduras y el mundo' },
+  { destino: 'oportunidades', imagen: 'oportunidades', nombre: 'Oportunidades', texto: 'Cursos, charlas y plazas' },
+];
+
 // Portada: las ultimas publicaciones de Instagram, insertadas con el codigo oficial de Instagram
 // (blockquote + embed.js). La mas reciente primero. No se actualizan solas: al publicar algo nuevo,
 // se agrega su enlace arriba y se quita el ultimo. Enlaces sin "?..." (ahi va quien lo compartio).

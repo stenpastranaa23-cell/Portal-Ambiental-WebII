@@ -103,7 +103,7 @@
 }
 
 // Desplazamiento por secciones (solo en esta pagina): cada vuelta de la rueda deja la pagina justo al
-// inicio de una seccion. La portada tiene dos paradas: el titulo y la galeria de Instagram.
+// inicio de una seccion.
 // Las secciones mas altas que la pantalla se pueden recorrer por dentro con normalidad.
 html:has(.lab-portada) {
   scroll-snap-type: y mandatory;
@@ -123,19 +123,10 @@ html:has(.lab-portada) {
 }
 
 .lab-portada,
+.vivencias,
 .laboratorio,
 .calendario,
 .noticias,
 .oportunidades {
-  scroll-snap-align: start;
-}
-
-.lab-portada__parada {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 100vh;
-  pointer-events: none;
   scroll-snap-align: start;
 }
