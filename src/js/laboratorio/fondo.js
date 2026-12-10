@@ -82,6 +82,9 @@ export function crearFondo(banda, area) {
   }
 
   function cambiarA(nombre) {
+    // Ya es el que se ve (pasa con la estacion que abre de entrada: su video avisa dos veces que
+    // cargo). Sin esto, "anterior" y "siguiente" serian el mismo video y se apagaria solo.
+    if (nombre === activo) return reproducir();
     const anterior = activo ? videos.get(activo) : null;
     const siguiente = videos.get(nombre);
     if (!siguiente) return;
