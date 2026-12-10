@@ -1,4 +1,4 @@
-// Datos de la pagina "Laboratorio de Areas Ambientales" (pagina-06-blog.html).
+// Datos de la pagina del blog (pagina-06-blog.html).
 // Las oportunidades viven en public/data/oportunidades.json y las noticias en public/data/noticias.json:
 // los generan "npm run oportunidades" y "npm run noticias", y la pagina los lee al abrirse.
 

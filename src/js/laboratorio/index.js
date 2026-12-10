@@ -1,4 +1,4 @@
-// Laboratorio de Areas Ambientales: estaciones en tarjetas que se expanden (una siempre abierta).
+// Estaciones del blog: tarjetas que se expanden (una abierta a la vez; la X la cierra).
 // Cada tarjeta tiene su video de fondo (fondo.js); solo corre el de la abierta. Al abrirla se arma su
 // simulador a partir de su <template id="sim-...">; el simulador manda la escena con el evento
 // "lab:escena" y el video de la tarjeta cambia.
