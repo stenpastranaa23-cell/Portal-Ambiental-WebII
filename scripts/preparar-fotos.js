@@ -4,14 +4,17 @@
 //
 // A cada foto:
 //   1. Le quita las franjas blancas de arriba/abajo que deja Instagram al guardar en cuadrado.
-//   2. Le quita el ruido de la compresion de Instagram y la amplia con lanczos, para que se vea
-//      nitida a pantalla completa (las de Instagram miden unos 1080 px).
+//   2. Le quita los cuadritos de la compresion de Instagram (deblock) y el ruido, y la amplia con
+//      lanczos a pantalla completa (las de Instagram miden unos 1080 px).
 //   3. Le da la colorimetria de los videos del laboratorio: luces doradas, sombras cafe-oliva,
 //      el cielo y los azules menos intensos, curva en S y una vineta suave.
-//   4. La enfoca: detalle fino y un poco de contraste local (claridad), sin halos.
+//   4. Le pone un grano fino de pelicula, que disimula lo suave de la ampliacion. No se enfoca:
+//      enfocar una foto de Instagram ampliada resalta los cuadritos y se ve pixeleada.
 //   5. La comprime en WebP: cada una queda en unos 100-600 KB.
 //
 // En la pagina NO se les pone velo encima: la foto se ve tal cual sale de aqui.
+// Solo van en portada las fotos que aguantan pantalla completa; las que se ven blandas al ampliarlas
+// se dejan fuera de fotos-originales/portada/ (y de fotosPortada en src/data/blog.js).
 // El orden de la portada sigue el nombre del archivo (1-bosque.jpg, 2-planta-agua.jpg, ...).
 // Uso: npm run fotos
 
@@ -26,8 +29,8 @@ const EXTENSIONES = ['.jpg', '.jpeg', '.png', '.webp'];
 const ANCHOS = [1920, 960];
 const CALIDAD = 74;
 
-// Quita el ruido de compresion antes de ampliar (si no, el enfoque lo resalta).
-const LIMPIEZA = 'nlmeans=s=1.5:p=5:r=9';
+// Quita los cuadritos y el ruido de la compresion antes de ampliar.
+const LIMPIEZA = 'deblock=filter=strong:block=8,hqdn3d=2.5:2:0:0';
 
 // Colorimetria de los videos del laboratorio.
 const COLOR = [
@@ -44,8 +47,8 @@ const COLOR = [
   'vignette=angle=PI/7',
 ].join(',');
 
-// Nitidez: claridad (radio grande, poca fuerza) y detalle fino. Solo sobre la luz, no el color.
-const NITIDEZ = 'unsharp=13:13:0.3:5:5:0,unsharp=5:5:0.8:3:3:0';
+// Grano fino solo en la luz (no en el color), como el de una foto de camara.
+const GRANO = 'noise=c0s=7:allf=t+u';
 
 function ejecutar(argumentos) {
   const resultado = spawnSync('ffmpeg', ['-hide_banner', ...argumentos], { encoding: 'utf8' });
@@ -77,7 +80,7 @@ for (const archivo of fotos) {
   const recorte = recorteSinFranjas(origen);
   for (const ancho of ANCHOS) {
     const destino = resolve(SALIDA, `${nombre}-${ancho}.webp`);
-    const filtros = `${recorte},${LIMPIEZA},scale=${ancho}:-2:flags=lanczos,${COLOR},${NITIDEZ}`;
+    const filtros = `${recorte},${LIMPIEZA},scale=${ancho}:-2:flags=lanczos,${COLOR},${GRANO}`;
     ejecutar(['-y', '-i', origen, '-vf', filtros, '-c:v', 'libwebp', '-quality', String(CALIDAD), '-compression_level', '6', destino]);
     console.log(`${basename(destino)}  ${Math.round(statSync(destino).size / 1024)} KB`);
   }

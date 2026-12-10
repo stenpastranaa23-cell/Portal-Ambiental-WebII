@@ -93,11 +93,10 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    animation: foto-portada 28s linear infinite both;
+    // Dos fotos de 8 s cada una que se cruzan.
+    animation: foto-portada 16s linear infinite both;
 
-    &:nth-child(2) { animation-delay: 7s; }
-    &:nth-child(3) { animation-delay: 14s; }
-    &:nth-child(4) { animation-delay: 21s; }
+    &:nth-child(2) { animation-delay: 8s; }
   }
 
   // ---- titulo a la izquierda, como en una portada de revista ----
@@ -458,12 +457,12 @@
 }
 
 // Tarjeta vertical con el video de cada area (en pausa hasta pasar el mouse o enfocarla).
-// Cada foto entra, se queda y sale fundiendose con la siguiente (4 fotos = 4 cuartos del ciclo).
+// Cada foto entra, se queda y sale fundiendose con la siguiente (2 fotos = 2 mitades del ciclo).
 @keyframes foto-portada {
-  0% { opacity: 0; transform: scale(1.12); }
-  4% { opacity: 1; }
-  25% { opacity: 1; }
-  29% { opacity: 0; transform: scale(1); }
+  0% { opacity: 0; transform: scale(1.08); }
+  6% { opacity: 1; }
+  50% { opacity: 1; }
+  56% { opacity: 0; transform: scale(1); }
   100% { opacity: 0; transform: scale(1); }
 }
 
