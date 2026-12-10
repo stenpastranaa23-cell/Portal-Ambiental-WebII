@@ -50,15 +50,19 @@ export function iniciarLaboratorio() {
   const celular = window.matchMedia('(max-width: 767px)');
   const fondos = new Map();
 
-  // Siempre hay una estacion abierta: al elegir otra, la anterior vuelve a ser una tarjeta angosta.
+  // Cierra una estacion: vuelve a ser una tarjeta angosta (o una barra en celular).
+  function cerrar(banda) {
+    banda.classList.remove('banda--abierta');
+    banda.querySelector('.banda__boton').setAttribute('aria-expanded', 'false');
+    banda.querySelector('.banda__contenido').hidden = true;
+    fondos.get(banda).activar(false);
+  }
+
+  // Una estacion abierta a la vez: al elegir otra, la anterior se cierra. Con la X se cierra la abierta.
   function abrir(banda, { desplazar = true } = {}) {
     if (banda.classList.contains('banda--abierta')) return;
     for (const otra of bandas) {
-      if (otra === banda || !otra.classList.contains('banda--abierta')) continue;
-      otra.classList.remove('banda--abierta');
-      otra.querySelector('.banda__boton').setAttribute('aria-expanded', 'false');
-      otra.querySelector('.banda__contenido').hidden = true;
-      fondos.get(otra).activar(false);
+      if (otra !== banda && otra.classList.contains('banda--abierta')) cerrar(otra);
     }
     montarSimulador(banda);
     banda.querySelector('.banda__contenido').hidden = false;
@@ -80,10 +84,23 @@ export function iniciarLaboratorio() {
     banda.querySelector('.banda__contenido').tabIndex = -1;
     banda.addEventListener('lab:escena', (evento) => fondo.aplicar(evento.detail));
     banda.querySelector('.banda__boton').addEventListener('click', () => abrir(banda));
+
+    const boton = banda.querySelector('.banda__boton');
+    const equis = document.createElement('button');
+    equis.type = 'button';
+    equis.className = 'banda__cerrar';
+    equis.setAttribute('aria-label', `Cerrar la estación ${banda.querySelector('.banda__nombre').textContent}`);
+    equis.textContent = '×';
+    equis.addEventListener('click', () => {
+      cerrar(banda);
+      boton.focus({ preventScroll: true });
+    });
+    banda.querySelector('.banda__contenido').prepend(equis);
   }
 
-  // De entrada se ve el laboratorio de la primera estacion (sin mover la pagina ni el foco).
-  if (bandas.length) {
+  // En computadora se ve de entrada la primera estacion (sin mover la pagina ni el foco). En celular
+  // empiezan todas cerradas, para que la lista de estaciones quepa en una pantalla.
+  if (bandas.length && !celular.matches) {
     const primera = bandas[0];
     montarSimulador(primera);
     primera.querySelector('.banda__contenido').hidden = false;

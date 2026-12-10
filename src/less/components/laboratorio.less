@@ -168,9 +168,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end; // pegada abajo: sin hueco antes de la seccion de estaciones
-    gap: 26px;
-    padding: 64px 0 40px;
+    justify-content: center; // centrada en la pantalla: sin un hueco grande arriba
+    gap: 22px;
+    padding: 40px 0;
     pointer-events: none;
   }
 
@@ -665,8 +665,37 @@
     animation: estacion-entra 0.5s ease 0.35s both; // aparece cuando la tarjeta ya se expandio
   }
 
+  // X para cerrar la estacion abierta.
+  &__cerrar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid fade(@blanco, 55%);
+    border-radius: 50%;
+    background: fade(@blanco, 14%);
+    backdrop-filter: blur(8px);
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: @blanco;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: fade(@blanco, 30%);
+    }
+  }
+
   &__encabezado {
     max-width: 620px;
+    padding-right: 44px;
     margin-bottom: 14px;
     text-shadow: 0 2px 12px fade(#000, 60%);
   }
