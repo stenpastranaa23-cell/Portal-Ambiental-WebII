@@ -102,31 +102,16 @@
   white-space: nowrap;
 }
 
-// Desplazamiento por secciones (solo en esta pagina): cada vuelta de la rueda deja la pagina justo al
-// inicio de una seccion.
-// Las secciones mas altas que la pantalla se pueden recorrer por dentro con normalidad.
-html:has(.lab-portada) {
-  scroll-snap-type: y mandatory;
-
-  footer {
-    scroll-snap-align: end;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+// Salto de la portada: al bajar desde la portada se llega de una vez a la seccion de abajo; del resto
+// de la pagina para abajo el scroll es libre. Con mouse lo hace js/secciones.js; con el dedo, este
+// ajuste suave (proximity) que solo tiene dos paradas: la portada y la seccion que le sigue.
+@media (pointer: coarse) {
+  html:has(.lab-portada) {
     scroll-snap-type: y proximity;
   }
 
-  // Con mouse o trackpad los saltos los hace js/secciones.js (el ajuste de CSS se trababa con la rueda).
-  &.secciones-con-rueda {
-    scroll-snap-type: none;
+  .lab-portada,
+  .lab-portada + section {
+    scroll-snap-align: start;
   }
-}
-
-.lab-portada,
-.vivencias,
-.laboratorio,
-.calendario,
-.noticias,
-.oportunidades {
-  scroll-snap-align: start;
 }

@@ -1,20 +1,20 @@
-// Scroll por secciones en el blog (pagina-06-blog.html), con mouse o trackpad.
-// Cada giro de la rueda lleva al inicio de la seccion siguiente (o anterior). Si una seccion es mas
-// alta que la pantalla, primero se recorre por dentro y al llegar a su final se pasa a la siguiente.
-// En pantallas tactiles se queda el ajuste de CSS (scroll-snap), que con el dedo funciona bien.
+// Salto de la portada en el blog (pagina-06-blog.html), con mouse o trackpad.
+// Desde la portada, un giro de la rueda hacia abajo lleva de una vez al inicio de la seccion de abajo
+// (vivencias), y al estar ahi, un giro hacia arriba regresa a la portada. Del resto de la pagina para
+// abajo el scroll es libre, como en cualquier pagina.
+// Con el dedo lo hace el CSS (scroll-snap solo entre la portada y vivencias, ver blog-comun.less).
 
-const SELECTOR_PARADAS = '.lab-portada, .vivencias, .laboratorio, .calendario, .noticias, .oportunidades';
-// Tras un salto se ignoran los giros hasta que la rueda se quede quieta este tiempo: un deslizamiento
-// del trackpad sigue mandando giros (inercia) hasta un par de segundos despues de soltarlo, y cada uno
-// haria otro salto (la portada se saltaba la galeria de Instagram y llegaba a las estaciones).
+// Tras el salto se ignoran los giros hasta que la rueda se quede quieta este tiempo: un deslizamiento
+// del trackpad sigue mandando giros (inercia) hasta un par de segundos despues de soltarlo.
 const QUIETUD = 260;
 const MARGEN = 4;
 
 export function iniciarSecciones() {
-  if (!document.querySelector('.lab-portada')) return;
+  const portada = document.querySelector('.lab-portada');
+  const siguiente = portada?.nextElementSibling;
+  if (!portada || !siguiente) return;
   const conMouse = window.matchMedia('(hover: hover) and (pointer: fine)');
   const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const raiz = document.documentElement;
 
   let ocupado = false;
   let animando = false;
@@ -29,23 +29,6 @@ export function iniciarSecciones() {
     }, QUIETUD);
   }
 
-  const activar = () => raiz.classList.toggle('secciones-con-rueda', conMouse.matches);
-  activar();
-  conMouse.addEventListener('change', activar);
-
-  // Inicio y final de cada tramo, en pixeles desde arriba, ordenados y sin repetidos.
-  function tramos() {
-    const alto = window.innerHeight;
-    const final = raiz.scrollHeight - alto;
-    const inicios = [...document.querySelectorAll(SELECTOR_PARADAS)]
-      .map((elemento) => Math.min(final, Math.round(elemento.getBoundingClientRect().top + window.scrollY)))
-      .concat(final) // el pie de pagina
-      .sort((a, b) => a - b)
-      .filter((valor, indice, lista) => indice === 0 || valor - lista[indice - 1] > MARGEN);
-    // "fin": hasta donde se baja dentro del tramo; en las secciones cortas es su mismo inicio.
-    return inicios.map((inicio, indice) => ({ inicio, fin: Math.max(inicio, (inicios[indice + 1] ?? final + alto) - alto) }));
-  }
-
   function ir(destino) {
     ocupado = true;
     animando = Math.abs(window.scrollY - destino) > 1;
@@ -58,9 +41,6 @@ export function iniciarSecciones() {
 
   window.addEventListener('wheel', (evento) => {
     if (!conMouse.matches || evento.ctrlKey || Math.abs(evento.deltaY) < Math.abs(evento.deltaX)) return;
-    // Dentro del lab de una estacion que se desplaza por su cuenta: se respeta su scroll.
-    const caja = evento.target.closest?.('.banda__contenido');
-    if (caja && caja.scrollHeight > caja.clientHeight + MARGEN) return;
     if (ocupado) {
       evento.preventDefault();
       esperarQuietud(); // la inercia sigue: se alarga la espera
@@ -68,37 +48,28 @@ export function iniciarSecciones() {
     }
 
     const y = window.scrollY;
-    const lista = tramos();
+    const limite = Math.round(siguiente.getBoundingClientRect().top + y); // inicio de la seccion de abajo
     const abajo = evento.deltaY > 0;
-    const indice = lista.findLastIndex((tramo) => tramo.inicio <= y + MARGEN);
-    const tramo = lista[Math.max(0, indice)];
 
-    if (abajo) {
-      // Seccion alta sin terminar: se recorre por dentro, sin pasarse de su final.
-      if (y < tramo.fin - MARGEN) {
-        if (y + evento.deltaY > tramo.fin) {
-          evento.preventDefault();
-          ir(tramo.fin);
-        }
-        return;
-      }
-      const siguiente = lista[indice + 1];
-      if (!siguiente) return;
-      evento.preventDefault();
-      ir(siguiente.inicio);
-    } else {
-      if (y > tramo.inicio + MARGEN) {
-        // Seccion alta: se sube por dentro hasta su inicio.
-        if (tramo.fin - tramo.inicio > MARGEN && y + evento.deltaY > tramo.inicio) return;
+    // Todavia se ve la portada: hacia abajo salta a la seccion siguiente y hacia arriba a la portada.
+    if (y < limite - MARGEN) {
+      if (abajo || y > 0) {
         evento.preventDefault();
-        ir(tramo.inicio);
-        return;
+        ir(abajo ? limite : 0);
       }
-      const anterior = lista[indice - 1];
-      if (!anterior) return;
-      evento.preventDefault();
-      // Si la anterior es alta, se llega a su final (lo ultimo que se vio de ella al bajar).
-      ir(anterior.fin);
+      return;
     }
+    // Justo al inicio de la seccion de abajo, un giro hacia arriba regresa a la portada.
+    if (!abajo && y <= limite + MARGEN) {
+      evento.preventDefault();
+      ir(0);
+      return;
+    }
+    // Subiendo rapido no se pasa a media portada: se detiene al inicio de la seccion de abajo.
+    if (!abajo && y + evento.deltaY < limite) {
+      evento.preventDefault();
+      window.scrollTo({ top: limite, behavior: 'auto' });
+    }
+    // En todo lo demas, scroll libre.
   }, { passive: false });
 }
