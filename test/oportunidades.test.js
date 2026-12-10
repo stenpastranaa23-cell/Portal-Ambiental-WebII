@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   diasRestantes,
+  elegirDestacadas,
   esFechaValida,
   filtrarOportunidades,
   normalizarBusqueda,
   prepararOportunidades,
   validarOportunidad,
 } from '../src/js/oportunidades-logica.js';
-import { busquedas } from '../src/data/blog.js';
 
 const raiz = resolve(import.meta.dirname, '..');
 
@@ -86,8 +86,24 @@ test('las oportunidades cargadas a mano son validas', () => {
   assert.deepEqual(descartadas, []);
 });
 
-test('las busquedas guardadas enlazan con https', () => {
-  for (const { href } of busquedas) assert.match(href, /^https:\/\//);
+test('elige 5 variadas: alterna actividades y plazas, y completa si un grupo no alcanza', () => {
+  const crearUna = (id, tipo, fechaLimite) => ({ ...base, id, tipo, fechaLimite });
+  const lista = [
+    crearUna('e1', 'empleo', '2026-12-30'),
+    crearUna('e2', 'empleo', '2026-12-20'),
+    crearUna('e3', 'consultoria', '2026-12-25'),
+    crearUna('c1', 'curso', '2027-01-10'),
+    crearUna('k1', 'charla', '2026-12-18'),
+    crearUna('e4', 'empleo', '2027-01-05'),
+  ];
+  assert.deepEqual(elegirDestacadas(lista, 5).map(({ id }) => id), ['k1', 'e2', 'c1', 'e3', 'e1']);
+  assert.deepEqual(elegirDestacadas(lista.slice(0, 3), 5).map(({ id }) => id), ['e2', 'e3', 'e1']);
+});
+
+test('una actividad cargada a mano va antes que las de las fuentes automaticas', () => {
+  const manual = { ...base, id: 'congreso', tipo: 'evento', fechaLimite: '2027-02-01' };
+  const automatica = { ...base, id: 'curso', tipo: 'curso', fechaLimite: '2026-12-20', fuente: 'ReliefWeb (ONU)' };
+  assert.equal(elegirDestacadas([automatica, manual], 1)[0].id, 'congreso');
 });
 
 test('filtra por area de trabajo', () => {

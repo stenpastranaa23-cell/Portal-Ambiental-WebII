@@ -219,7 +219,9 @@
     overflow: hidden;
     zoom: var(--zoom);
     border-radius: 14px;
-    background: @blanco; // igual al recuadro de Instagram, por si la publicacion es mas corta
+    // Verde oscuro (no blanco): si una publicacion es mas corta, o mientras Instagram la vuelve a
+    // dibujar al regresar a la portada, se ve el verde de las barras en vez de un hueco blanco.
+    background: @verde-oscuro;
     box-shadow: 0 20px 44px fade(@verde-oscuro, 28%);
     scroll-snap-align: center;
 

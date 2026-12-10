@@ -1,7 +1,44 @@
-// Seccion "Oportunidades y actividades" (pagina-06-blog.html + js/oportunidades.js)
+// Seccion "Oportunidades" (pagina-06-blog.html + js/oportunidades.js)
+// Cinco tarjetas de vidrio, rectangulares, en una fila que se curva como una pantalla panoramica:
+// la del centro de frente y las de los lados giradas hacia adentro (--posicion va de -2 a 2).
+// Detras, manchas de color suaves sobre el crema para que el vidrio se note.
+
+@op-ancho: clamp(186px, 16vw, 262px);
+@op-alto: clamp(168px, 13.4vw, 200px);
+@op-giro: 20deg;
 
 .oportunidades {
   .seccion-blog();
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  // Manchas de color detras del vidrio.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  &::before {
+    left: 12%;
+    top: 38%;
+    width: 420px;
+    height: 300px;
+    background: fade(#4f8a4f, 42%);
+  }
+
+  &::after {
+    right: 10%;
+    top: 46%;
+    width: 440px;
+    height: 300px;
+    background: fade(@dorado, 40%);
+  }
 
   &__titulo {
     .titulo-seccion();
@@ -11,207 +48,185 @@
     .texto-seccion();
   }
 
-  &__filtros {
+  &__fila {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    gap: clamp(10px, 1.4vw, 20px);
+    max-width: none;
+    margin: 10px 0 0;
+    padding: 30px 0 34px;
+    list-style: none;
+    perspective: 1100px;
   }
 
-  &__pestanas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  &__lugar {
+    --distancia: max(var(--posicion, 0), calc(var(--posicion, 0) * -1));
+    flex: none;
+    transform: rotateY(calc(var(--posicion, 0) * @op-giro * -1)) scale(calc(1 + var(--distancia) * 0.04));
+    transform-origin: center;
+    transition: transform 0.5s ease;
+    animation: oportunidad-entra 0.7s ease both;
+    animation-delay: calc(var(--distancia) * 0.1s);
   }
 
-  &__busqueda {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    input,
-    select {
-      min-height: 44px;
-      padding: 8px 14px;
-      border: 1px solid @tarjeta-borde;
-      border-radius: 999px;
-      background: @blanco;
-      font: inherit;
-      color: @texto-oscuro;
-      .foco-visible();
-    }
-
-    input {
-      width: min(280px, 100%);
-    }
-
-    input[aria-invalid='true'] {
-      border-color: @estado-estres;
-    }
-  }
-
-  &__aviso {
-    flex-basis: 100%;
-    font-size: 0.9rem;
-    color: @dorado-hover;
+  &__estado {
+    font-size: 0.85rem;
+    text-align: center;
+    color: @texto-suave;
 
     &:empty {
       display: none;
     }
   }
-
-  &__estado {
-    margin-top: 18px;
-    color: @texto-suave;
-  }
-
-  &__lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    margin-top: 14px;
-    list-style: none;
-  }
-
-  &__mas {
-    margin-top: 36px;
-    padding-top: 24px;
-    border-top: 1px solid @tarjeta-borde;
-  }
-
-  &__mas-titulo {
-    font-weight: 700;
-    color: @verde-oscuro;
-  }
-
-  &__busquedas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-    list-style: none;
-
-    a {
-      display: inline-block;
-      padding: 8px 14px;
-      border: 1px solid @tarjeta-borde;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      color: @texto-oscuro;
-      text-decoration: none;
-      transition: background 0.2s ease;
-      .foco-visible();
-
-      &:hover {
-        background: @fondo-alterno;
-      }
-    }
-
-    strong {
-      color: @verde-medio;
-    }
-  }
 }
 
-// Pestanas hechas con radios: el radio se oculta y la etiqueta se ve como boton.
-.filtro-pestana {
-  padding: 10px 18px;
-  border: 1px solid @tarjeta-borde;
-  border-radius: 999px;
-  background: @blanco;
-  font-weight: 700;
-  color: @verde-oscuro;
-  cursor: pointer;
-
-  input {
-    .visualmente-oculto();
-  }
-
-  &:has(input:checked) {
-    border-color: @verde-oscuro;
-    background: @verde-oscuro;
-    color: @blanco;
-  }
-
-  &:has(input:focus-visible) {
-    outline: 3px solid @resaltado;
-    outline-offset: 3px;
-  }
-}
-
+// ---- tarjeta de vidrio ----
 .oportunidad {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  height: 100%;
-  padding: 22px;
-  .tarjeta();
+  gap: 8px;
+  width: @op-ancho;
+  height: @op-alto;
+  padding: 14px 16px 12px;
+  border: 1px solid fade(@blanco, 65%);
+  border-radius: 18px;
+  background: fade(@blanco, 38%);
+  box-shadow: 0 18px 44px fade(@verde-oscuro, 16%), inset 0 1px 0 fade(@blanco, 80%);
+  backdrop-filter: blur(20px) saturate(160%);
+  color: @verde-oscuro;
+  transition: background 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    background: fade(@blanco, 55%);
+    transform: translateY(-4px);
+  }
 
   &__etiquetas {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
+    flex-wrap: nowrap;
+    overflow: hidden;
     gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 
     span {
-      .pastilla();
-      background: @fondo-alterno;
-      color: @verde-medio;
+      padding: 3px 8px;
+      border: 1px solid fade(@verde-oscuro, 16%);
+      flex: none;
+      border-radius: 999px;
+      background: fade(@blanco, 45%);
     }
   }
 
-  & &__estado {
-    background: @estado-optimo;
+  &__tipo {
+    border-color: transparent !important;
+    background: @verde-oscuro !important;
     color: @blanco;
-
-    &[data-estado='cierra-pronto'] {
-      background: @estado-estres;
-    }
-
-    &[data-estado='proximamente'] {
-      background: @azul-agua;
-    }
   }
 
-  & &__tipo {
-    background: @verde-oscuro;
-    color: @blanco;
+  // Las actividades (cursos, charlas, congresos...) llevan su etiqueta en dorado.
+  &[data-tipo='curso'] &__tipo,
+  &[data-tipo='charla'] &__tipo,
+  &[data-tipo='evento'] &__tipo,
+  &[data-tipo='visita'] &__tipo,
+  &[data-tipo='voluntariado'] &__tipo {
+    background: @dorado !important;
   }
 
   &__titulo {
-    font-size: 1.15rem;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    flex: none;
+    font-size: 0.95rem;
     line-height: 1.3;
-    color: @verde-oscuro;
   }
 
-  &__origen,
+  &__origen {
+    flex: none;
+    overflow: hidden;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: fade(@verde-oscuro, 75%);
+  }
+
+  &__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+  }
+
   &__cierre {
-    font-size: 0.9rem;
-    color: @texto-suave;
-  }
-
-  &__descripcion {
-    flex-grow: 1;
-    line-height: 1.5;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: @dorado-hover;
   }
 
   &__enlace {
-    align-self: flex-start;
-    padding: 10px 20px;
+    flex: none;
+    padding: 6px 12px;
+    border: 1px solid fade(@blanco, 70%);
     border-radius: 999px;
-    background: @dorado;
+    background: fade(@blanco, 45%);
+    font-size: 0.74rem;
     font-weight: 700;
-    color: @blanco;
+    color: @verde-oscuro;
     text-decoration: none;
+    transition: background 0.2s ease;
     .foco-visible();
 
     &:hover {
-      background: @dorado-hover;
+      background: @blanco;
     }
   }
+}
 
-  &__fuente {
-    font-size: 0.8rem;
-    color: @texto-suave;
+@keyframes oportunidad-entra {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+
+// Tableta y celular: la fila se desliza de lado, sin curva.
+@media (max-width: 1000px) {
+  .oportunidades__fila {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 20px 24px 28px;
+    margin: 0 -40px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    perspective: none;
+  }
+
+  .oportunidades__lugar {
+    transform: none;
+    scroll-snap-align: center;
+  }
+
+  .oportunidad {
+    width: min(78vw, 300px);
+    height: 200px;
+  }
+}
+
+@media (max-width: @movil) {
+  .oportunidades__fila {
+    margin: 0 -20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oportunidades__lugar {
+    animation: none;
   }
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deducirArea, deducirTipo, esDelPerfil } from '../scripts/fuentes/perfil-ambiental.js';
 import { convertir, leerCierre } from '../scripts/fuentes/reliefweb.js';
+import { convertir as convertirCurso } from '../scripts/fuentes/reliefweb-cursos.js';
 import { validarOportunidad } from '../src/js/oportunidades-logica.js';
 
 test('cuentan perfiles cercanos, no solo "ingeniero ambiental"', () => {
@@ -46,4 +47,29 @@ test('ReliefWeb: solo Honduras, con fecha de cierre y como tarjeta valida', () =
   assert.equal(convertir({ ...base, pais: 'Guatemala' }), null);
   assert.equal(convertir({ ...base, pais: 'Venezuela (Bolivarian Republic of)' }), null);
   assert.equal(convertir({ ...base, cierre: null }), null);
+});
+
+test('cursos de ReliefWeb: en espanol, del perfil, y los siempre abiertos solo si son recientes', () => {
+  const hoy = new Date('2026-12-09T12:00:00Z');
+  const curso = {
+    titulo: 'Teledetección para Escenarios de Desastres',
+    enlace: 'https://reliefweb.int/training/4300000/teledeteccion',
+    publicado: 'Mon, 01 Sep 2025 10:00:00 +0000',
+    organizacion: 'NASA Applied Remote Sensing Training Program (ARSET)',
+    pais: '',
+    inscripcion: null,
+    inicio: null,
+    fin: null,
+    texto: 'curso en linea gratuito',
+  };
+  const tarjeta = convertirCurso(curso, hoy);
+  assert.deepEqual(validarOportunidad(tarjeta), []);
+  assert.equal(tarjeta.tipo, 'curso');
+  assert.equal(tarjeta.area, 'sig');
+  assert.equal(tarjeta.lugar, 'En línea');
+  assert.equal(tarjeta.continuo, true);
+  assert.equal(convertirCurso({ ...curso, publicado: 'Fri, 15 May 2015 06:51:44 +0000' }, hoy), null);
+  assert.equal(convertirCurso({ ...curso, titulo: 'Remote Sensing for Disaster Scenarios' }, hoy), null);
+  assert.equal(convertirCurso({ ...curso, inicio: '2027-01-20' }, hoy).fechaLimite, '2027-01-20');
+  assert.equal(convertirCurso({ ...curso, titulo: 'Webinar: cambio climático y agua' }, hoy).tipo, 'charla');
 });
