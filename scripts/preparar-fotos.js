@@ -1,13 +1,17 @@
 // Prepara las fotos de la portada del blog para la web (necesita ffmpeg instalado).
 // Lee fotos-originales/portada/ (.jpg, .jpeg, .png o .webp) y escribe en public/img/blog/portada/
-// dos .webp por foto: {nombre}-1280.webp (compu) y {nombre}-640.webp (celular).
+// dos .webp por foto: {nombre}-1920.webp (compu) y {nombre}-960.webp (celular).
 //
 // A cada foto:
 //   1. Le quita las franjas blancas de arriba/abajo que deja Instagram al guardar en cuadrado.
-//   2. Le da la colorimetria de los videos del laboratorio: luces calidas (doradas), sombras
-//      verde azuladas, menos saturacion y algo mas de contraste, con una vineta suave.
-//   3. La reduce (nunca la agranda) y la comprime en WebP: cada una queda en unos 50-200 KB.
+//   2. Le quita el ruido de la compresion de Instagram y la amplia con lanczos, para que se vea
+//      nitida a pantalla completa (las de Instagram miden unos 1080 px).
+//   3. Le da la colorimetria de los videos del laboratorio: luces doradas, sombras cafe-oliva,
+//      el cielo y los azules menos intensos, curva en S y una vineta suave.
+//   4. La enfoca: detalle fino y un poco de contraste local (claridad), sin halos.
+//   5. La comprime en WebP: cada una queda en unos 100-600 KB.
 //
+// En la pagina NO se les pone velo encima: la foto se ve tal cual sale de aqui.
 // El orden de la portada sigue el nombre del archivo (1-bosque.jpg, 2-planta-agua.jpg, ...).
 // Uso: npm run fotos
 
@@ -19,18 +23,29 @@ const raiz = resolve(import.meta.dirname, '..');
 const ENTRADA = resolve(raiz, 'fotos-originales/portada');
 const SALIDA = resolve(raiz, 'public/img/blog/portada');
 const EXTENSIONES = ['.jpg', '.jpeg', '.png', '.webp'];
-const ANCHOS = [1280, 640];
-const CALIDAD = 70;
+const ANCHOS = [1920, 960];
+const CALIDAD = 74;
 
-// Colorimetria de los videos: calidez en luces, verde azulado en sombras, saturacion contenida.
+// Quita el ruido de compresion antes de ampliar (si no, el enfoque lo resalta).
+const LIMPIEZA = 'nlmeans=s=1.5:p=5:r=9';
+
+// Colorimetria de los videos del laboratorio.
 const COLOR = [
-  // los azules intensos (cielo, pintura) se calman hacia tonos mas calidos, como en los videos
-  "selectivecolor=cyans='-0.2 0 0.25 0':blues='-0.15 0.05 0.3 0'",
-  'eq=contrast=1.08:saturation=0.8:gamma=0.97',
-  'colorbalance=rs=-0.05:gs=0.01:bs=0.04:rm=0.04:gm=0.01:bm=-0.04:rh=0.09:gh=0.04:bh=-0.08',
-  "curves=all='0/0.03 0.25/0.21 0.75/0.75 1/0.96'",
-  'vignette=angle=PI/5',
+  // cielo y azules (pintura, barandas) menos intensos, sin cambiarles el tono
+  'huesaturation=saturation=-0.45:intensity=-0.06:colors=b:strength=2',
+  'huesaturation=saturation=-0.4:colors=c:strength=2',
+  // verdes hacia oliva y rojos (chalecos) mas contenidos
+  'huesaturation=hue=-6:saturation=-0.1:colors=g+y',
+  'huesaturation=saturation=-0.22:colors=r',
+  // sombras cafe, medios y luces doradas
+  'colorbalance=rs=0.04:gs=0.01:bs=-0.05:rm=0.06:gm=0.02:bm=-0.08:rh=0.11:gh=0.05:bh=-0.13',
+  "curves=all='0/0.02 0.22/0.16 0.5/0.46 0.78/0.80 1/0.97'",
+  'eq=saturation=1.04',
+  'vignette=angle=PI/7',
 ].join(',');
+
+// Nitidez: claridad (radio grande, poca fuerza) y detalle fino. Solo sobre la luz, no el color.
+const NITIDEZ = 'unsharp=13:13:0.3:5:5:0,unsharp=5:5:0.8:3:3:0';
 
 function ejecutar(argumentos) {
   const resultado = spawnSync('ffmpeg', ['-hide_banner', ...argumentos], { encoding: 'utf8' });
@@ -62,7 +77,7 @@ for (const archivo of fotos) {
   const recorte = recorteSinFranjas(origen);
   for (const ancho of ANCHOS) {
     const destino = resolve(SALIDA, `${nombre}-${ancho}.webp`);
-    const filtros = `${recorte},scale='min(${ancho},iw)':-2:flags=lanczos,${COLOR}`;
+    const filtros = `${recorte},${LIMPIEZA},scale=${ancho}:-2:flags=lanczos,${COLOR},${NITIDEZ}`;
     ejecutar(['-y', '-i', origen, '-vf', filtros, '-c:v', 'libwebp', '-quality', String(CALIDAD), '-compression_level', '6', destino]);
     console.log(`${basename(destino)}  ${Math.round(statSync(destino).size / 1024)} KB`);
   }
