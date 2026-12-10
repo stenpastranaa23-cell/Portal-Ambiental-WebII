@@ -54,7 +54,7 @@
   // ---- la imagen grande ----
   &__imagen {
     position: absolute;
-    inset: 0;
+    inset: 0 0 -25%; // mas alta que la escena: al subir, su borde de abajo nunca se ve como una linea
     background: radial-gradient(circle at 20% 20%, @verde-medio 0%, @verde-oscuro 65%);
     transform: translateY(calc(var(--salida, 0) * -18%)) scale(calc(1.06 - var(--salida, 0) * 0.06));
     will-change: transform;
@@ -140,9 +140,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end; // pegada abajo: sin hueco antes de la seccion de estaciones
     gap: 26px;
-    padding: 64px 0 28px;
+    padding: 64px 0 40px;
     pointer-events: none;
   }
 
@@ -393,14 +393,13 @@
   padding-bottom: 0; // la ultima franja termina pegada a la siguiente seccion
   background: @fondo-alterno;
 
-  // Misma letra y color que el titulo de la portada.
+  // Misma letra que el titulo de la portada, en el verde de los titulos de seccion.
   &__titulo {
     .titulo-seccion();
     font-family: @fuente-titulo;
     font-size: clamp(3rem, 6vw, 4.6rem);
     font-weight: 700;
     line-height: 1;
-    color: @dorado;
   }
 
   &__texto {
