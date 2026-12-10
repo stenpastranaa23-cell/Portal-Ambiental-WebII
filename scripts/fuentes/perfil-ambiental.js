@@ -15,7 +15,8 @@ const TERMINOS_TITULO = [
   'riesgo de desastre', 'reduccion de riesgo', 'resilien', 'incendio', 'salud ocupacional',
   'seguridad ocupacional', 'seguridad industrial', 'seguridad y salud', 'higiene', 'sostenib',
   'agronom', 'agricol', 'agroforest', 'agroecolog', 'suelo', 'salvaguarda', 'impacto ambiental',
-  'energia', 'electrific',
+  'energia', 'electrific', 'satelit', 'teledetec', 'percepcion remota', 'observacion de la tierra',
+  'teledeteccion', 'inundacion', 'peligros naturales',
 ];
 
 // Frases tecnicas que, si aparecen al menos dos en la descripcion, tambien lo hacen del perfil.
@@ -34,11 +35,12 @@ const TITULOS_EXCLUIDOS = [
   'licitacion', 'cajer', 'conductor', 'motorista', 'audiovisual', 'comunicacion', 'diseno grafico',
   'periodis', 'financier', 'finanzas', 'contab', 'auditor', 'recursos humanos', 'juridic', 'legal',
   'credit', 'cartera', 'seguros', 'mercadeo', 'marketing', 'aguacate', 'veterinar', 'medico', 'medical',
+  'riesgos de seguridad', 'para las ong', 'epidemia',
 ];
 
 // Area de cada puesto: gana la que mas palabras tiene; el titulo manda (cada palabra suya vale 5).
 const AREAS_POR_PALABRA = {
-  sig: ['sig', 'gis', 'cartograf', 'geograf', 'topograf', 'geomat', 'teledetec', 'mapeo', 'poligono', 'geoespacial'],
+  sig: ['sig', 'gis', 'cartograf', 'geograf', 'topograf', 'geomat', 'teledetec', 'mapeo', 'poligono', 'geoespacial', 'satelit', 'percepcion remota', 'lidar', 'sar'],
   seguridad: ['hse', 'salud ocupacional', 'seguridad ocupacional', 'seguridad industrial', 'seguridad y salud', 'higiene'],
   clima: ['clima', 'climat', 'carbono', 'emision', 'riesgo', 'resilien', 'desastre', 'emergencia', 'incendio'],
   agua: ['agua', 'water', 'wash', 'hidric', 'cuenca', 'saneamiento', 'residual', 'hidrolog', 'hidraul'],

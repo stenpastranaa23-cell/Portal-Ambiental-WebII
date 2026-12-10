@@ -7,13 +7,15 @@ export const TIPOS = {
   practica: 'Práctica',
   voluntariado: 'Voluntariado',
   visita: 'Visita técnica',
-  evento: 'Evento o congreso',
+  evento: 'Congreso o evento',
+  charla: 'Charla o webinar',
+  curso: 'Curso o taller',
   beca: 'Beca o convocatoria',
 };
 
 // Pestanas de la seccion: cada tipo pertenece a un grupo.
 export const GRUPOS = {
-  actividades: { texto: 'Actividades y eventos', tipos: ['voluntariado', 'visita', 'evento', 'beca'] },
+  actividades: { texto: 'Actividades y eventos', tipos: ['voluntariado', 'visita', 'evento', 'charla', 'curso', 'beca'] },
   practicas: { texto: 'Prácticas y empleo', tipos: ['practica', 'empleo', 'consultoria'] },
 };
 
@@ -101,6 +103,9 @@ export function validarOportunidad(oportunidad) {
     problemas.push('fechaInicio debe ser una fecha AAAA-MM-DD');
   }
   if (!esEnlaceSeguro(oportunidad.enlace)) problemas.push('enlace debe empezar con https://');
+  if (oportunidad.continuo !== undefined && typeof oportunidad.continuo !== 'boolean') {
+    problemas.push('continuo debe ser true o false');
+  }
   for (const campo of ['descripcion', 'fuente']) {
     if (oportunidad[campo] !== undefined && typeof oportunidad[campo] !== 'string') {
       problemas.push(`${campo} debe ser texto`);
@@ -188,4 +193,19 @@ export function prepararOportunidades(datos, hoy) {
 
   validas.sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite));
   return { vigentes: validas, descartadas };
+}
+
+// Las tarjetas que se muestran: pocas y variadas. Se alternan actividades (cursos, charlas, congresos,
+// visitas, voluntariados) y plazas (empleos, consultorias, practicas); dentro de cada grupo va primero
+// lo que se carga a mano y despues lo que cierra antes. Si un grupo se acaba, se completa con el otro.
+export function elegirDestacadas(vigentes, cantidad = 5) {
+  const orden = (a, b) => Number(Boolean(a.fuente)) - Number(Boolean(b.fuente)) || a.fechaLimite.localeCompare(b.fechaLimite);
+  const actividades = vigentes.filter(({ tipo }) => grupoDe(tipo) === 'actividades').sort(orden);
+  const plazas = vigentes.filter(({ tipo }) => grupoDe(tipo) !== 'actividades').sort(orden);
+  const elegidas = [];
+  while (elegidas.length < cantidad && (actividades.length || plazas.length)) {
+    const turno = elegidas.length % 2 === 0 ? actividades : plazas;
+    elegidas.push((turno.length ? turno : actividades.length ? actividades : plazas).shift());
+  }
+  return elegidas;
 }

@@ -1,6 +1,6 @@
 // Genera public/data/oportunidades.json, que lee la pagina de oportunidades.
 // Junta las oportunidades cargadas a mano (src/data/oportunidades-manuales.json) con las de las fuentes
-// automaticas (Empleos.hn y ReliefWeb, ver scripts/fuentes/), descarta las invalidas, vencidas y repetidas, y ordena por fecha de cierre.
+// automaticas (Empleos.hn, empleos y cursos de ReliefWeb; ver scripts/fuentes/), descarta las invalidas, vencidas y repetidas, y ordena por fecha de cierre.
 //
 // Uso: npm run oportunidades
 // Corre solo antes de "npm run dev" y "npm run build", y cada dia en GitHub Actions.
@@ -10,6 +10,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import * as empleosHn from './fuentes/empleos-hn.js';
 import * as reliefweb from './fuentes/reliefweb.js';
+import * as reliefwebCursos from './fuentes/reliefweb-cursos.js';
 import { fechaComoTexto, prepararOportunidades } from '../src/js/oportunidades-logica.js';
 
 const raiz = resolve(import.meta.dirname, '..');
@@ -51,7 +52,7 @@ async function leerFuente(fuente) {
   for (const canal of fuente.CANALES) {
     try {
       const publicaciones = fuente.parsearRss(await descargar(canal));
-      const ambientales = publicaciones.map(fuente.convertir).filter(Boolean);
+      const ambientales = publicaciones.map((publicacion) => fuente.convertir(publicacion)).filter(Boolean);
       console.log(`${canal}: ${publicaciones.length} publicaciones, ${ambientales.length} ambientales.`);
       oportunidades.push(...ambientales);
     } catch (error) {
@@ -72,7 +73,11 @@ function sinRepetidas(lista) {
 }
 
 const manuales = await leerManuales();
-const automaticas = [...(await leerFuente(empleosHn)), ...(await leerFuente(reliefweb))];
+const automaticas = [
+  ...(await leerFuente(empleosHn)),
+  ...(await leerFuente(reliefweb)),
+  ...(await leerFuente(reliefwebCursos)),
+];
 const hoy = fechaComoTexto();
 
 const { vigentes, descartadas } = prepararOportunidades(

@@ -25,7 +25,7 @@ const PAIS = 'Honduras';
 const MESES = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-function decodificar(texto) {
+export function decodificar(texto) {
   return texto.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entidad, codigo) => {
     if (codigo[0] === '#') {
       const numero = codigo[1].toLowerCase() === 'x' ? parseInt(codigo.slice(2), 16) : Number(codigo.slice(1));
@@ -35,8 +35,8 @@ function decodificar(texto) {
   });
 }
 
-const etiqueta = (xml, nombre) => xml.match(new RegExp(`<${nombre}[^>]*>([\\s\\S]*?)</${nombre}>`))?.[1] ?? '';
-const textoPlano = (html) => decodificar(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+export const etiqueta = (xml, nombre) => xml.match(new RegExp(`<${nombre}[^>]*>([\\s\\S]*?)</${nombre}>`))?.[1] ?? '';
+export const textoPlano = (html) => decodificar(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 // "20 Dec 2026" -> "2026-12-20"
 export function leerCierre(texto = '') {
