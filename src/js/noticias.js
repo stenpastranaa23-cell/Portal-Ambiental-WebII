@@ -167,7 +167,7 @@ export function iniciarNoticias() {
         const boton = crear('button', 'circulo__boton');
         boton.type = 'button';
         boton.setAttribute('aria-label', noticia.titulo);
-        boton.append(crearImagen(noticia, 'circulo__imagen', false));
+        boton.append(crearImagen(noticia, 'circulo__imagen', true));
         boton.addEventListener('click', () => ir(indice, { enfocar: true }));
         const rotulo = crear('span', 'circulo__rotulo');
         rotulo.append(crear('strong', '', noticia.fuente), crear('span', '', AMBITO[noticia.ambito]));
