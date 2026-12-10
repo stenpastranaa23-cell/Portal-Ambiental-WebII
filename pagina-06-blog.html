@@ -21,7 +21,8 @@
         <p class="lab-portada__bajar" aria-hidden="true">Desliza</p>
 
         <div class="lab-portada__galeria">
-            <h2 class="lab-portada__galeria-titulo">Lo último en Instagram</h2>
+            <h2 class="lab-portada__galeria-titulo">Así se vive la carrera</h2>
+            <p class="lab-portada__intro">Giras de campo, eventos y el día a día de Ingeniería Ambiental, desde nuestro Instagram.</p>
             <ul class="lab-portada__tarjetas">
                 {{#each instagramPortada}}
                 <li class="lab-portada__tarjeta">
@@ -38,10 +39,9 @@
                 </li>
                 {{/each}}
             </ul>
-            <p class="lab-portada__intro">Lo último que publicamos en Instagram: giras, eventos y vida en la carrera.</p>
             <div class="lab-portada__botones">
-                <a class="lab-portada__boton" href="#laboratorio">Ver las estaciones</a>
-                <a class="lab-portada__boton lab-portada__boton--claro" href="#mantente-al-dia">Mantente al día</a>
+                <a class="lab-portada__boton" href="#laboratorio">Recorrer las estaciones</a>
+                <a class="lab-portada__boton lab-portada__boton--claro" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">Síguenos en Instagram <span aria-hidden="true">↗</span></a>
             </div>
         </div>
     </div>
@@ -278,69 +278,11 @@
     </p>
 </section>
 
-<section class="sabias" aria-labelledby="sabias-titulo">
-    <h2 class="sabias__titulo" id="sabias-titulo">¿Sabías qué?</h2>
-    <p class="sabias__texto">Toca cada tarjeta para darle la vuelta.</p>
-    <ul class="sabias__lista">
-        {{#each datosCuriosos}}
-        <li>
-            <button type="button" class="dato" aria-pressed="false">
-                <span class="dato__cara dato__cara--frente">
-                    <span class="dato__etiqueta">{{etiqueta}}</span>
-                    <span class="dato__frase">{{frente}}</span>
-                    <span class="dato__girar" aria-hidden="true">↻</span>
-                </span>
-                <span class="dato__cara dato__cara--reverso">{{reverso}}</span>
-            </button>
-        </li>
-        {{/each}}
-    </ul>
-</section>
-
-<section class="al-dia" id="mantente-al-dia" aria-labelledby="al-dia-titulo" data-instagram="{{@root.sitio.instagram}}">
-    <h2 class="al-dia__titulo" id="al-dia-titulo">Mantente al día</h2>
-    <p class="al-dia__texto">Lo último que publicamos en Instagram: eventos, giras y vida en la carrera.</p>
-    <div class="al-dia__publicaciones" id="al-dia-publicaciones"></div>
-    <a class="al-dia__boton" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">Ver toda la comunidad en Instagram <span aria-hidden="true">↗</span></a>
-</section>
-
 <section class="oportunidades" id="oportunidades" aria-labelledby="oportunidades-titulo">
-    <h2 class="oportunidades__titulo" id="oportunidades-titulo">Oportunidades de empleo</h2>
-    <p class="oportunidades__texto">Plazas y consultorías para el perfil ambiental, no solo de ingeniero ambiental: SIG y cartografía, agua, riesgos, salud y seguridad, bosques y más. Se actualizan solas y las que cierran desaparecen.</p>
-
-    <form class="oportunidades__filtros" novalidate>
-        <div class="oportunidades__pestanas" role="radiogroup" aria-label="Área de trabajo">
-            <label class="filtro-pestana"><input type="radio" name="area" value="" checked> Todas</label>
-            {{#each areasEmpleo}}
-            <label class="filtro-pestana" data-area="{{valor}}"><input type="radio" name="area" value="{{valor}}"> {{texto}}</label>
-            {{/each}}
-        </div>
-        <div class="oportunidades__busqueda" role="search">
-            <label class="visualmente-oculto" for="filtro-busqueda">Buscar oportunidades</label>
-            <input type="search" id="filtro-busqueda" name="busqueda" maxlength="60" autocomplete="off"
-                placeholder="Buscar: SIG, forestal, Tegucigalpa…" aria-describedby="filtro-aviso">
-            <label class="visualmente-oculto" for="filtro-modalidad">Modalidad</label>
-            <select id="filtro-modalidad" name="modalidad">
-                <option value="">Cualquier modalidad</option>
-                {{#each modalidades}}
-                <option value="{{valor}}">{{texto}}</option>
-                {{/each}}
-            </select>
-        </div>
-        <p class="oportunidades__aviso" id="filtro-aviso" aria-live="polite"></p>
-    </form>
-
+    <h2 class="oportunidades__titulo" id="oportunidades-titulo">Oportunidades</h2>
+    <p class="oportunidades__texto">Cursos, charlas, congresos, visitas técnicas y plazas para el perfil ambiental. Se actualiza sola: lo que cierra se va y lo nuevo aparece.</p>
+    <ul class="oportunidades__fila" id="oportunidades-lista" aria-describedby="oportunidades-estado"></ul>
     <p class="oportunidades__estado" id="oportunidades-estado" role="status">Cargando oportunidades…</p>
-    <ul class="oportunidades__lista" id="oportunidades-lista"></ul>
-
-    <div class="oportunidades__mas">
-        <p class="oportunidades__mas-titulo">Busca más en</p>
-        <ul class="oportunidades__busquedas">
-            {{#each busquedas}}
-            <li><a href="{{href}}" target="_blank" rel="noopener noreferrer"><strong>{{plataforma}}</strong> · {{titulo}} <span aria-hidden="true">↗</span></a></li>
-            {{/each}}
-        </ul>
-    </div>
 </section>
 {{/with}}
 {{/Layout}}
