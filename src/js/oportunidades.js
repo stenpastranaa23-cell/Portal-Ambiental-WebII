@@ -1,10 +1,9 @@
-// Seccion "Oportunidades y actividades": carga public/data/oportunidades.json y la filtra por pestana,
-// texto y modalidad. Las reglas (que es valido, que sigue abierto, como se filtra) estan en
+// Seccion "Oportunidades de empleo": carga public/data/oportunidades.json y la filtra por area de
+// trabajo (pestanas), texto y modalidad. Las reglas (que es valido, que sigue abierto, como se filtra) estan en
 // oportunidades-logica.js.
 
 import {
   AREAS,
-  GRUPOS,
   LARGO_MAXIMO_BUSQUEDA,
   LARGO_MINIMO_BUSQUEDA,
   MODALIDADES,
@@ -117,7 +116,7 @@ export function iniciarOportunidades() {
   function mostrar() {
     const filtradas = filtrarOportunidades(vigentes, {
       busqueda: validarBusqueda(),
-      grupo: permitido(formulario.elements.grupo.value, GRUPOS),
+      area: permitido(formulario.elements.area.value, AREAS),
       modalidad: permitido(modalidad.value, MODALIDADES),
     });
 
@@ -149,6 +148,11 @@ export function iniciarOportunidades() {
         console.warn(`Oportunidad "${id}" omitida: ${problemas.join('; ')}`);
       });
       vigentes = resultado.vigentes;
+      // Solo se ven las pestanas de las areas que hoy tienen algo abierto.
+      const conPlazas = new Set(vigentes.map((oportunidad) => oportunidad.area));
+      formulario.querySelectorAll('[data-area]').forEach((pestana) => {
+        pestana.hidden = !conPlazas.has(pestana.dataset.area);
+      });
       mostrar();
     })
     .catch((error) => {

@@ -1,5 +1,5 @@
 // Reglas de las publicaciones de Instagram: que es valido y en que orden se muestran.
-// La usan scripts/generar-instagram.js (al compilar), instagram.js (en la pagina) y las pruebas.
+// La usan scripts/generar-instagram.js (al compilar) y las pruebas.
 
 export const LARGO_RESUMEN = 140;
 

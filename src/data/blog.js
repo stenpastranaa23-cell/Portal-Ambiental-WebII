@@ -1,8 +1,7 @@
 // Datos de la pagina "Laboratorio de Areas Ambientales" (pagina-06-blog.html).
-// Las oportunidades viven en public/data/oportunidades.json y las publicaciones de Instagram en
-// public/data/instagram.json: los genera "npm run oportunidades" y la pagina los lee al abrirse.
+// Las oportunidades viven en public/data/oportunidades.json y las noticias en public/data/noticias.json:
+// los generan "npm run oportunidades" y "npm run noticias", y la pagina los lee al abrirse.
 
-import { GRUPOS } from '../js/oportunidades-logica.js';
 import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 
 // Fotos reales de giras y actividades de la carrera que pasan en el fondo de la portada.
@@ -81,40 +80,3 @@ export const puntosMuestreo = [
   { id: 'p2', numero: 2, x: 250, y: 170, nombre: 'Punto 2 · Zona agrícola', detalle: 'Escorrentía con sedimentos y agroquímicos. Se recomiendan barreras vivas y franjas de vegetación en la orilla.' },
   { id: 'p3', numero: 3, x: 380, y: 250, nombre: 'Punto 3 · Salida de la ciudad', detalle: 'Descargas de aguas residuales: baja el oxígeno. Prioridad para una planta de tratamiento.' },
 ];
-
-// Tarjetas "¿Sabías qué?": frente con la pregunta o el mito, reverso con la explicacion.
-export const datosCuriosos = [
-  {
-    etiqueta: '¿Sabías qué?',
-    frente: 'El agua fría guarda más oxígeno que la caliente.',
-    reverso: 'A 0 °C caben unos 14.6 mg/L de oxígeno; a 30 °C, solo unos 7.6. Por eso el calentamiento de un río estresa a los peces.',
-  },
-  {
-    etiqueta: 'Mito',
-    frente: '«La ingeniería ambiental es solo reciclar.»',
-    reverso: 'Realidad: también trata agua, mide el aire, protege suelos, diseña energía limpia y analiza el territorio con SIG.',
-  },
-  {
-    etiqueta: '¿Sabías qué?',
-    frente: 'Un bosque deja pasar al suelo la mayor parte de la lluvia.',
-    reverso: 'En un bosque corre por la superficie cerca del 15 % de la lluvia; en suelo desnudo, más del 80 %, y se lleva la tierra fértil.',
-  },
-  {
-    etiqueta: '¿Sabías qué?',
-    frente: 'Unas larvas de insecto pueden decir si un río está limpio.',
-    reverso: 'Las larvas de efímeras y moscas de piedra solo sobreviven en agua bien oxigenada: si desaparecen, algo anda mal.',
-  },
-];
-
-// Busquedas ya armadas en sitios de empleo y voluntariado: abren los resultados del dia en el sitio original.
-export const busquedas = [
-  { plataforma: 'LinkedIn', titulo: 'Empleo ambiental en Honduras', href: 'https://www.linkedin.com/jobs/search/?keywords=ingenier%C3%ADa%20ambiental&location=Honduras' },
-  { plataforma: 'LinkedIn', titulo: 'Empleo ambiental remoto', href: 'https://www.linkedin.com/jobs/search/?keywords=ingeniero%20ambiental&f_WT=2' },
-  { plataforma: 'LinkedIn', titulo: 'Pasantías ambientales', href: 'https://www.linkedin.com/jobs/search/?keywords=pasant%C3%ADa%20ambiental&location=Honduras' },
-  { plataforma: 'Computrabajo', titulo: 'Ingeniero ambiental', href: 'https://hn.computrabajo.com/trabajo-de-ingeniero-ambiental' },
-  { plataforma: 'Empleos.hn', titulo: 'Agronomía y ciencias ambientales', href: 'https://empleos.hn/busqueda-avanzada?keys=&field_departamento_value=All&field_categoria_target_id=48' },
-  { plataforma: 'ReliefWeb · ONU', titulo: 'ONG y cooperación', href: 'https://reliefweb.int/jobs?search=environment%20Honduras' },
-  { plataforma: 'Voluntarios ONU', titulo: 'Voluntariado en línea', href: 'https://app.unv.org/' },
-];
-
-export const grupos = Object.entries(GRUPOS).map(([valor, { texto }]) => ({ valor, texto }));

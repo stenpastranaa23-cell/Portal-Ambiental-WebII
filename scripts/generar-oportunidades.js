@@ -1,6 +1,6 @@
 // Genera public/data/oportunidades.json, que lee la pagina de oportunidades.
 // Junta las oportunidades cargadas a mano (src/data/oportunidades-manuales.json) con las de las fuentes
-// automaticas, descarta las invalidas, vencidas y repetidas, y ordena por fecha de cierre.
+// automaticas (Empleos.hn y ReliefWeb, ver scripts/fuentes/), descarta las invalidas, vencidas y repetidas, y ordena por fecha de cierre.
 //
 // Uso: npm run oportunidades
 // Corre solo antes de "npm run dev" y "npm run build", y cada dia en GitHub Actions.
@@ -9,6 +9,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import * as empleosHn from './fuentes/empleos-hn.js';
+import * as reliefweb from './fuentes/reliefweb.js';
 import { fechaComoTexto, prepararOportunidades } from '../src/js/oportunidades-logica.js';
 
 const raiz = resolve(import.meta.dirname, '..');
@@ -17,13 +18,21 @@ const ARCHIVO_SALIDA = resolve(raiz, 'public/data/oportunidades.json');
 const TIEMPO_LIMITE = 15000;
 const AGENTE = 'Mozilla/5.0 (compatible; lector-oportunidades/1.0)';
 
-async function descargar(url) {
-  const respuesta = await fetch(url, {
-    headers: { 'User-Agent': AGENTE, Accept: 'application/rss+xml, application/xml' },
-    signal: AbortSignal.timeout(TIEMPO_LIMITE),
-  });
-  if (!respuesta.ok) throw new Error(`respondió ${respuesta.status}`);
-  return respuesta.text();
+const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
+
+// ReliefWeb rechaza (406) una peticion si y otra no, y acepta la misma si se repite enseguida:
+// el primer reintento va sin espera y los demas esperan un poco mas cada vez.
+async function descargar(url, intentos = 4) {
+  for (let intento = 1; ; intento += 1) {
+    const respuesta = await fetch(url, {
+      headers: { 'User-Agent': AGENTE, Accept: 'application/rss+xml, application/xml' },
+      signal: AbortSignal.timeout(TIEMPO_LIMITE),
+    });
+    if (respuesta.ok) return respuesta.text();
+    const reintentable = [406, 429, 500, 502, 503, 504].includes(respuesta.status);
+    if (!reintentable || intento >= intentos) throw new Error(`respondió ${respuesta.status}`);
+    if (intento > 1) await esperar(2500 * (intento - 1));
+  }
 }
 
 async function leerManuales() {
@@ -36,12 +45,13 @@ async function leerManuales() {
   }
 }
 
-async function leerEmpleosHn() {
+// Lee los canales de una fuente, de uno en uno, y deja solo los puestos del perfil.
+async function leerFuente(fuente) {
   const oportunidades = [];
-  for (const canal of empleosHn.CANALES) {
+  for (const canal of fuente.CANALES) {
     try {
-      const publicaciones = empleosHn.parsearRss(await descargar(canal));
-      const ambientales = publicaciones.map(empleosHn.convertir).filter(Boolean);
+      const publicaciones = fuente.parsearRss(await descargar(canal));
+      const ambientales = publicaciones.map(fuente.convertir).filter(Boolean);
       console.log(`${canal}: ${publicaciones.length} publicaciones, ${ambientales.length} ambientales.`);
       oportunidades.push(...ambientales);
     } catch (error) {
@@ -62,7 +72,7 @@ function sinRepetidas(lista) {
 }
 
 const manuales = await leerManuales();
-const automaticas = await leerEmpleosHn();
+const automaticas = [...(await leerFuente(empleosHn)), ...(await leerFuente(reliefweb))];
 const hoy = fechaComoTexto();
 
 const { vigentes, descartadas } = prepararOportunidades(
