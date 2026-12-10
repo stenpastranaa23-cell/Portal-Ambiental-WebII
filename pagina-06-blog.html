@@ -3,13 +3,18 @@
 <section class="lab-portada" aria-labelledby="lab-titulo">
     <div class="lab-portada__escena">
         <div class="lab-portada__imagen" aria-hidden="true">
+            {{#each fotosPortada}}
+            <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1280.webp"
+                 srcset="img/blog/portada/{{this}}-640.webp 640w, img/blog/portada/{{this}}-1280.webp 1280w"
+                 sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
+            {{/each}}
         </div>
 
         <div class="lab-portada__contenido">
-            <p class="lab-portada__etiqueta">Explora · Experimenta · Descubre</p>
+            <p class="lab-portada__etiqueta">Toca · Mueve · Descubre</p>
             <h1 class="lab-portada__titulo" id="lab-titulo">Laboratorio de Áreas Ambientales</h1>
             <p class="lab-portada__texto">
-                Ponte en los zapatos de un ingeniero ambiental: elige un área, mueve los controles y mira qué pasa.
+                Datos de la Ingeniería Ambiental para tocarlos, como en un open campus: pasa por cada estación, mueve los controles y mira qué dicen.
             </p>
         </div>
         <p class="lab-portada__bajar" aria-hidden="true">Desliza</p>
@@ -33,7 +38,7 @@
             </ul>
             <p class="lab-portada__intro">Lo último que publicamos en Instagram: giras, eventos y vida en la carrera.</p>
             <div class="lab-portada__botones">
-                <a class="lab-portada__boton" href="#laboratorio">Entrar al laboratorio</a>
+                <a class="lab-portada__boton" href="#laboratorio">Ver las estaciones</a>
                 <a class="lab-portada__boton lab-portada__boton--claro" href="#mantente-al-dia">Mantente al día</a>
             </div>
         </div>
@@ -41,8 +46,8 @@
 </section>
 
 <section class="laboratorio" id="laboratorio" aria-labelledby="laboratorio-titulo">
-    <h2 class="laboratorio__titulo" id="laboratorio-titulo">Elige un área</h2>
-    <p class="laboratorio__texto">Toca una escena para abrir su laboratorio. Lo que cambies en los controles se ve en el paisaje.</p>
+    <h2 class="laboratorio__titulo" id="laboratorio-titulo">Recorre las estaciones</h2>
+    <p class="laboratorio__texto">Cinco estaciones, una por cada área de la carrera. Toca una, mueve los controles y descubre el dato que hay detrás: el paisaje cambia contigo.</p>
 
     <ul class="bandas">
         {{#each areas}}
@@ -56,7 +61,7 @@
                 <span class="banda__pregunta">{{pregunta}}</span>
                 <span class="banda__abrir" aria-hidden="true">Explorar</span>
             </button>
-            <div class="banda__contenido" id="panel-{{id}}" role="region" aria-label="Laboratorio: {{nombre}}" hidden>
+            <div class="banda__contenido" id="panel-{{id}}" role="region" aria-label="Estación: {{nombre}}" hidden>
                 <button class="banda__cerrar" type="button" aria-label="Cerrar {{nombre}}">×</button>
                 <header class="banda__encabezado">
                     <h3 class="banda__pregunta-abierta">{{pregunta}}</h3>

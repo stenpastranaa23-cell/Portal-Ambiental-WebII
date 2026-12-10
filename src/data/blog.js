@@ -5,6 +5,10 @@
 import { GRUPOS } from '../js/oportunidades-logica.js';
 import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 
+// Fotos reales de giras y actividades de la carrera que pasan en el fondo de la portada.
+// Se preparan con "npm run fotos" (recorte, color de los videos y WebP en 1280 y 640 px).
+export const fotosPortada = ['bosque', 'planta-agua', 'zoologia', 'laguna'];
+
 // Portada: las ultimas publicaciones de Instagram, insertadas con el codigo oficial de Instagram
 // (blockquote + embed.js). La mas reciente primero. No se actualizan solas: al publicar algo nuevo,
 // se agrega su enlace arriba y se quita el ultimo. Enlaces sin "?..." (ahi va quien lo compartio).
@@ -26,14 +30,15 @@ export const areas = [
     nombre: 'Calidad del agua',
     pregunta: '¿Pueden vivir peces en este río?',
     texto:
-      'Un ingeniero ambiental mide el oxígeno disuelto para saber si un río puede sostener vida. Mueve los controles y mira cómo cambia el río.',
+      'Dato: con más de 5 mg/L de oxígeno disuelto la mayoría de peces vive bien; bajo 2 mg/L el río se ahoga. Mueve los controles y mira cuánto oxígeno le queda.',
     respaldo: 'linear-gradient(120deg, #0d3b4a, #06202a)',
   },
   {
     id: 'energia',
     nombre: 'Energías renovables',
     pregunta: '¿Cuánta energía limpia puede generar un proyecto?',
-    texto: 'Elegir la fuente y dimensionar el sistema es parte del trabajo. Prueba distintas fuentes y tamaños.',
+    texto:
+      'Dato: no todas las fuentes rinden igual en cada lugar. Elige una fuente y el tamaño del proyecto, y mira a cuántos hogares abastece y cuánto CO₂ evita.',
     respaldo: 'linear-gradient(120deg, #5a4318, #1d2a2c)',
   },
   {
@@ -41,7 +46,7 @@ export const areas = [
     nombre: 'Suelos',
     pregunta: '¿A dónde va el agua cuando llueve?',
     texto:
-      'La cobertura del suelo decide si la lluvia se infiltra o corre arrastrando tierra. Compara un bosque con un suelo desnudo.',
+      'Dato: la cobertura del suelo decide si la lluvia se infiltra o corre arrastrando tierra. Compara un bosque con un suelo desnudo.',
     respaldo: 'linear-gradient(120deg, #2f3a1c, #3d2a18)',
   },
   {
@@ -49,7 +54,7 @@ export const areas = [
     nombre: 'Cartografía y SIG',
     pregunta: '¿Dónde conviene actuar primero?',
     texto:
-      'Los Sistemas de Información Geográfica superponen capas para diagnosticar una cuenca. Enciende y apaga capas y toca un punto de muestreo.',
+      'Dato: una cuenca se diagnostica superponiendo capas de información en un mapa. Enciende y apaga capas y toca un punto de muestreo.',
     respaldo: 'linear-gradient(120deg, #1c2f3a, #2b3a24)',
   },
   {
@@ -57,7 +62,7 @@ export const areas = [
     nombre: 'Zoología y biodiversidad',
     pregunta: '¿Qué nos dicen los insectos de un río?',
     texto:
-      'Algunos organismos solo viven en agua limpia: son bioindicadores. Marca los que encontraste en el muestreo.',
+      'Dato: algunos insectos solo viven en agua limpia; por eso se les llama bioindicadores. Marca los que encontraste y mira qué dice del río.',
     respaldo: 'linear-gradient(120deg, #1f3a22, #3a3418)',
   },
 ];

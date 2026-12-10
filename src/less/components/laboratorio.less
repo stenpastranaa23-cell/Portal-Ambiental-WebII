@@ -40,7 +40,7 @@
     --intro: 1;
     transition: --salida 0.8s cubic-bezier(0.65, 0, 0.35, 1), --intro 0.6s ease 1.05s;
   }
-  background: @verde-oscuro;
+  background: @fondo-alterno; // se ve abajo cuando la escena sube: crema, igual que la seccion siguiente
   color: @blanco;
 
   &__escena {
@@ -54,20 +54,49 @@
   // ---- la imagen grande ----
   &__imagen {
     position: absolute;
-    inset: 0;
+    inset: 0 0 -25%; // mas alta que la escena: al subir, su borde de abajo nunca se ve como una linea
     background: radial-gradient(circle at 20% 20%, @verde-medio 0%, @verde-oscuro 65%);
     transform: translateY(calc(var(--salida, 0) * -18%)) scale(calc(1.06 - var(--salida, 0) * 0.06));
     will-change: transform;
 
-    // Al bajar, el degradado se funde en el verde liso de la pagina (sin oscurecer a negro).
+    // Al bajar, el verde se difumina hacia el crema de la pagina: arriba queda un poco de verde
+    // que se desvanece, y las tarjetas quedan sobre crema, unido con la seccion de abajo.
     &::before {
       content: '';
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: @verde-oscuro;
+      background: linear-gradient(180deg, fade(@fondo-alterno, 0%) 0%, fade(@fondo-alterno, 85%) 22%, @fondo-alterno 42%);
       opacity: var(--salida, 0);
     }
+
+    // Velo verde sobre las fotos: conserva el color de la pagina y deja leer el titulo dorado.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        fade(@verde-oscuro, 78%) 0%,
+        fade(@verde-oscuro, 58%) 45%,
+        fade(@verde-oscuro, 84%) 80%
+      );
+    }
+  }
+
+  // Fotos reales de la carrera que se van turnando (7 s cada una) con un acercamiento lento.
+  &__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: foto-portada 28s linear infinite both;
+
+    &:nth-child(2) { animation-delay: 7s; }
+    &:nth-child(3) { animation-delay: 14s; }
+    &:nth-child(4) { animation-delay: 21s; }
   }
 
   // ---- titulo grande al centro ----
@@ -139,9 +168,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end; // pegada abajo: sin hueco antes de la seccion de estaciones
     gap: 26px;
-    padding: 64px 0 28px;
+    padding: 64px 0 40px;
     pointer-events: none;
   }
 
@@ -191,7 +220,7 @@
     zoom: var(--zoom);
     border-radius: 14px;
     background: @blanco; // igual al recuadro de Instagram, por si la publicacion es mas corta
-    box-shadow: 0 24px 50px fade(#000, 45%);
+    box-shadow: 0 20px 44px fade(@verde-oscuro, 28%);
     scroll-snap-align: center;
 
     // El codigo de Instagram trae margenes y bordes propios: se ajusta al marco de la tarjeta.
@@ -228,9 +257,11 @@
     gap: 10px;
     height: 64px;
     padding: 0 14px;
-    background: @blanco;
-    border-bottom: 1px solid @tarjeta-borde;
-    color: @verde-oscuro;
+    // Vidrio verde: deja ver difuminada la cabecera de Instagram que tapa, sin quedar en blanco.
+    background: fade(@verde-oscuro, 62%);
+    border-bottom: 1px solid fade(@blanco, 22%);
+    color: @blanco;
+    backdrop-filter: blur(14px) saturate(160%);
     text-decoration: none;
     .foco-visible();
 
@@ -256,8 +287,9 @@
   &__ver-perfil {
     flex: none;
     padding: 7px 14px;
+    border: 1px solid fade(@blanco, 38%);
     border-radius: 8px;
-    background: @verde-medio;
+    background: fade(@blanco, 16%);
     font-size: 0.85rem;
     font-weight: 700;
     color: @blanco;
@@ -283,11 +315,12 @@
     align-items: center;
     justify-content: center;
     height: 50px;
-    background: @tarjeta-fondo;
-    border-top: 1px solid @tarjeta-borde;
+    background: fade(@verde-oscuro, 62%);
+    border-top: 1px solid fade(@blanco, 22%);
+    backdrop-filter: blur(14px) saturate(160%);
     font-size: 0.95rem;
     font-weight: 700;
-    color: @verde-medio;
+    color: @blanco;
     text-decoration: none;
     .foco-visible();
 
@@ -301,7 +334,7 @@
     font-size: 0.95rem;
     line-height: 1.6;
     text-align: center;
-    color: fade(@blanco, 80%);
+    color: fade(@verde-oscuro, 85%);
     opacity: var(--intro, 0);
     transform: translateY(calc((1 - var(--intro, 0)) * 30px));
   }
@@ -349,25 +382,64 @@
     }
 
     &--claro {
-      background: fade(@blanco, 15%);
-      backdrop-filter: blur(6px);
+      background: @verde-oscuro;
 
       &:hover {
-        background: fade(@blanco, 28%);
+        background: @verde-medio;
       }
     }
   }
 
+  // Celular: todo cabe en una pantalla. Tarjetas mas chicas (se asoma la siguiente para invitar
+  // a deslizar), texto y botones mas pequenos y los dos botones en una fila.
   @media (max-width: @movil) {
     height: 140vh;
 
+    &__galeria {
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+
+    &__tarjetas {
+      --zoom: 0.7;
+      gap: 12px;
+      padding: 4px 20px 8px;
+    }
+
     &__tarjeta:nth-child(even) {
-      margin-top: 20px;
+      margin-top: 0;
+    }
+
+    &__intro {
+      max-width: 300px;
+      padding: 0 16px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    &__botones {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    &__boton {
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      white-space: nowrap;
     }
   }
 }
 
 // Tarjeta vertical con el video de cada area (en pausa hasta pasar el mouse o enfocarla).
+// Cada foto entra, se queda y sale fundiendose con la siguiente (4 fotos = 4 cuartos del ciclo).
+@keyframes foto-portada {
+  0% { opacity: 0; transform: scale(1.12); }
+  4% { opacity: 1; }
+  25% { opacity: 1; }
+  29% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
 @keyframes deslizar {
   0% { transform: scaleY(0); transform-origin: top; }
   50% { transform: scaleY(1); transform-origin: top; }
@@ -389,15 +461,29 @@
 .laboratorio {
   .seccion-blog();
   overflow-x: clip; // las franjas usan 100vw: que la barra de desplazamiento no cree scroll lateral
+  padding-top: 0; // pegada a la portada: las dos son crema y se leen como una sola
   padding-bottom: 0; // la ultima franja termina pegada a la siguiente seccion
   background: @fondo-alterno;
 
+  // Misma letra que el titulo de la portada, en el verde de los titulos de seccion.
   &__titulo {
     .titulo-seccion();
+    font-family: @fuente-titulo;
+    font-size: clamp(3rem, 6vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1;
+
+    @media (max-width: @movil) {
+      font-size: 2.5rem;
+    }
   }
 
   &__texto {
     .texto-seccion();
+
+    @media (max-width: @movil) {
+      font-size: 0.85rem;
+    }
   }
 }
 
@@ -921,10 +1007,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   max-width: 620px;
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .cifra {
@@ -998,7 +1080,195 @@
   gap: 8px;
 }
 
+// Celular: cada estacion abierta cabe en la pantalla, con letra y controles mas pequenos.
+// Va al final del archivo para ganarle a los estilos base de arriba.
+@media (max-width: @movil) {
+  .banda__contenido {
+    min-height: 0;
+    padding: 18px 14px 20px;
+  }
+
+  .banda__encabezado {
+    margin-bottom: 12px;
+    padding-right: 44px; // espacio para la X
+  }
+
+  .banda__pregunta-abierta {
+    font-size: 1.15rem;
+  }
+
+  .banda__texto {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .banda__cerrar {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+
+  .simulador {
+    gap: 14px;
+
+    &__controles {
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      // el desenfoque pesa mucho en celular: un vidrio mas opaco se ve igual y no traba el video
+      background: fade(#06131a, 70%);
+      backdrop-filter: none;
+    }
+
+    &__leyenda {
+      font-size: 0.62rem;
+    }
+
+    &__resultado {
+      gap: 8px;
+    }
+
+    &__nota,
+    &__ayuda {
+      margin-top: 10px;
+      font-size: 0.7rem;
+    }
+
+    &__boton {
+      padding: 7px 14px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .control {
+    gap: 2px;
+
+    &__nombre {
+      font-size: 0.8rem;
+    }
+
+    input[type='range'] {
+      min-height: 24px;
+    }
+  }
+
+  .opciones {
+    gap: 6px;
+  }
+
+  .opcion,
+  .interruptor,
+  .especie {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  .medida {
+    gap: 6px;
+
+    &__valor {
+      font-size: 2.4rem;
+    }
+
+    &__unidad {
+      font-size: 0.8rem;
+    }
+  }
+
+  .medidor {
+    height: 6px;
+  }
+
+  .estado {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .cifras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cifra {
+    padding-left: 8px;
+
+    &__valor {
+      font-size: 1.15rem;
+    }
+
+    &__nombre {
+      font-size: 0.68rem;
+    }
+  }
+
+  .barras {
+    gap: 6px;
+  }
+
+  .barra {
+    grid-template-columns: 64px 1fr 52px;
+    gap: 6px;
+    font-size: 0.78rem;
+
+    &__nombre {
+      font-size: 0.78rem;
+    }
+  }
+
+  .mapa-sig {
+    &__punto {
+      width: 26px;
+      height: 26px;
+      border-width: 2px;
+      font-size: 0.75rem;
+    }
+
+    &__leyenda {
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    &__info {
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .simulador__controles:has(.interruptor) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+
+    .simulador__leyenda,
+    .simulador__ayuda {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .especies {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .especie {
+    line-height: 1.25;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  // Sin movimiento: queda fija la primera foto.
+  .lab-portada__foto {
+    animation: none;
+
+    &:first-child {
+      opacity: 1;
+    }
+  }
+
   .lab-portada,
   .lab-portada[data-estado='abierta'],
   .lab-portada__tarjeta,

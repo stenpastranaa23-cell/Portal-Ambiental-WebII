@@ -16,3 +16,5 @@ public/data/
 
 # Videos originales sin preparar (pesan mucho); los listos van en public/video/
 videos-originales/
+# Fotos originales sin preparar; las listas (npm run fotos) van en public/img/blog/
+fotos-originales/

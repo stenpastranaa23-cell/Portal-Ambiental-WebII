@@ -13,7 +13,8 @@
     "datos": "npm run oportunidades && npm run instagram",
     "predev": "npm run datos",
     "prebuild": "npm run datos",
-    "videos": "node scripts/preparar-videos.js"
+    "videos": "node scripts/preparar-videos.js",
+    "fotos": "node scripts/preparar-fotos.js"
   },
   "devDependencies": {
     "less": "^4.9.1",
