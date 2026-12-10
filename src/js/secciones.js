@@ -3,8 +3,11 @@
 // alta que la pantalla, primero se recorre por dentro y al llegar a su final se pasa a la siguiente.
 // En pantallas tactiles se queda el ajuste de CSS (scroll-snap), que con el dedo funciona bien.
 
-const SELECTOR_PARADAS = '.lab-portada, .lab-portada__parada, .laboratorio, .calendario, .noticias, .sabias, .al-dia, .oportunidades';
-const ESPERA_TRAS_SALTO = 450; // ms: deja pasar la inercia del trackpad antes de aceptar otro salto
+const SELECTOR_PARADAS = '.lab-portada, .lab-portada__parada, .laboratorio, .calendario, .noticias, .oportunidades';
+// Tras un salto se ignoran los giros hasta que la rueda se quede quieta este tiempo: un deslizamiento
+// del trackpad sigue mandando giros (inercia) hasta un par de segundos despues de soltarlo, y cada uno
+// haria otro salto (la portada se saltaba la galeria de Instagram y llegaba a las estaciones).
+const QUIETUD = 260;
 const MARGEN = 4;
 
 export function iniciarSecciones() {
@@ -14,6 +17,17 @@ export function iniciarSecciones() {
   const raiz = document.documentElement;
 
   let ocupado = false;
+  let animando = false;
+  let reloj = null;
+
+  // Se suelta cuando ya termino el desplazamiento y la rueda lleva un rato quieta.
+  function esperarQuietud() {
+    window.clearTimeout(reloj);
+    reloj = window.setTimeout(() => {
+      if (animando) esperarQuietud();
+      else ocupado = false;
+    }, QUIETUD);
+  }
 
   const activar = () => raiz.classList.toggle('secciones-con-rueda', conMouse.matches);
   activar();
@@ -34,10 +48,12 @@ export function iniciarSecciones() {
 
   function ir(destino) {
     ocupado = true;
+    animando = Math.abs(window.scrollY - destino) > 1;
     window.scrollTo({ top: destino, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
-    const soltar = () => window.setTimeout(() => { ocupado = false; }, ESPERA_TRAS_SALTO);
-    if ('onscrollend' in window) window.addEventListener('scrollend', soltar, { once: true });
-    else window.setTimeout(soltar, 700);
+    const terminar = () => { animando = false; };
+    if ('onscrollend' in window) window.addEventListener('scrollend', terminar, { once: true });
+    else window.setTimeout(terminar, 800);
+    esperarQuietud();
   }
 
   window.addEventListener('wheel', (evento) => {
@@ -47,6 +63,7 @@ export function iniciarSecciones() {
     if (caja && caja.scrollHeight > caja.clientHeight + MARGEN) return;
     if (ocupado) {
       evento.preventDefault();
+      esperarQuietud(); // la inercia sigue: se alarga la espera
       return;
     }
 
