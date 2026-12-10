@@ -1,6 +1,7 @@
 {{#> Layout titulo="Laboratorio de Áreas Ambientales"}}
 {{#with blog}}
 <section class="lab-portada" aria-labelledby="lab-titulo">
+    <div class="lab-portada__parada" aria-hidden="true"></div>
     <div class="lab-portada__escena">
         <div class="lab-portada__imagen" aria-hidden="true">
             {{#each fotosPortada}}
@@ -48,7 +49,7 @@
 
 <section class="laboratorio" id="laboratorio" aria-labelledby="laboratorio-titulo">
     <h2 class="laboratorio__titulo" id="laboratorio-titulo">Recorre las estaciones</h2>
-    <p class="laboratorio__texto">Cinco estaciones, una por cada área de la carrera. Toca una, mueve los controles y descubre el dato que hay detrás: el paisaje cambia contigo.</p>
+    <p class="laboratorio__texto">Cinco estaciones, una por cada área de la carrera. Elige una, mueve los controles y descubre el dato que hay detrás: el paisaje cambia contigo.</p>
 
     <ul class="bandas">
         {{#each areas}}
@@ -58,13 +59,15 @@
                 <canvas class="banda__efectos"></canvas>
             </div>
             <button class="banda__boton" type="button" aria-expanded="false" aria-controls="panel-{{id}}">
+                <span class="banda__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{icono}}"/></svg></span>
                 <span class="banda__nombre">{{nombre}}</span>
-                <span class="banda__pregunta">{{pregunta}}</span>
-                <span class="banda__abrir" aria-hidden="true">Explorar</span>
             </button>
             <div class="banda__contenido" id="panel-{{id}}" role="region" aria-label="Estación: {{nombre}}" hidden>
-                <button class="banda__cerrar" type="button" aria-label="Cerrar {{nombre}}">×</button>
                 <header class="banda__encabezado">
+                    <p class="banda__area">
+                        <span class="banda__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{icono}}"/></svg></span>
+                        {{nombre}}
+                    </p>
                     <h3 class="banda__pregunta-abierta">{{pregunta}}</h3>
                     <p class="banda__texto">{{texto}}</p>
                 </header>
@@ -251,6 +254,28 @@
             <div class="calendario__detalle" aria-live="polite"></div>
         </div>
     </div>
+</section>
+
+<section class="noticias" id="noticias" aria-labelledby="noticias-titulo">
+    <h2 class="noticias__titulo" id="noticias-titulo">Noticias ambientales</h2>
+    <p class="noticias__texto">Lo que pasa en Honduras y el mundo, de medios ambientales confiables, en un solo lugar. Se actualiza sola.</p>
+    <div class="noticias__filtros" role="group" aria-label="Filtrar noticias">
+        <button type="button" class="noticias__filtro" data-ambito="todas" aria-pressed="true">Todas</button>
+        <button type="button" class="noticias__filtro" data-ambito="honduras" aria-pressed="false">Honduras</button>
+        <button type="button" class="noticias__filtro" data-ambito="mundial" aria-pressed="false">Mundo</button>
+    </div>
+    <div class="noticias__visor" aria-live="polite">
+        <p class="noticias__aviso">Cargando noticias…</p>
+    </div>
+    <p class="noticias__pie">
+        Fuentes: <a href="https://news.un.org/es/news/topic/climate-change" target="_blank" rel="noopener noreferrer">Noticias ONU</a>,
+        <a href="https://efeverde.com" target="_blank" rel="noopener noreferrer">EFEverde</a>,
+        <a href="https://elpais.com/clima-y-medio-ambiente/" target="_blank" rel="noopener noreferrer">El País</a>,
+        <a href="https://es.mongabay.com" target="_blank" rel="noopener noreferrer">Mongabay Latam</a>,
+        <a href="https://contracorriente.red" target="_blank" rel="noopener noreferrer">Contracorriente</a> y
+        <a href="https://proceso.hn" target="_blank" rel="noopener noreferrer">Proceso Digital</a>.
+        <span hidden>Actualizado el <time class="noticias__actualizado"></time>.</span>
+    </p>
 </section>
 
 <section class="sabias" aria-labelledby="sabias-titulo">

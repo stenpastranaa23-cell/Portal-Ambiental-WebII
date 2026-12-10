@@ -8,6 +8,7 @@ import { iniciarDatosCuriosos } from './datos-curiosos.js';
 import { iniciarInstagram } from './instagram.js';
 import { iniciarOportunidades } from './oportunidades.js';
 import { iniciarCalendario } from './calendario.js';
+import { iniciarNoticias } from './noticias.js';
 
 iniciarCarga();
 iniciarMenu();
@@ -16,3 +17,4 @@ iniciarDatosCuriosos();
 iniciarInstagram();
 iniciarOportunidades();
 iniciarCalendario();
+iniciarNoticias();
