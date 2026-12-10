@@ -102,6 +102,16 @@
   white-space: nowrap;
 }
 
-// Desplazamiento por secciones: solo con mouse o trackpad, y lo hace js/secciones.js.
-// Con el dedo la pagina se desliza libre: un ajuste de CSS (scroll-snap) jalaba el dedo hacia el
-// inicio de cada seccion y se sentia trabado, sobre todo en las secciones mas altas que la pantalla.
+// Salto de la portada: al bajar desde la portada se llega de una vez a la seccion de abajo; del resto
+// de la pagina para abajo el scroll es libre. Con mouse lo hace js/secciones.js; con el dedo, este
+// ajuste suave (proximity) que solo tiene dos paradas: la portada y la seccion que le sigue.
+@media (pointer: coarse) {
+  html:has(.lab-portada) {
+    scroll-snap-type: y proximity;
+  }
+
+  .lab-portada,
+  .lab-portada + section {
+    scroll-snap-align: start;
+  }
+}
