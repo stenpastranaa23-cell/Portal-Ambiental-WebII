@@ -389,11 +389,18 @@
 .laboratorio {
   .seccion-blog();
   overflow-x: clip; // las franjas usan 100vw: que la barra de desplazamiento no cree scroll lateral
+  padding-top: 0; // pegada a la portada: las dos son crema y se leen como una sola
   padding-bottom: 0; // la ultima franja termina pegada a la siguiente seccion
   background: @fondo-alterno;
 
+  // Misma letra y color que el titulo de la portada.
   &__titulo {
     .titulo-seccion();
+    font-family: @fuente-titulo;
+    font-size: clamp(3rem, 6vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1;
+    color: @dorado;
   }
 
   &__texto {
