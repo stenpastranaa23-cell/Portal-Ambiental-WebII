@@ -1,12 +1,13 @@
-// Datos de la pagina "Laboratorio de Areas Ambientales" (pagina-06-blog.html).
+// Datos de la pagina del blog (pagina-06-blog.html).
 // Las oportunidades viven en public/data/oportunidades.json y las noticias en public/data/noticias.json:
 // los generan "npm run oportunidades" y "npm run noticias", y la pagina los lee al abrirse.
 
 import { BIOINDICADORES } from '../js/laboratorio/modelos.js';
 
 // Fotos reales de giras y actividades de la carrera que pasan en el fondo de la portada.
-// Se preparan con "npm run fotos" (recorte, color de los videos y WebP en 1280 y 640 px).
-export const fotosPortada = ['bosque', 'planta-agua', 'zoologia', 'laguna'];
+// Se preparan con "npm run fotos" (recorte, color de los videos y WebP en 1920 y 960 px).
+// Solo las que se ven nitidas a pantalla completa; si agregan otra, que sea de buena resolucion.
+export const fotosPortada = ['laguna', 'zoologia'];
 
 // Portada: las ultimas publicaciones de Instagram, insertadas con el codigo oficial de Instagram
 // (blockquote + embed.js). La mas reciente primero. No se actualizan solas: al publicar algo nuevo,

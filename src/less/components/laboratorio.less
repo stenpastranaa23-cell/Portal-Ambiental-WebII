@@ -56,32 +56,33 @@
     position: absolute;
     inset: 0 0 -25%; // mas alta que la escena: al subir, su borde de abajo nunca se ve como una linea
     background: radial-gradient(circle at 20% 20%, @verde-medio 0%, @verde-oscuro 65%);
-    transform: translateY(calc(var(--salida, 0) * -18%)) scale(calc(1.06 - var(--salida, 0) * 0.06));
+    transform: translateY(calc(var(--salida, 0) * -10%));
     will-change: transform;
+  }
 
-    // Al bajar, el verde se difumina hacia el crema de la pagina: arriba queda un poco de verde
-    // que se desvanece, y las tarjetas quedan sobre crema, unido con la seccion de abajo.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: linear-gradient(180deg, fade(@fondo-alterno, 0%) 0%, fade(@fondo-alterno, 85%) 22%, @fondo-alterno 42%);
-      opacity: var(--salida, 0);
-    }
+  // Sombra solo detras del texto (a la izquierda) y del menu (arriba). Las fotos no llevan velo:
+  // ya vienen editadas con la colorimetria de los videos (scripts/preparar-fotos.js).
+  &__sombra {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, fade(#0d1610, 62%) 0%, fade(#0d1610, 34%) 34%, fade(#0d1610, 0%) 62%),
+      linear-gradient(180deg, fade(#0d1610, 40%) 0%, fade(#0d1610, 0%) 18%);
+    opacity: calc(1 - var(--salida, 0));
+    pointer-events: none;
+  }
 
-    // Velo verde sobre las fotos: conserva el color de la pagina y deja leer el titulo dorado.
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        fade(@verde-oscuro, 78%) 0%,
-        fade(@verde-oscuro, 58%) 45%,
-        fade(@verde-oscuro, 84%) 80%
-      );
-    }
+  // Al bajar, el crema de la seccion siguiente sube desde el borde de abajo y la foto se funde en el:
+  // arriba la foto queda con su color, y la galeria queda sobre crema, unida con lo que sigue.
+  &__crema {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      fade(@fondo-alterno, 0%) calc(100% - var(--salida, 0) * 97%),
+      @fondo-alterno calc(135% - var(--salida, 0) * 117%)
+    );
+    pointer-events: none;
   }
 
   // Fotos reales de la carrera que se van turnando (7 s cada una) con un acercamiento lento.
@@ -92,23 +93,22 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    animation: foto-portada 28s linear infinite both;
+    // Dos fotos de 8 s cada una que se cruzan.
+    animation: foto-portada 16s linear infinite both;
 
-    &:nth-child(2) { animation-delay: 7s; }
-    &:nth-child(3) { animation-delay: 14s; }
-    &:nth-child(4) { animation-delay: 21s; }
+    &:nth-child(2) { animation-delay: 8s; }
   }
 
-  // ---- titulo grande al centro ----
+  // ---- titulo a la izquierda, como en una portada de revista ----
   &__contenido {
     position: absolute;
     inset: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 120px 24px 80px;
-    text-align: center;
+    padding: 120px 24px 80px max(24px, calc(50vw - 580px));
+    text-align: left;
     opacity: calc(1 - var(--salida, 0) * 1.8);
     transform: translateY(calc(var(--salida, 0) * -90px));
   }
@@ -122,17 +122,17 @@
   }
 
   &__titulo {
-    max-width: 900px;
+    max-width: 640px;
     margin-top: 10px;
     font-family: @fuente-titulo;
-    font-size: clamp(3.6rem, 11vw, 7.5rem);
+    font-size: clamp(3.4rem, 8vw, 6.4rem);
     line-height: 0.95;
-    color: @dorado;
-    text-shadow: 0 4px 30px fade(#000, 45%);
+    color: @blanco;
+    text-shadow: 0 4px 30px fade(#000, 40%);
   }
 
   &__texto {
-    max-width: 560px;
+    max-width: 460px;
     margin-top: 18px;
     font-size: 1.1rem;
     line-height: 1.6;
@@ -170,7 +170,7 @@
     align-items: center;
     justify-content: center; // centrada en la pantalla: sin un hueco grande arriba
     gap: 22px;
-    padding: 40px 0;
+    padding: 14vh 0 32px;
     pointer-events: none;
   }
 
@@ -409,6 +409,18 @@
   @media (max-width: @movil) {
     height: 140vh;
 
+    // En celular el texto va abajo y la sombra solo en esa parte: la foto queda limpia arriba.
+    &__contenido {
+      justify-content: flex-end;
+      padding-bottom: 96px;
+    }
+
+    &__sombra {
+      background:
+        linear-gradient(0deg, fade(#0d1610, 86%) 0%, fade(#0d1610, 66%) 40%, fade(#0d1610, 0%) 72%),
+        linear-gradient(180deg, fade(#0d1610, 40%) 0%, fade(#0d1610, 0%) 14%);
+    }
+
     &__galeria {
       gap: 16px;
       padding-bottom: 28px;
@@ -445,12 +457,12 @@
 }
 
 // Tarjeta vertical con el video de cada area (en pausa hasta pasar el mouse o enfocarla).
-// Cada foto entra, se queda y sale fundiendose con la siguiente (4 fotos = 4 cuartos del ciclo).
+// Cada foto entra, se queda y sale fundiendose con la siguiente (2 fotos = 2 mitades del ciclo).
 @keyframes foto-portada {
-  0% { opacity: 0; transform: scale(1.12); }
-  4% { opacity: 1; }
-  25% { opacity: 1; }
-  29% { opacity: 0; transform: scale(1); }
+  0% { opacity: 0; transform: scale(1.08); }
+  6% { opacity: 1; }
+  50% { opacity: 1; }
+  56% { opacity: 0; transform: scale(1); }
   100% { opacity: 0; transform: scale(1); }
 }
 
