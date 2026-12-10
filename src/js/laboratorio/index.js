@@ -1,7 +1,7 @@
-// Laboratorio de Areas Ambientales: franjas de cine apiladas que se despliegan.
-// Cada franja tiene su video de fondo (fondo.js) desde el inicio. Al abrirla se arma su simulador
-// a partir de su <template id="sim-...">; el simulador manda la escena con el evento "lab:escena"
-// y el video de la franja cambia. Solo hay una franja abierta a la vez.
+// Laboratorio de Areas Ambientales: estaciones en tarjetas que se expanden (una siempre abierta).
+// Cada tarjeta tiene su video de fondo (fondo.js); solo corre el de la abierta. Al abrirla se arma su
+// simulador a partir de su <template id="sim-...">; el simulador manda la escena con el evento
+// "lab:escena" y el video de la tarjeta cambia.
 
 import { crearFondo } from './fondo.js';
 import { iniciarPortada } from './portada.js';
@@ -18,7 +18,6 @@ const SIMULADORES = {
   suelos: iniciarSuelos,
   biodiversidad: iniciarBiodiversidad,
 };
-const DURACION = 900; // igual que la transicion de altura en laboratorio.less
 
 function montarSimulador(banda) {
   const contenedor = banda.querySelector('[data-simulador]');
@@ -48,58 +47,48 @@ export function iniciarLaboratorio() {
 
   const bandas = [...laboratorio.querySelectorAll('.banda')];
   const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const esperas = new WeakMap();
+  const celular = window.matchMedia('(max-width: 767px)');
+  const fondos = new Map();
 
-  // La altura se anima de la medida actual a la nueva; al terminar se deja en "auto" (abierta)
-  // para que siga al contenido si este cambia de tamano.
-  function animarAltura(banda, hasta, alTerminar) {
-    window.clearTimeout(esperas.get(banda));
-    banda.style.height = `${banda.getBoundingClientRect().height}px`;
-    banda.getBoundingClientRect(); // fija la altura de partida antes de cambiarla
-    banda.style.height = hasta;
-    esperas.set(banda, window.setTimeout(alTerminar, sinMovimiento.matches ? 0 : DURACION));
-  }
-
-  function cerrar(banda, { devolverFoco = false } = {}) {
-    if (!banda.classList.contains('banda--abierta')) return;
-    const boton = banda.querySelector('.banda__boton');
-    const contenido = banda.querySelector('.banda__contenido');
-    boton.setAttribute('aria-expanded', 'false');
-    banda.classList.remove('banda--abierta');
-    animarAltura(banda, '', () => {
-      contenido.hidden = true;
-      banda.style.height = '';
-    });
-    if (devolverFoco) boton.focus();
-  }
-
-  function abrir(banda) {
-    // Si otra estaba abierta, se espera a que se cierre para que la pagina no salte al desplazar.
-    const habiaOtra = bandas.some((otra) => otra !== banda && otra.classList.contains('banda--abierta'));
-    bandas.filter((otra) => otra !== banda).forEach((otra) => cerrar(otra));
-    const boton = banda.querySelector('.banda__boton');
-    const contenido = banda.querySelector('.banda__contenido');
+  // Siempre hay una estacion abierta: al elegir otra, la anterior vuelve a ser una tarjeta angosta.
+  function abrir(banda, { desplazar = true } = {}) {
+    if (banda.classList.contains('banda--abierta')) return;
+    for (const otra of bandas) {
+      if (otra === banda || !otra.classList.contains('banda--abierta')) continue;
+      otra.classList.remove('banda--abierta');
+      otra.querySelector('.banda__boton').setAttribute('aria-expanded', 'false');
+      otra.querySelector('.banda__contenido').hidden = true;
+      fondos.get(otra).activar(false);
+    }
     montarSimulador(banda);
-    contenido.hidden = false;
-    boton.setAttribute('aria-expanded', 'true');
+    banda.querySelector('.banda__contenido').hidden = false;
+    banda.querySelector('.banda__boton').setAttribute('aria-expanded', 'true');
     banda.classList.add('banda--abierta');
-    animarAltura(banda, `${contenido.scrollHeight}px`, () => {
-      banda.style.height = 'auto';
-    });
-    banda.querySelector('.banda__cerrar').focus({ preventScroll: true });
-    const espera = sinMovimiento.matches ? 0 : habiaOtra ? DURACION : 150;
-    window.setTimeout(() => banda.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' }), espera);
+    fondos.get(banda).activar(true);
+    banda.querySelector('.banda__contenido').focus({ preventScroll: true });
+    // En celular las estaciones estan apiladas: se lleva la abierta al inicio de la pantalla.
+    if (desplazar && celular.matches) {
+      banda.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 
   iniciarPortada();
 
   for (const banda of bandas) {
     const fondo = crearFondo(banda, banda.dataset.area);
+    fondos.set(banda, fondo);
+    banda.querySelector('.banda__contenido').tabIndex = -1;
     banda.addEventListener('lab:escena', (evento) => fondo.aplicar(evento.detail));
     banda.querySelector('.banda__boton').addEventListener('click', () => abrir(banda));
-    banda.querySelector('.banda__cerrar').addEventListener('click', () => cerrar(banda, { devolverFoco: true }));
-    banda.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape') cerrar(banda, { devolverFoco: true });
-    });
+  }
+
+  // De entrada se ve el laboratorio de la primera estacion (sin mover la pagina ni el foco).
+  if (bandas.length) {
+    const primera = bandas[0];
+    montarSimulador(primera);
+    primera.querySelector('.banda__contenido').hidden = false;
+    primera.querySelector('.banda__boton').setAttribute('aria-expanded', 'true');
+    primera.classList.add('banda--abierta');
+    fondos.get(primera).activar(true);
   }
 }

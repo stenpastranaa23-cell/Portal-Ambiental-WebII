@@ -27,6 +27,7 @@ export function crearFondo(banda, area) {
   let pedido = area;
   let velocidad = 1;
   let visible = false;
+  let activa = false; // solo la estacion abierta reproduce su video; las angostas muestran su imagen
   let animando = false;
   let ultimoTiempo = 0;
 
@@ -57,7 +58,7 @@ export function crearFondo(banda, area) {
     return video;
   }
 
-  const debeReproducir = () => visible && !document.hidden && !sinMovimiento.matches;
+  const debeReproducir = () => activa && visible && !document.hidden && !sinMovimiento.matches;
 
   function reproducir() {
     const video = activo ? videos.get(activo) : null;
@@ -251,6 +252,14 @@ export function crearFondo(banda, area) {
   mostrar(area);
 
   return {
+    activar(valor) {
+      activa = valor;
+      if (valor) {
+        const base = videos.get(area);
+        if (base) base.preload = 'auto';
+      }
+      revisar();
+    },
     aplicar(escena) {
       for (const [clave, valor] of Object.entries(escena.vars ?? {})) {
         const nombre = clave === 'veloColor' ? '--velo-color' : `--${clave}`;

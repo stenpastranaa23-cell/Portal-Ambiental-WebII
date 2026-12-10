@@ -25,14 +25,26 @@
   }
 }
 
+// Todos los titulos de seccion del blog: la letra cursiva de la portada, en verde y centrados.
 .titulo-seccion() {
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-family: @fuente-titulo;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
   color: @verde-oscuro;
+
+  @media (max-width: @movil) {
+    font-size: 2.5rem;
+  }
 }
 
+// Centrado y en una columna angosta para que se lea comodo bajo el titulo.
 .texto-seccion() {
+  max-width: 680px;
   margin-top: 6px;
   margin-bottom: 28px;
+  text-align: center;
   color: @texto-suave;
 }
 
@@ -81,4 +93,39 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+// Desplazamiento por secciones (solo en esta pagina): cada vuelta de la rueda deja la pagina justo al
+// inicio de una seccion. La portada tiene dos paradas: el titulo y la galeria de Instagram.
+// Las secciones mas altas que la pantalla se pueden recorrer por dentro con normalidad.
+html:has(.lab-portada) {
+  scroll-snap-type: y mandatory;
+
+  footer {
+    scroll-snap-align: end;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-snap-type: y proximity;
+  }
+}
+
+.lab-portada,
+.laboratorio,
+.calendario,
+.noticias,
+.sabias,
+.al-dia,
+.oportunidades {
+  scroll-snap-align: start;
+}
+
+.lab-portada__parada {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100vh;
+  pointer-events: none;
+  scroll-snap-align: start;
 }

@@ -1,0 +1,433 @@
+// Noticias ambientales (pagina-06-blog.html + js/noticias.js).
+// Como la referencia: imagen grande a la izquierda con flechas, linea y numero; titular y resumen a
+// la derecha; y un carrusel de las siguientes noticias montado sobre el borde de la imagen.
+
+@noticia-alto: 600px;
+
+.noticias {
+  .seccion-blog();
+  background: @fondo-alterno;
+
+  &__titulo {
+    .titulo-seccion();
+  }
+
+  &__texto {
+    .texto-seccion();
+  }
+
+  &__filtros {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  &__filtro {
+    padding: 8px 18px;
+    border: 1px solid fade(@verde-oscuro, 18%);
+    border-radius: 999px;
+    background: @blanco;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: @verde-oscuro;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    .foco-visible();
+
+    &[aria-pressed='true'] {
+      border-color: @verde-oscuro;
+      background: @verde-oscuro;
+      color: @blanco;
+    }
+  }
+
+  &__aviso {
+    padding: 40px 20px;
+    border-radius: 20px;
+    background: @blanco;
+    text-align: center;
+    color: @texto-suave;
+  }
+
+  &__pie {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    text-align: center;
+    color: @texto-suave;
+
+    a {
+      color: @verde-medio;
+      font-weight: 700;
+    }
+  }
+}
+
+.destacada {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  height: @noticia-alto;
+  overflow: hidden;
+  border-radius: 24px;
+  background: @blanco;
+  box-shadow: 0 24px 60px fade(@verde-oscuro, 16%);
+
+  // ---- lado de la imagen ----
+  &__lado {
+    position: relative;
+    overflow: hidden;
+    color: @blanco;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, fade(#000, 35%) 0%, fade(#000, 0%) 30%, fade(#000, 0%) 60%, fade(#000, 60%) 100%);
+      pointer-events: none;
+    }
+  }
+
+  &__imagen {
+    position: absolute;
+    inset: 0;
+    display: block;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: noticia-entra 0.7s ease both;
+    }
+  }
+
+  &__fuente {
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    left: 22px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  &__controles {
+    position: absolute;
+    z-index: 1;
+    left: 22px;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__flecha {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1px solid fade(@blanco, 70%);
+    border-radius: 50%;
+    background: fade(@blanco, 8%);
+    font: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: @blanco;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: fade(@blanco, 25%);
+    }
+  }
+
+  &__linea {
+    position: relative;
+    flex: 1;
+    max-width: 160px;
+    height: 2px;
+    margin-left: 10px;
+    background: fade(@blanco, 35%);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--avance, 0%);
+      background: @blanco;
+      transition: width 0.5s ease;
+    }
+  }
+
+  &__numero {
+    margin-left: auto;
+    font-size: 1.6rem;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---- lado del texto ----
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 36px clamp(22px, 3vw, 44px) 236px; // abajo queda el carrusel
+    animation: noticia-entra 0.6s ease both;
+  }
+
+  &__ambito {
+    font-family: @fuente-titulo;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: @dorado;
+  }
+
+  &__titular {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    line-height: 1.2;
+    color: @verde-oscuro;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    outline: none;
+  }
+
+  &__meta {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: @texto-suave;
+  }
+
+  &__resumen {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: @texto-oscuro;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  // Boton con el circulo dorado, como "Explore" en la referencia.
+  &__leer {
+    position: relative;
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 10px 4px 10px 22px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: @verde-oscuro;
+    isolation: isolate; // el circulo dorado (z-index -1) queda detras del texto, no de la tarjeta
+    .foco-visible();
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: 0;
+      top: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: fade(@dorado, 55%);
+      transform: translateY(-50%);
+      transition: width 0.3s ease, border-radius 0.3s ease;
+    }
+
+    &::after {
+      content: ' →';
+    }
+
+    &:hover::before {
+      width: 100%;
+      border-radius: 999px;
+    }
+  }
+
+  // ---- carrusel montado sobre el borde de la imagen ----
+  &__carrusel {
+    position: absolute;
+    z-index: 2;
+    left: 36%;
+    right: 0;
+    bottom: 28px;
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    padding: 6px 28px 10px 6px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+.mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 140px;
+  height: 180px;
+  padding: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: @verde-medio;
+  font: inherit;
+  text-align: left;
+  color: @blanco;
+  cursor: pointer;
+  box-shadow: 0 12px 28px fade(#000, 28%);
+  transition: transform 0.3s ease;
+  .foco-visible();
+
+  &:hover {
+    transform: translateY(-6px);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, fade(#000, 0%) 30%, fade(#000, 78%) 100%);
+  }
+
+  &__imagen {
+    position: absolute;
+    inset: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__fuente,
+  &__titular {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__fuente {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  &__titular {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+}
+
+// Sin imagen: fondo verde con el nombre del medio.
+.destacada__imagen--sin-imagen,
+.mini__imagen--sin-imagen {
+  background:
+    radial-gradient(circle at 25% 20%, fade(@dorado, 35%), transparent 55%),
+    linear-gradient(135deg, @verde-medio, @verde-oscuro);
+}
+
+.destacada__imagen--sin-imagen::before {
+  content: attr(data-fuente);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: @fuente-titulo;
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: fade(@blanco, 70%);
+}
+
+@keyframes noticia-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+// Tableta y celular: imagen arriba, texto debajo y el carrusel en una fila que se desliza.
+@media (max-width: 900px) {
+  .destacada {
+    grid-template-columns: 1fr;
+    height: auto;
+
+    &__lado {
+      aspect-ratio: 16 / 10;
+    }
+
+    &__texto {
+      padding: 22px 20px 12px;
+    }
+
+    &__carrusel {
+      position: static;
+      padding: 8px 20px 20px;
+    }
+  }
+
+  .mini {
+    width: 132px;
+    height: 170px;
+  }
+}
+
+@media (max-width: @movil) {
+  .noticias__filtro {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+  }
+
+  .destacada {
+    &__ambito {
+      font-size: 1.7rem;
+    }
+
+    &__titular {
+      font-size: 1.15rem;
+    }
+
+    &__resumen {
+      font-size: 0.85rem;
+    }
+
+    &__numero {
+      font-size: 1.3rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destacada__imagen img,
+  .destacada__texto {
+    animation: none;
+  }
+}

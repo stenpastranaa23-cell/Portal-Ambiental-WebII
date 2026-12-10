@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Cada hora se vuelve a publicar con lo ultimo de Instagram y las oportunidades nuevas.
+  # Cada hora se vuelve a publicar con lo ultimo de Instagram, las oportunidades y las noticias nuevas.
   schedule:
     - cron: '0 * * * *'
   # Permite publicar a mano desde la pestana Actions de GitHub.

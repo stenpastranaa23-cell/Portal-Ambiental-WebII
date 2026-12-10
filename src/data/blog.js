@@ -24,9 +24,11 @@ export const instagramPortada = [
 // Franjas del laboratorio, en el orden en que se apilan. `id` une la franja con su simulador
 // (src/js/laboratorio/), su <template id="sim-..."> y su video (public/video/lab/{id}.mp4).
 // `respaldo` es el degradado que se ve mientras el video carga o si falta.
+// icono: trazo SVG (24x24, solo linea) que identifica cada estacion en su tarjeta.
 export const areas = [
   {
     id: 'agua',
+    icono: 'M12 3c-3.5 4.6-6 8-6 11a6 6 0 0 0 12 0c0-3-2.5-6.4-6-11z',
     nombre: 'Calidad del agua',
     pregunta: '¿Pueden vivir peces en este río?',
     texto:
@@ -35,6 +37,7 @@ export const areas = [
   },
   {
     id: 'energia',
+    icono: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
     nombre: 'Energías renovables',
     pregunta: '¿Cuánta energía limpia puede generar un proyecto?',
     texto:
@@ -43,6 +46,7 @@ export const areas = [
   },
   {
     id: 'suelos',
+    icono: 'M3 8l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 16l9 4 9-4',
     nombre: 'Suelos',
     pregunta: '¿A dónde va el agua cuando llueve?',
     texto:
@@ -51,6 +55,7 @@ export const areas = [
   },
   {
     id: 'sig',
+    icono: 'M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     nombre: 'Cartografía y SIG',
     pregunta: '¿Dónde conviene actuar primero?',
     texto:
@@ -59,6 +64,7 @@ export const areas = [
   },
   {
     id: 'biodiversidad',
+    icono: 'M5 20c0-9 6-15 15-15 0 9-6 15-15 15zM5 20l8-8',
     nombre: 'Zoología y biodiversidad',
     pregunta: '¿Qué nos dicen los insectos de un río?',
     texto:

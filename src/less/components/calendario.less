@@ -1,0 +1,336 @@
+// Calendario ambiental (pagina-06-blog.html + js/calendario.js).
+// Un panel de vidrio esmerilado (glassmorphism) sobre manchas de color difuminadas, sin imagen:
+// a la izquierda el mes, a la derecha que se celebra el dia elegido y por que.
+
+@cal-vidrio: fade(@blanco, 46%);
+@cal-borde: fade(@blanco, 70%);
+
+.calendario {
+  .seccion-blog();
+  background: @fondo-alterno;
+
+  &__titulo {
+    .titulo-seccion();
+  }
+
+  &__texto {
+    .texto-seccion();
+  }
+
+  // Manchas de color detras del vidrio: es lo que el desenfoque deja ver.
+  &__escenario {
+    position: relative;
+    isolation: isolate;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: -40px;
+      left: 4%;
+      width: 360px;
+      height: 360px;
+      background: fade(#4f8a4f, 55%);
+    }
+
+    &::after {
+      right: 6%;
+      bottom: -50px;
+      width: 380px;
+      height: 320px;
+      background: fade(@dorado, 50%);
+    }
+  }
+
+  &__vidrio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(18px, 3vw, 36px);
+    padding: clamp(18px, 3vw, 32px);
+    border: 1px solid @cal-borde;
+    border-radius: 24px;
+    background: @cal-vidrio;
+    box-shadow: 0 24px 60px fade(@verde-oscuro, 14%), inset 0 1px 0 fade(@blanco, 80%);
+    backdrop-filter: blur(22px) saturate(150%);
+
+    @media (max-width: 860px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // ---- mes ----
+  &__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  &__nombre-mes {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1;
+    color: @verde-oscuro;
+  }
+
+  &__flecha,
+  &__volver {
+    border: 1px solid @cal-borde;
+    background: fade(@blanco, 55%);
+    font: inherit;
+    color: @verde-oscuro;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: @blanco;
+    }
+  }
+
+  &__flecha {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  &__tabla {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+
+    th {
+      padding-bottom: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: @texto-suave;
+    }
+
+    td {
+      padding: 0;
+      text-align: center;
+    }
+  }
+
+  &__dia {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    max-height: 52px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: none;
+    font: inherit;
+    font-size: 0.95rem;
+    color: @texto-oscuro;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: fade(@blanco, 60%);
+    }
+
+    // Punto debajo del numero: dorado si es fecha hondurena, verde si es mundial.
+    &--honduras,
+    &--mundial {
+      font-weight: 700;
+      color: @verde-oscuro;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 6px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    &--honduras::after {
+      background: @dorado;
+    }
+
+    &--mundial::after {
+      background: #4f8a4f;
+    }
+
+    &--hoy {
+      border-color: @dorado;
+    }
+
+    &[aria-pressed='true'] {
+      background: @verde-oscuro;
+      color: @blanco;
+
+      &::after {
+        background: @blanco;
+      }
+    }
+  }
+
+  &__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  &__volver {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  &__leyenda {
+    display: flex;
+    gap: 14px;
+    font-size: 0.8rem;
+    color: @texto-suave;
+
+    span::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: #4f8a4f;
+    }
+
+    .calendario__clave--honduras::before {
+      background: @dorado;
+    }
+  }
+
+  // ---- detalle del dia ----
+  &__detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(18px, 2.5vw, 26px);
+    border: 1px solid @cal-borde;
+    border-radius: 18px;
+    background: fade(@blanco, 38%);
+  }
+
+  &__cuando {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: @dorado-hover;
+  }
+
+  &__fecha {
+    margin-top: -8px;
+    font-size: 1.25rem;
+    color: @verde-oscuro;
+  }
+
+  &__vacio {
+    color: @texto-suave;
+  }
+
+  &__proxima {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid @cal-borde;
+    border-radius: 14px;
+    background: fade(@blanco, 55%);
+    font: inherit;
+    text-align: left;
+    color: @verde-oscuro;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: @blanco;
+    }
+  }
+
+  &__proxima-etiqueta {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @texto-suave;
+  }
+
+  &__proxima-nombre {
+    font-weight: 700;
+  }
+
+  @media (max-width: @movil) {
+    &__dia {
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    &__tabla th {
+      font-size: 0.68rem;
+    }
+
+    &__fecha {
+      font-size: 1.05rem;
+    }
+
+    &__escenario::before,
+    &__escenario::after {
+      width: 220px;
+      height: 220px;
+    }
+  }
+}
+
+.efemeride {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid fade(@verde-oscuro, 12%);
+
+  &__tipo {
+    .pastilla();
+    align-self: flex-start;
+    background: #4f8a4f;
+    color: @blanco;
+
+    &--honduras {
+      background: @dorado;
+    }
+  }
+
+  &__nombre {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: @verde-oscuro;
+  }
+
+  &__porque {
+    line-height: 1.6;
+    color: @texto-oscuro;
+  }
+}
