@@ -1,0 +1,16 @@
+<article class="vida-tarjeta">
+    {{#if imagen}}
+    <img class="vida-tarjeta__imagen" src="{{imagen}}" alt="{{alt}}">
+    {{/if}}
+    <div class="vida-tarjeta__cuerpo">
+        <h2 class="vida-tarjeta__titulo">{{titulo}}</h2>
+        <p>{{texto}}</p>
+        {{#if fotos}}
+        <div class="vida-tarjeta__fotos">
+            {{#each fotos}}
+            <img src="{{src}}" alt="{{alt}}">
+            {{/each}}
+        </div>
+        {{/if}}
+    </div>
+</article>
