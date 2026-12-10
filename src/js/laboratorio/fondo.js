@@ -108,7 +108,8 @@ export function crearFondo(banda, area) {
   function prepararTamano() {
     if (!lienzo) return;
     const caja = capa.getBoundingClientRect();
-    const densidad = Math.min(window.devicePixelRatio || 1, 1.5);
+    // En celular, el lienzo de particulas a 1x: se ve igual y pesa mucho menos.
+    const densidad = window.matchMedia('(max-width: 767px)').matches ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     ancho = Math.max(1, Math.round(caja.width));
     alto = Math.max(1, Math.round(caja.height));
     lienzo.width = Math.round(ancho * densidad);
@@ -229,10 +230,13 @@ export function crearFondo(banda, area) {
     }
   }
 
+  // En celular caben varias franjas en la pantalla y reproducir todas a la vez traba los videos:
+  // ahi solo corre la que cruza la franja central de la pantalla (las demas muestran su portada).
+  const esCelular = window.matchMedia('(max-width: 767px)').matches;
   new IntersectionObserver(([entrada]) => {
     visible = entrada.isIntersecting;
     revisar();
-  }).observe(banda);
+  }, esCelular ? { rootMargin: '-38% 0px -38% 0px' } : {}).observe(banda);
   const cerca = new IntersectionObserver(([entrada]) => {
     if (!entrada.isIntersecting) return;
     cerca.disconnect();

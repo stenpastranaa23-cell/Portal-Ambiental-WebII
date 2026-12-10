@@ -229,9 +229,11 @@
     gap: 10px;
     height: 64px;
     padding: 0 14px;
-    background: @blanco;
-    border-bottom: 1px solid @tarjeta-borde;
-    color: @verde-oscuro;
+    // Vidrio verde: deja ver difuminada la cabecera de Instagram que tapa, sin quedar en blanco.
+    background: fade(@verde-oscuro, 62%);
+    border-bottom: 1px solid fade(@blanco, 22%);
+    color: @blanco;
+    backdrop-filter: blur(14px) saturate(160%);
     text-decoration: none;
     .foco-visible();
 
@@ -257,8 +259,9 @@
   &__ver-perfil {
     flex: none;
     padding: 7px 14px;
+    border: 1px solid fade(@blanco, 38%);
     border-radius: 8px;
-    background: @verde-medio;
+    background: fade(@blanco, 16%);
     font-size: 0.85rem;
     font-weight: 700;
     color: @blanco;
@@ -284,11 +287,12 @@
     align-items: center;
     justify-content: center;
     height: 50px;
-    background: @tarjeta-fondo;
-    border-top: 1px solid @tarjeta-borde;
+    background: fade(@verde-oscuro, 62%);
+    border-top: 1px solid fade(@blanco, 22%);
+    backdrop-filter: blur(14px) saturate(160%);
     font-size: 0.95rem;
     font-weight: 700;
-    color: @verde-medio;
+    color: @blanco;
     text-decoration: none;
     .foco-visible();
 
@@ -358,11 +362,42 @@
     }
   }
 
+  // Celular: todo cabe en una pantalla. Tarjetas mas chicas (se asoma la siguiente para invitar
+  // a deslizar), texto y botones mas pequenos y los dos botones en una fila.
   @media (max-width: @movil) {
     height: 140vh;
 
+    &__galeria {
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+
+    &__tarjetas {
+      --zoom: 0.7;
+      gap: 12px;
+      padding: 4px 20px 8px;
+    }
+
     &__tarjeta:nth-child(even) {
-      margin-top: 20px;
+      margin-top: 0;
+    }
+
+    &__intro {
+      max-width: 300px;
+      padding: 0 16px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    &__botones {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    &__boton {
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      white-space: nowrap;
     }
   }
 }
@@ -400,10 +435,18 @@
     font-size: clamp(3rem, 6vw, 4.6rem);
     font-weight: 700;
     line-height: 1;
+
+    @media (max-width: @movil) {
+      font-size: 2.5rem;
+    }
   }
 
   &__texto {
     .texto-seccion();
+
+    @media (max-width: @movil) {
+      font-size: 0.85rem;
+    }
   }
 }
 
@@ -927,10 +970,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   max-width: 620px;
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .cifra {
@@ -1002,6 +1041,185 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
+}
+
+// Celular: cada estacion abierta cabe en la pantalla, con letra y controles mas pequenos.
+// Va al final del archivo para ganarle a los estilos base de arriba.
+@media (max-width: @movil) {
+  .banda__contenido {
+    min-height: 0;
+    padding: 18px 14px 20px;
+  }
+
+  .banda__encabezado {
+    margin-bottom: 12px;
+    padding-right: 44px; // espacio para la X
+  }
+
+  .banda__pregunta-abierta {
+    font-size: 1.15rem;
+  }
+
+  .banda__texto {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .banda__cerrar {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+
+  .simulador {
+    gap: 14px;
+
+    &__controles {
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      // el desenfoque pesa mucho en celular: un vidrio mas opaco se ve igual y no traba el video
+      background: fade(#06131a, 70%);
+      backdrop-filter: none;
+    }
+
+    &__leyenda {
+      font-size: 0.62rem;
+    }
+
+    &__resultado {
+      gap: 8px;
+    }
+
+    &__nota,
+    &__ayuda {
+      margin-top: 10px;
+      font-size: 0.7rem;
+    }
+
+    &__boton {
+      padding: 7px 14px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .control {
+    gap: 2px;
+
+    &__nombre {
+      font-size: 0.8rem;
+    }
+
+    input[type='range'] {
+      min-height: 24px;
+    }
+  }
+
+  .opciones {
+    gap: 6px;
+  }
+
+  .opcion,
+  .interruptor,
+  .especie {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  .medida {
+    gap: 6px;
+
+    &__valor {
+      font-size: 2.4rem;
+    }
+
+    &__unidad {
+      font-size: 0.8rem;
+    }
+  }
+
+  .medidor {
+    height: 6px;
+  }
+
+  .estado {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .cifras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cifra {
+    padding-left: 8px;
+
+    &__valor {
+      font-size: 1.15rem;
+    }
+
+    &__nombre {
+      font-size: 0.68rem;
+    }
+  }
+
+  .barras {
+    gap: 6px;
+  }
+
+  .barra {
+    grid-template-columns: 64px 1fr 52px;
+    gap: 6px;
+    font-size: 0.78rem;
+
+    &__nombre {
+      font-size: 0.78rem;
+    }
+  }
+
+  .mapa-sig {
+    &__punto {
+      width: 26px;
+      height: 26px;
+      border-width: 2px;
+      font-size: 0.75rem;
+    }
+
+    &__leyenda {
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    &__info {
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .simulador__controles:has(.interruptor) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+
+    .simulador__leyenda,
+    .simulador__ayuda {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .especies {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .especie {
+    line-height: 1.25;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
