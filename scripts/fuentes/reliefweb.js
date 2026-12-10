@@ -1,6 +1,7 @@
 // Fuente: ReliefWeb, el portal de empleos de la ONU (OCHA) para cooperacion, desarrollo y ayuda humanitaria.
-// Se lee su canal RSS publico de empleos. Se buscan los puestos en Honduras y los publicados en espanol
-// para Latinoamerica; despues se dejan solo los del perfil ambiental (perfil-ambiental.js).
+// Se lee su canal RSS publico de empleos y se dejan solo los puestos en Honduras que son del perfil
+// ambiental (perfil-ambiental.js). Las busquedas por tema en espanol encuentran plazas hondurenas que
+// no siempre traen el pais marcado en la busqueda por pais.
 
 import { sinTildes } from '../../src/js/oportunidades-logica.js';
 import { deducirArea, deducirTipo, esDelPerfil } from './perfil-ambiental.js';
@@ -19,30 +20,7 @@ export const CANALES = [
   'agua y saneamiento',
 ].map((busqueda) => `https://reliefweb.int/jobs/rss.xml?search=${encodeURIComponent(busqueda)}`);
 
-// Paises de Latinoamerica, con su nombre en espanol (el canal los da en ingles).
-const PAISES = {
-  Honduras: 'Honduras',
-  Guatemala: 'Guatemala',
-  'El Salvador': 'El Salvador',
-  Nicaragua: 'Nicaragua',
-  'Costa Rica': 'Costa Rica',
-  Panama: 'Panamá',
-  Mexico: 'México',
-  Belize: 'Belice',
-  Cuba: 'Cuba',
-  'Dominican Republic': 'República Dominicana',
-  Haiti: 'Haití',
-  Colombia: 'Colombia',
-  'Venezuela (Bolivarian Republic of)': 'Venezuela',
-  Ecuador: 'Ecuador',
-  Peru: 'Perú',
-  'Bolivia (Plurinational State of)': 'Bolivia',
-  Paraguay: 'Paraguay',
-  Chile: 'Chile',
-  Argentina: 'Argentina',
-  Uruguay: 'Uruguay',
-  Brazil: 'Brasil',
-};
+const PAIS = 'Honduras';
 
 const MESES = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -81,10 +59,9 @@ export function parsearRss(xml) {
   });
 }
 
-// Convierte una publicacion al formato de las tarjetas, o null si no es de la region o del perfil.
+// Convierte una publicacion al formato de las tarjetas, o null si no es de Honduras o del perfil.
 export function convertir({ titulo, enlace, pais, organizacion, cierre, texto }) {
-  const lugar = PAISES[pais];
-  if (!lugar || !cierre || !esDelPerfil(titulo, texto)) return null;
+  if (pais !== PAIS || !cierre || !esDelPerfil(titulo, texto)) return null;
   const numero = enlace.match(/\/job\/(\d+)/)?.[1];
   if (!numero) return null;
   const limpio = sinTildes(texto);
@@ -95,7 +72,7 @@ export function convertir({ titulo, enlace, pais, organizacion, cierre, texto })
     tipo: deducirTipo(titulo),
     area: deducirArea(titulo, texto),
     modalidad: /home.based|remot|teletrabajo/.test(limpio) ? 'remota' : 'presencial',
-    lugar,
+    lugar: PAIS,
     gratis: true,
     fechaLimite: cierre,
     enlace,

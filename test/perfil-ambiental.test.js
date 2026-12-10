@@ -30,7 +30,7 @@ test('reconoce consultorias y pasantias', () => {
   assert.equal(deducirTipo('Técnico ambiental'), 'empleo');
 });
 
-test('ReliefWeb: solo Latinoamerica, con fecha de cierre y como tarjeta valida', () => {
+test('ReliefWeb: solo Honduras, con fecha de cierre y como tarjeta valida', () => {
   const base = {
     titulo: 'Especialista en cambio climático',
     enlace: 'https://reliefweb.int/job/4242063/especialista',
@@ -43,6 +43,7 @@ test('ReliefWeb: solo Latinoamerica, con fecha de cierre y como tarjeta valida',
   const tarjeta = convertir(base);
   assert.deepEqual(validarOportunidad(tarjeta), []);
   assert.equal(tarjeta.area, 'clima');
-  assert.equal(convertir({ ...base, pais: 'Philippines' }), null);
+  assert.equal(convertir({ ...base, pais: 'Guatemala' }), null);
+  assert.equal(convertir({ ...base, pais: 'Venezuela (Bolivarian Republic of)' }), null);
   assert.equal(convertir({ ...base, cierre: null }), null);
 });
