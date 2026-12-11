@@ -1,8 +1,8 @@
 {{#> Layout titulo="Sobre la Carrera" descripcion="Ingeniería Ambiental en la UNICAH: qué estudia la carrera, sus 60 asignaturas, el perfil del graduado y el campo laboral."}}
 {{> Portada carrera.portada}}
 
-<section class="carrera-areas con-paisaje">
-    <h2 class="carrera-seccion__titulo" data-revelar>Qué estudia la Ingeniería Ambiental</h2>
+<section class="carrera-areas con-paisaje" aria-labelledby="carrera-areas-titulo">
+    {{> Encabezado id="carrera-areas-titulo" etiqueta="Lo que vas a estudiar" titulo="Qué estudia la Ingeniería Ambiental"}}
     <ul class="carrera-areas__lista" data-revelar-grupo>
         {{#each carrera.areas}}
         <li class="carrera-areas__item" data-revelar>
@@ -25,14 +25,14 @@
     <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeRepresa}}</div>
 </section>
 
-<section class="carrera-perfil">
-    <h2 class="carrera-seccion__titulo" data-revelar>Perfil del graduado</h2>
+<section class="carrera-perfil" aria-labelledby="carrera-perfil-titulo">
+    {{> Encabezado id="carrera-perfil-titulo" etiqueta="Al graduarte" titulo="Perfil del graduado"}}
     <p class="carrera-perfil__texto" data-revelar>{{> DatoPendiente}}</p>
 </section>
 
-<section class="carrera-laboral">
+<section class="carrera-laboral" aria-labelledby="carrera-laboral-titulo">
     <div class="carrera-laboral__enunciado" data-revelar>
-        <h2 class="carrera-seccion__titulo">Campo laboral</h2>
+        {{> Encabezado id="carrera-laboral-titulo" etiqueta="Dónde vas a trabajar" titulo="Campo laboral" quieto=true}}
         <p class="carrera-laboral__intro">No hace falta trabajar en una unidad ambiental.</p>
     </div>
     <ul class="carrera-laboral__lista" data-revelar-grupo>
@@ -42,8 +42,8 @@
     </ul>
 </section>
 
-<section class="carrera-plan">
-    <h2 class="carrera-seccion__titulo" data-revelar>60 asignaturas</h2>
+<section class="carrera-plan" aria-labelledby="carrera-plan-titulo">
+    {{> Encabezado id="carrera-plan-titulo" etiqueta="Plan de estudio" titulo="60 asignaturas"}}
     <a class="carrera-plan__enlace" href="pagina-03-plan-estudio.html" data-revelar>Ver el plan de estudio</a>
 </section>
 {{/Layout}}

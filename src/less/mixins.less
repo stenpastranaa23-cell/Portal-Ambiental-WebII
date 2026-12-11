@@ -9,6 +9,26 @@
   }
 }
 
+// Seccion completa: ancho de lectura, colores del sitio y aire arriba y abajo.
+.seccion() {
+  .contenido-centrado();
+  .superficies-del-sitio();
+  padding-block: 72px;
+
+  @media (max-width: @movil) {
+    padding-block: 48px;
+  }
+}
+
+// Etiqueta corta en mayusculas sobre un titulo (MAS QUE UN AULA).
+.etiqueta() {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: @dorado-hover;
+}
+
 // Titulo de seccion con la tipografia del sitio.
 .titulo-seccion() {
   margin-bottom: 20px;

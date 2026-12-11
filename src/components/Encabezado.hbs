@@ -1,0 +1,7 @@
+{{!-- Encabezado de seccion: etiqueta corta arriba y titulo.
+     Uso: {{> Encabezado id="x-titulo" etiqueta="Texto" titulo="Titulo"}}
+     La seccion lo nombra con aria-labelledby="x-titulo". "quieto" evita la animacion propia. --}}
+<header class="encabezado"{{#unless quieto}} data-revelar{{/unless}}>
+    {{#if etiqueta}}<p class="encabezado__etiqueta">{{etiqueta}}</p>{{/if}}
+    <h2 class="encabezado__titulo" id="{{id}}">{{titulo}}</h2>
+</header>

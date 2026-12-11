@@ -3,8 +3,7 @@
 @ease-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
 
 .vida-filas {
-  .contenido-centrado();
-  .superficies-del-sitio();
+  .seccion();
   display: grid;
   gap: 72px;
   padding-block: 72px;
@@ -99,20 +98,10 @@
 }
 
 .vida-semana {
-  .contenido-centrado();
-  .superficies-del-sitio();
-  padding-block: 72px;
+  .seccion();
   background: @fondo-alterno;
-
-  &__titulo {
-    .titulo-seccion();
-  }
 
   &__texto {
     color: @texto-suave;
-  }
-
-  @media (max-width: @movil) {
-    padding-block: 48px;
   }
 }
