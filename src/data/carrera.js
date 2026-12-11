@@ -20,15 +20,20 @@ export const carrera = {
     'Es la carrera encargada de estudiar, prevenir y resolver los problemas que la actividad humana genera sobre el aire, el agua, el suelo y los ecosistemas. El ingeniero ambiental diseña soluciones técnicas, desde sistemas de tratamiento de agua hasta planes de gestión de residuos, y evalúa el impacto ambiental de proyectos de construcción, industria y desarrollo urbano antes de que se ejecuten.',
     'En UNICAH, la carrera combina fundamentos de ingeniería con trabajo de campo real: los estudiantes no solo aprenden la teoría en el aula, también visitan laboratorios, plantas de tratamiento y zonas protegidas para entender el problema donde realmente ocurre.',
   ],
+  // Perfil oficial, tomado de la pagina de la carrera: https://www.unicah.edu/ingenieria-ambiental
   perfil: {
-    intro: 'Al graduarse, el ingeniero ambiental de la UNICAH está preparado para:',
+    intro: 'Estudiar Ingeniería Ambiental en la UNICAH te preparará para ser un profesional altamente capacitado, con las habilidades necesarias para diseñar, implementar y gestionar soluciones que promuevan la sostenibilidad y protejan el medio ambiente.',
     competencias: [
-      'Elaborar y evaluar Estudios de Impacto Ambiental (EIA) para proyectos públicos y privados.',
-      'Diseñar y supervisar sistemas de tratamiento de agua potable y aguas residuales.',
-      'Planificar la gestión integral de residuos sólidos a nivel municipal o industrial.',
-      'Auditar el cumplimiento de normativa ambiental nacional e internacional.',
-      'Proponer estrategias de mitigación y adaptación frente al cambio climático.',
+      { titulo: 'Gestión de recursos naturales', texto: 'Desarrolla estrategias para la conservación y uso sostenible de recursos como agua, suelo y biodiversidad, asegurando su disponibilidad para futuras generaciones.' },
+      { titulo: 'Evaluación de impacto ambiental', texto: 'Realiza estudios para identificar, evaluar y mitigar los efectos de proyectos y actividades humanas sobre el medio ambiente, cumpliendo con normativas y regulaciones ambientales.' },
+      { titulo: 'Diseño de tecnologías limpias', texto: 'Implementa y promueve tecnologías que reducen el impacto ambiental, mejorando la eficiencia energética y minimizando la generación de residuos.' },
+      { titulo: 'Gestión de residuos', texto: 'Desarrolla e implementa sistemas de manejo de residuos sólidos y líquidos, fomentando el reciclaje y la reutilización para reducir la contaminación.' },
+      { titulo: 'Educación y sensibilización ambiental', texto: 'Diseña programas de educación y concienciación para comunidades y organizaciones, promoviendo prácticas sostenibles y responsables.' },
+      { titulo: 'Consultoría ambiental', texto: 'Brinda asesoría a empresas e instituciones en la implementación de políticas y prácticas que favorezcan la sostenibilidad y el cumplimiento normativo.' },
+      { titulo: 'Planificación y desarrollo urbano sostenible', texto: 'Colabora en la creación de ciudades que integren principios de sostenibilidad, fomentando la movilidad sostenible y el desarrollo de espacios verdes.' },
+      { titulo: 'Investigación y desarrollo', texto: 'Participa en proyectos de investigación para desarrollar nuevas metodologías y tecnologías que contribuyan a la solución de problemas ambientales.' },
     ],
+    cierre: 'La formación en la UNICAH te permitirá adquirir las competencias necesarias para enfrentar los desafíos ambientales actuales y futuros, combinando conocimientos técnicos con un compromiso ético y social. Estarás preparado para ser un líder en el campo de la ingeniería ambiental, contribuyendo al bienestar de las comunidades y al equilibrio del entorno natural.',
   },
   duracion: 'La carrera se cursa en 4 años, con 60 asignaturas distribuidas entre Matemáticas, Ciencias Básicas, Ciencias de la Ingeniería, Diseño de la Ingeniería y Formación Complementaria, bajo modalidad presencial con prácticas de laboratorio y giras de campo incluidas en varias asignaturas.',
   areas: [

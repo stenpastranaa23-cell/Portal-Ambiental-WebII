@@ -1,6 +1,17 @@
 {{#> Layout titulo="Sobre la Carrera" descripcion="Ingeniería Ambiental en la UNICAH: qué es la carrera, el perfil del graduado, el campo laboral, la duración y sus 60 asignaturas."}}
 {{> Portada carrera.portada}}
 
+<section class="carrera-perfil" aria-labelledby="carrera-perfil-titulo">
+    {{> Encabezado id="carrera-perfil-titulo" etiqueta="Al graduarte" titulo="Perfil del graduado"}}
+    <p class="carrera-perfil__texto" data-revelar>{{carrera.perfil.intro}}</p>
+    <ul class="carrera-perfil__lista" data-revelar-grupo>
+        {{#each carrera.perfil.competencias}}
+        <li class="carrera-perfil__item" data-revelar><strong>{{titulo}}:</strong> {{texto}}</li>
+        {{/each}}
+    </ul>
+    <p class="carrera-perfil__cierre" data-revelar>{{carrera.perfil.cierre}}</p>
+</section>
+
 <section class="carrera-que-es" aria-labelledby="carrera-que-es-titulo">
     {{> Encabezado id="carrera-que-es-titulo" etiqueta="Conoce la carrera" titulo="¿Qué es la Ingeniería Ambiental?"}}
     <div data-revelar-grupo>
@@ -32,16 +43,6 @@
         {{/each}}
     </div>
     <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeRepresa}}</div>
-</section>
-
-<section class="carrera-perfil" aria-labelledby="carrera-perfil-titulo">
-    {{> Encabezado id="carrera-perfil-titulo" etiqueta="Al graduarte" titulo="Perfil del graduado"}}
-    <p class="carrera-perfil__texto" data-revelar>{{carrera.perfil.intro}}</p>
-    <ul class="carrera-perfil__lista" data-revelar-grupo>
-        {{#each carrera.perfil.competencias}}
-        <li class="carrera-perfil__item" data-revelar>{{this}}</li>
-        {{/each}}
-    </ul>
 </section>
 
 <section class="carrera-laboral" aria-labelledby="carrera-laboral-titulo">
