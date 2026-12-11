@@ -52,36 +52,9 @@
     line-height: 1.6;
   }
 
-  // Las fotos de las giras se acercan un poco al pasar el cursor (solo con mouse).
-  &__foto img {
-    transition: transform 0.3s @ease-fuerte;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &__foto:hover img {
-      transform: scale(1.04);
-    }
-  }
-
-  // La fila de giras no lleva foto grande: el texto y un mosaico de tres fotos.
-  &__foto {
-    .marco-foto();
-  }
-
-  &__fotos {
+  // La fila de giras no lleva foto grande: el texto arriba y el acordeon a todo el ancho.
+  &__acordeon {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-
-    img {
-      .imagen-llena();
-      aspect-ratio: 4 / 3;
-    }
-
-    @media (max-width: @movil) {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: @movil) {

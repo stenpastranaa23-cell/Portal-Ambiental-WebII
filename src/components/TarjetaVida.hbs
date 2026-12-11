@@ -12,13 +12,7 @@
         <p>{{texto}}</p>
         {{/if}}
     </div>
-    {{#if fotos}}
-    <div class="vida-fila__fotos" data-revelar-grupo>
-        {{#each fotos}}
-        <div class="vida-fila__foto" data-revelar="imagen">
-            <img src="{{src}}" alt="{{alt}}" width="600" height="450" loading="lazy">
-        </div>
-        {{/each}}
-    </div>
+    {{#if paneles}}
+    <div class="vida-fila__acordeon">{{> Acordeon paneles=paneles}}</div>
     {{/if}}
 </article>
