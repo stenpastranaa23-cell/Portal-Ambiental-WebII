@@ -1,4 +1,4 @@
-// Acordeon de fotos: un panel abierto a la vez (clic, teclado o pasar el mouse).
+// Acordeon de fotos: un panel abierto a la vez (clic, Enter o Espacio, o pasar el mouse).
 // Sirve para cualquier [data-acordeon] de cualquier pagina.
 
 export function iniciarAcordeon() {
@@ -18,7 +18,6 @@ export function iniciarAcordeon() {
     paneles.forEach((panel) => {
       const boton = panel.querySelector('.acordeon__boton');
       boton?.addEventListener('click', () => abrir(panel));
-      boton?.addEventListener('focus', () => abrir(panel));
       if (puedeApuntar) panel.addEventListener('mouseenter', () => abrir(panel));
     });
   });
