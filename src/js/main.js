@@ -3,6 +3,10 @@
 
 import { iniciarCarga } from './loader.js';
 import { iniciarMenu } from './menu.js';
+import { iniciarRevelar } from './revelar.js';
+import { iniciarParallax } from './parallax.js';
 
 iniciarCarga();
 iniciarMenu();
+iniciarRevelar();
+iniciarParallax();
