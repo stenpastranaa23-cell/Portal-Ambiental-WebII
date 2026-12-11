@@ -45,7 +45,7 @@ export const vidaEstudiantil = {
       ],
     },
     {
-      titulo: 'Amistad',
+      titulo: 'Fraternidad',
       texto: 'Los momentos compartidos fuera del aula dejan las amistades que duran toda la carrera.',
       imagen: 'img/vida-estudiantil/formacion-amistad.jpg',
       alt: 'Tres estudiantes conversando y sonriendo durante una actividad al aire libre',

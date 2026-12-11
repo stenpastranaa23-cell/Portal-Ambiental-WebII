@@ -21,7 +21,7 @@ export const carrera = {
     'En UNICAH, la carrera combina fundamentos de ingeniería con trabajo de campo real: los estudiantes no solo aprenden la teoría en el aula, también visitan laboratorios, plantas de tratamiento y zonas protegidas para entender el problema donde realmente ocurre.',
   ],
   perfil: {
-    intro: 'Al graduarse, el ingeniero ambiental de UNICAH está preparado para:',
+    intro: 'Al graduarse, el ingeniero ambiental de la UNICAH está preparado para:',
     competencias: [
       'Elaborar y evaluar Estudios de Impacto Ambiental (EIA) para proyectos públicos y privados.',
       'Diseñar y supervisar sistemas de tratamiento de agua potable y aguas residuales.',
