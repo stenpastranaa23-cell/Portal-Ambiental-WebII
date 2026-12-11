@@ -151,23 +151,5 @@
 
 // Texto oscuro sobre dorado (contraste suficiente); al pasar el cursor pasa a verde.
 .carrera-plan__enlace {
-  display: inline-block;
-  padding: 13px 26px;
-  border-radius: 999px;
-  background: @dorado;
-  color: @verde-oscuro;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease-out;
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: @verde-medio;
-      color: @blanco;
-    }
-  }
+  .boton();
 }
