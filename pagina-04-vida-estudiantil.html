@@ -1,16 +1,15 @@
-{{#> Layout titulo="Vida Estudiantil" descripcion="Vida estudiantil de Ingeniería Ambiental en la UNICAH: vida académica, giras y prácticas de campo, fraternidad, deportes y la Semana de Ingeniería Ambiental."}}
+{{#> Layout titulo="Vida Estudiantil" descripcion="Vida estudiantil de Ingeniería Ambiental en la UNICAH: vida académica, giras y prácticas de campo, amistad, deportes y la Semana Verde."}}
 {{> Portada vidaEstudiantil.portada}}
 
-<section class="vida-filas con-paisaje">
+<section class="vida-filas">
     {{#each vidaEstudiantil.tarjetas}}
     {{> TarjetaVida}}
     {{/each}}
-    <div class="paisaje paisaje--suelo-alterno" data-revelar="trazo" aria-hidden="true">{{> PaisajeRepresa}}</div>
 </section>
 
 <section class="vida-semana" aria-labelledby="vida-semana-titulo">
-    {{> Encabezado id="vida-semana-titulo" etiqueta="Comunidad" titulo="Semana de Ingeniería Ambiental"}}
-    <p class="vida-semana__texto" data-revelar>{{> DatoPendiente}}</p>
+    {{> Encabezado id="vida-semana-titulo" etiqueta="Evento anual de la Facultad" titulo="Semana Verde"}}
+    <p class="vida-semana__texto" data-revelar>Cada año, la Facultad de Ingeniería Ambiental organiza la <strong>Semana Verde</strong>: congresos, giras y actividades hechas por y para estudiantes de la carrera.</p>
 </section>
 {{> Llamado id="vida-llamado-titulo" titulo="¿Quieres vivir esta experiencia?"}}
 {{/Layout}}

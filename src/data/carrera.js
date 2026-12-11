@@ -1,4 +1,4 @@
-// Datos de Sobre la Carrera. Lo que la Facultad no ha confirmado queda como [falta el dato].
+// Datos de Sobre la Carrera. Los textos vienen del Proyecto 1 (Portales Web 1).
 // Los iconos son trazos SVG de 24x24 (un solo trazo por area), dibujados para este portal.
 
 export const carrera = {
@@ -6,14 +6,31 @@ export const carrera = {
   // Otras dos opciones del repositorio: 'img/Inicio/IMGHero2.jpg' (estudiante con libros en el campus)
   // y 'img/galeria/galeria-05.jpg' (practica de campo en un rio).
   portada: {
-    imagen: 'img/vida-estudiantil/hero.jpg',
-    alt: 'Cuatro estudiantes de Ingeniería Ambiental leyendo libros sobre contaminación del aire y residuos sólidos',
+    // Misma foto que la portada del Proyecto 1 (Portales Web 1).
+    imagen: 'img/Inicio/inicio-decano-fondo.jpeg',
+    alt: 'Grupo de estudiantes de Ingeniería Ambiental frente a una planta de paneles solares durante una gira',
     ancho: 1600,
-    alto: 1200,
-    titulo: 'Sobre la Carrera',
-    texto: 'Ingeniería Ambiental en la UNICAH. El desarrollo sostenible es el eje de nuestra carrera.',
+    alto: 900,
+    titulo: 'Ingeniería Ambiental',
+    texto: 'Formamos profesionales capaces de prevenir, evaluar y dar solución a los problemas ambientales que enfrenta Honduras, combinando ciencia, ingeniería y gestión responsable de los recursos naturales.',
     dato: '60 asignaturas',
   },
+  // Textos tomados del Proyecto 1 (Portales Web 1), que sirve de maqueta.
+  queEs: [
+    'Es la carrera encargada de estudiar, prevenir y resolver los problemas que la actividad humana genera sobre el aire, el agua, el suelo y los ecosistemas. El ingeniero ambiental diseña soluciones técnicas, desde sistemas de tratamiento de agua hasta planes de gestión de residuos, y evalúa el impacto ambiental de proyectos de construcción, industria y desarrollo urbano antes de que se ejecuten.',
+    'En UNICAH, la carrera combina fundamentos de ingeniería con trabajo de campo real: los estudiantes no solo aprenden la teoría en el aula, también visitan laboratorios, plantas de tratamiento y zonas protegidas para entender el problema donde realmente ocurre.',
+  ],
+  perfil: {
+    intro: 'Al graduarse, el ingeniero ambiental de UNICAH está preparado para:',
+    competencias: [
+      'Elaborar y evaluar Estudios de Impacto Ambiental (EIA) para proyectos públicos y privados.',
+      'Diseñar y supervisar sistemas de tratamiento de agua potable y aguas residuales.',
+      'Planificar la gestión integral de residuos sólidos a nivel municipal o industrial.',
+      'Auditar el cumplimiento de normativa ambiental nacional e internacional.',
+      'Proponer estrategias de mitigación y adaptación frente al cambio climático.',
+    ],
+  },
+  duracion: 'La carrera se cursa en 4 años, con 60 asignaturas distribuidas entre Matemáticas, Ciencias Básicas, Ciencias de la Ingeniería, Diseño de la Ingeniería y Formación Complementaria, bajo modalidad presencial con prácticas de laboratorio y giras de campo incluidas en varias asignaturas.',
   areas: [
     { nombre: 'Agua', icono: 'M12 3.5C12 3.5 5.5 10.2 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 3.5 12 3.5Z' },
     { nombre: 'Aire', icono: 'M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 14h15a2.5 2.5 0 1 1-2.5 2.5' },
@@ -30,9 +47,9 @@ export const carrera = {
     { src: 'img/galeria/galeria-15.jpg', alt: 'Grupo de estudiantes con cascos en una visita técnica', ancho: 1200, alto: 800 },
   ],
   campoLaboral: [
-    'Instituciones y otras organizaciones',
-    'ONG',
-    'Organizaciones privadas',
-    'Consultoras',
+    { titulo: 'Sector público', texto: 'Secretaría de Energía, Recursos Naturales, Ambiente y Minas (MiAmbiente+), alcaldías municipales, ENEE, SANAA.' },
+    { titulo: 'Sector privado', texto: 'Empresas de consultoría ambiental, agroindustria, minería, construcción y manufactura que necesitan cumplir normativa ambiental.' },
+    { titulo: 'ONG y cooperación internacional', texto: 'Organizaciones de conservación, proyectos de cooperación internacional y organismos multilaterales enfocados en sostenibilidad.' },
+    { titulo: 'Investigación y academia', texto: 'Centros de investigación ambiental y docencia universitaria, con posibilidad de continuar estudios de posgrado.' },
   ],
 };

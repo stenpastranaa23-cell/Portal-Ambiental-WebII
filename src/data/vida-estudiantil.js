@@ -1,5 +1,5 @@
 // Datos de Vida Estudiantil, en el orden en que se muestran (Vida Académica primero).
-// Lo que la Facultad no ha confirmado queda como [falta el dato].
+// Los textos que faltaban vienen del Proyecto 1 (Portales Web 1).
 
 export const vidaEstudiantil = {
   // Foto de la portada: grupo de estudiantes en una gira de campo (formacion-equipo.jpg).
@@ -45,16 +45,14 @@ export const vidaEstudiantil = {
       ],
     },
     {
-      titulo: 'Fraternidad',
-      texto: '[falta el dato]',
-      pendiente: true,
+      titulo: 'Amistad',
+      texto: 'Los momentos compartidos fuera del aula dejan las amistades que duran toda la carrera.',
       imagen: 'img/vida-estudiantil/formacion-amistad.jpg',
       alt: 'Tres estudiantes conversando y sonriendo durante una actividad al aire libre',
     },
     {
       titulo: 'Deportes',
-      texto: '[falta el dato]',
-      pendiente: true,
+      texto: 'Fútbol, voleibol, baloncesto y más: una forma de mantenerte activo y competir dentro del campus.',
       imagen: 'img/vida-estudiantil/formacion-deportes.jpg',
       alt: 'Equipo de fútbol sala de estudiantes de Ingeniería Ambiental celebrando un partido',
     },
