@@ -1,0 +1,113 @@
+// Portada con foto del repositorio. La usan Sobre la Carrera y Vida Estudiantil con {{> Portada}}.
+// Momento de movimiento de la pagina: la foto se destapa y el texto entra con distancias distintas.
+
+@ease-fuerte: cubic-bezier(0.23, 1, 0.32, 1); // ease-out fuerte para entradas
+
+.portada {
+  position: relative;
+  overflow: hidden;
+  padding: 170px 0 90px;
+  background: @verde-oscuro;
+  color: @blanco;
+
+  &__foto {
+    position: absolute;
+    top: -80px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 160px); // sobra foto arriba y abajo para el parallax
+    translate: 0 var(--desplazo, 0px);
+    object-fit: cover;
+    object-position: center 30%;
+    animation: portada-destapar 0.9s @ease-fuerte both;
+  }
+
+  // Capa verde oscura: el texto se lee sobre cualquier foto.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(100deg, rgba(26, 46, 26, 0.94) 15%, rgba(26, 46, 26, 0.5) 100%);
+  }
+
+  &__contenido {
+    .contenido-centrado();
+    position: relative;
+    z-index: 2;
+  }
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.8rem, 9vw, 5rem);
+    line-height: 1;
+    color: @dorado;
+    animation: portada-subir 0.7s @ease-fuerte 0.15s both;
+  }
+
+  &__texto {
+    max-width: 34rem;
+    margin-top: 16px;
+    font-size: 1.2rem;
+    text-wrap: balance;
+    animation: portada-subir-corto 0.6s @ease-fuerte 0.25s both;
+  }
+
+  // El dato destacado solo aparece (sin moverse): es secundario.
+  &__dato {
+    margin-top: 20px;
+    font-weight: 700;
+    color: @resaltado;
+    animation: portada-aparecer 0.6s ease-out 0.4s both;
+  }
+
+  @media (max-width: @movil) {
+    padding: 140px 0 60px;
+  }
+}
+
+@keyframes portada-destapar {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes portada-subir {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes portada-subir-corto {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes portada-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+// Mientras la pantalla de carga esta visible, la portada espera (revelar.js quita la clase).
+.espera-carga {
+  .portada__foto,
+  .portada__titulo,
+  .portada__texto,
+  .portada__dato {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__foto,
+  .portada__titulo,
+  .portada__texto,
+  .portada__dato {
+    animation: none;
+  }
+}
