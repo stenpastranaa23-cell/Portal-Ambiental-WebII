@@ -2,6 +2,15 @@
 // Lo que la Facultad no ha confirmado queda como [falta el dato].
 
 export const vidaEstudiantil = {
+  // Foto de la portada: grupo de estudiantes en una gira de campo (formacion-equipo.jpg).
+  portada: {
+    imagen: 'img/vida-estudiantil/formacion-equipo.jpg',
+    alt: 'Grupo de estudiantes de Ingeniería Ambiental en una gira de campo, con una montaña verde de fondo',
+    ancho: 1200,
+    alto: 700,
+    titulo: 'Vida Estudiantil',
+    texto: 'De la teoría a la práctica.',
+  },
   tarjetas: [
     {
       titulo: 'Vida Académica',
@@ -22,12 +31,14 @@ export const vidaEstudiantil = {
     {
       titulo: 'Fraternidad',
       texto: '[falta el dato]',
+      pendiente: true,
       imagen: 'img/vida-estudiantil/formacion-amistad.jpg',
       alt: 'Fraternidad entre estudiantes',
     },
     {
       titulo: 'Deportes',
       texto: '[falta el dato]',
+      pendiente: true,
       imagen: 'img/vida-estudiantil/formacion-deportes.jpg',
       alt: 'Deportes',
     },

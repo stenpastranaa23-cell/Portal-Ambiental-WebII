@@ -1,16 +1,24 @@
-<article class="vida-tarjeta">
+<article class="vida-fila">
     {{#if imagen}}
-    <img class="vida-tarjeta__imagen" src="{{imagen}}" alt="{{alt}}">
+    <div class="vida-fila__marco" data-revelar="imagen" data-parallax="0.035">
+        <img class="vida-fila__imagen" src="{{imagen}}" alt="{{alt}}" width="800" height="600" loading="lazy">
+    </div>
     {{/if}}
-    <div class="vida-tarjeta__cuerpo">
-        <h2 class="vida-tarjeta__titulo">{{titulo}}</h2>
+    <div class="vida-fila__cuerpo" data-revelar>
+        <h2 class="vida-fila__titulo">{{titulo}}</h2>
+        {{#if pendiente}}
+        <p>{{> DatoPendiente}}</p>
+        {{else}}
         <p>{{texto}}</p>
-        {{#if fotos}}
-        <div class="vida-tarjeta__fotos">
-            {{#each fotos}}
-            <img src="{{src}}" alt="{{alt}}">
-            {{/each}}
-        </div>
         {{/if}}
     </div>
+    {{#if fotos}}
+    <div class="vida-fila__fotos" data-revelar-grupo>
+        {{#each fotos}}
+        <div class="vida-fila__foto" data-revelar="imagen">
+            <img src="{{src}}" alt="{{alt}}" width="600" height="450" loading="lazy">
+        </div>
+        {{/each}}
+    </div>
+    {{/if}}
 </article>

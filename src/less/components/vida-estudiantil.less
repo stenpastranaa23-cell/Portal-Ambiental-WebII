@@ -1,92 +1,111 @@
 // Pagina Vida Estudiantil.
 
-.vida-hero {
-  padding: 160px 40px 60px;
-  background: @verde-oscuro;
-  color: @blanco;
+@ease-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
 
-  &__titulo {
-    font-family: @fuente-titulo;
-    font-size: clamp(2.5rem, 8vw, 4.5rem);
-    color: @dorado;
-  }
-
-  &__texto {
-    margin-top: 12px;
-    font-size: 1.15rem;
-  }
+.vida-filas {
+  .contenido-centrado();
+  .superficies-del-sitio();
+  display: grid;
+  gap: 72px;
+  padding-block: 72px;
 
   @media (max-width: @movil) {
-    padding: 140px 20px 40px;
+    gap: 48px;
+    padding-block: 48px;
   }
 }
 
-.vida-tarjetas {
+// Filas abiertas (sin cajas): foto y texto lado a lado, y la foto cambia de lado en las filas pares.
+.vida-fila {
   display: grid;
-  gap: 24px;
-  padding: 60px 40px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
 
-  @media (max-width: @movil) {
-    padding: 40px 20px;
+  &__marco {
+    .marco-foto(14px);
   }
-}
 
-.vida-tarjeta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  overflow: hidden;
-  border: 1px solid @tarjeta-borde;
-  border-radius: 12px;
-  background: @tarjeta-fondo;
-  color: @texto-oscuro;
-
+  // La foto es un poco mas grande que su marco (16%) y se desplaza apenas al bajar (profundidad suave).
   &__imagen {
-    width: 100%;
-    height: 100%;
-    min-height: 220px;
-    object-fit: cover;
+    .imagen-llena();
+    aspect-ratio: 4 / 3;
+    scale: 1.16;
+    translate: 0 var(--desplazo, 0px);
   }
 
-  &__cuerpo {
-    grid-column: span 1;
-    padding: 24px;
+  &:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+
+    .vida-fila__marco {
+      order: 2;
+    }
   }
 
   &__titulo {
+    .titulo-seccion();
     margin-bottom: 12px;
-    font-family: @fuente-titulo;
-    font-size: 2.2rem;
-    color: @verde-medio;
+  }
+
+  &__cuerpo p {
+    max-width: 52ch;
+    color: @texto-oscuro;
+    line-height: 1.6;
+  }
+
+  // Las fotos de las giras se acercan un poco al pasar el cursor (solo con mouse).
+  &__foto img {
+    transition: transform 0.3s @ease-fuerte;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &__foto:hover img {
+      transform: scale(1.04);
+    }
+  }
+
+  // La fila de giras no lleva foto grande: el texto y un mosaico de tres fotos.
+  &__foto {
+    .marco-foto();
   }
 
   &__fotos {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 16px;
+    gap: 12px;
 
     img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      border-radius: 8px;
+      .imagen-llena();
+      aspect-ratio: 4 / 3;
+    }
+
+    @media (max-width: @movil) {
+      grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: @movil) {
-    grid-template-columns: 1fr;
+    &,
+    &:nth-child(even) {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    &:nth-child(even) .vida-fila__marco {
+      order: 0;
+    }
   }
 }
 
 .vida-semana {
-  padding: 60px 40px;
+  .contenido-centrado();
+  .superficies-del-sitio();
+  padding-block: 72px;
   background: @fondo-alterno;
 
   &__titulo {
-    margin-bottom: 12px;
-    font-family: @fuente-titulo;
-    font-size: clamp(2rem, 6vw, 3rem);
-    color: @verde-medio;
+    .titulo-seccion();
   }
 
   &__texto {
@@ -94,6 +113,6 @@
   }
 
   @media (max-width: @movil) {
-    padding: 40px 20px;
+    padding-block: 48px;
   }
 }

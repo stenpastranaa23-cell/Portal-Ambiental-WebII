@@ -1,38 +1,49 @@
 {{#> Layout titulo="Sobre la Carrera"}}
-<section class="carrera-intro">
-    <h1 class="carrera-intro__titulo">Sobre la Carrera</h1>
-    <p class="carrera-intro__texto">Ingeniería Ambiental en la UNICAH. El desarrollo sostenible es el eje de nuestra carrera.</p>
-    <p class="carrera-intro__dato">60 asignaturas</p>
+{{> Portada carrera.portada}}
+
+<section class="carrera-areas con-paisaje">
+    <h2 class="carrera-seccion__titulo" data-revelar>Qué estudia la Ingeniería Ambiental</h2>
+    <ul class="carrera-areas__lista" data-revelar-grupo>
+        {{#each carrera.areas}}
+        <li class="carrera-areas__item" data-revelar>
+            <svg class="carrera-areas__icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{icono}}"/></svg>
+            <span>{{nombre}}</span>
+        </li>
+        {{/each}}
+    </ul>
+    <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeEnergia}}</div>
 </section>
 
-<section class="carrera-areas">
-    <h2 class="carrera-seccion__titulo">Qué estudia la Ingeniería Ambiental</h2>
-    <ul class="carrera-areas__lista">
-        {{#each carrera.areas}}
-        <li class="carrera-areas__item">{{this}}</li>
+<section class="carrera-galeria con-paisaje" aria-label="Fotos de la carrera">
+    <div class="carrera-galeria__mosaico" data-revelar-grupo>
+        {{#each carrera.galeria}}
+        <figure class="carrera-galeria__foto" data-revelar="imagen">
+            <img src="{{src}}" alt="{{alt}}" width="{{ancho}}" height="{{alto}}" loading="lazy">
+        </figure>
+        {{/each}}
+    </div>
+    <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeRepresa}}</div>
+</section>
+
+<section class="carrera-perfil">
+    <h2 class="carrera-seccion__titulo" data-revelar>Perfil del graduado</h2>
+    <p class="carrera-perfil__texto" data-revelar>{{> DatoPendiente}}</p>
+</section>
+
+<section class="carrera-laboral">
+    <div class="carrera-laboral__enunciado" data-revelar>
+        <h2 class="carrera-seccion__titulo">Campo laboral</h2>
+        <p class="carrera-laboral__intro">No hace falta trabajar en una unidad ambiental.</p>
+    </div>
+    <ul class="carrera-laboral__lista" data-revelar-grupo>
+        {{#each carrera.campoLaboral}}
+        <li class="carrera-laboral__item" data-revelar>{{this}}</li>
         {{/each}}
     </ul>
 </section>
 
-<section class="carrera-perfil">
-    <h2 class="carrera-seccion__titulo">Perfil del graduado</h2>
-    <p class="carrera-perfil__texto">[falta el dato]</p>
-</section>
-
-<section class="carrera-laboral">
-    <h2 class="carrera-seccion__titulo">Campo laboral</h2>
-    <p class="carrera-laboral__intro">No hace falta trabajar en una unidad ambiental.</p>
-    <div class="carrera-laboral__tarjetas">
-        {{#each carrera.campoLaboral}}
-        <article class="carrera-laboral__tarjeta">
-            <h3>{{this}}</h3>
-        </article>
-        {{/each}}
-    </div>
-</section>
-
 <section class="carrera-plan">
-    <h2 class="carrera-seccion__titulo">60 asignaturas</h2>
-    <a class="carrera-plan__enlace" href="pagina-03-plan-estudio.html">Ver el plan de estudio</a>
+    <h2 class="carrera-seccion__titulo" data-revelar>60 asignaturas</h2>
+    <a class="carrera-plan__enlace" href="pagina-03-plan-estudio.html" data-revelar>Ver el plan de estudio</a>
 </section>
 {{/Layout}}
