@@ -1,0 +1,493 @@
+// Noticias ambientales (pagina-06-blog.html + js/noticias.js).
+// La foto de la noticia ocupa todo el fondo, de orilla a orilla; el titular va a la izquierda sobre un
+// velo oscuro, y a la derecha una rueda de circulos con las demas noticias que gira al pasar de una a
+// otra (la actual, mas grande, queda en el medio del arco).
+
+@noticia-alto: 620px;
+@rueda-radio: 460px; // distancia de cada circulo al eje de la rueda (que queda fuera, a la derecha)
+@rueda-paso: 17deg; // angulo entre un circulo y el siguiente
+
+.noticias {
+  .seccion-blog();
+  background: @fondo-alterno;
+
+  &__titulo {
+    .titulo-seccion();
+  }
+
+  &__texto {
+    .texto-seccion();
+  }
+
+  &__filtros {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  &__filtro {
+    padding: 8px 18px;
+    border: 1px solid fade(@verde-oscuro, 18%);
+    border-radius: 999px;
+    background: @blanco;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: @verde-oscuro;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    .foco-visible();
+
+    &[aria-pressed='true'] {
+      border-color: @verde-oscuro;
+      background: @verde-oscuro;
+      color: @blanco;
+    }
+  }
+
+  // De orilla a orilla de la pantalla, aunque la seccion tenga su columna centrada.
+  &__visor {
+    max-width: none;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
+  &__aviso {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    border-radius: 20px;
+    background: @blanco;
+    text-align: center;
+    color: @texto-suave;
+  }
+
+  &__pie {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    text-align: center;
+    color: @texto-suave;
+
+    a {
+      color: @verde-medio;
+      font-weight: 700;
+    }
+  }
+}
+
+// ---------- noticia destacada ----------
+.destacada {
+  position: relative;
+  height: @noticia-alto;
+  overflow: hidden;
+  isolation: isolate;
+  background: @verde-oscuro;
+  color: @blanco;
+
+  // ---- fotos de fondo: la nueva aparece sobre la anterior ----
+  &__fondos {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  &__fondo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    animation: fondo-entra 0.9s ease both;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: fondo-acerca 9s ease-out both;
+    }
+
+    &--sin-imagen {
+      background: linear-gradient(135deg, @verde-medio, @verde-oscuro);
+    }
+  }
+
+  // Velo: oscurece la izquierda (texto), la derecha (rueda) y abajo (controles); deja ver la foto al centro.
+  &__velo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, fade(#0c1a10, 80%) 0%, fade(#0c1a10, 50%) 38%, fade(#0c1a10, 8%) 56%, fade(#0c1a10, 62%) 100%),
+      linear-gradient(0deg, fade(#000, 45%) 0%, fade(#000, 0%) 30%);
+    pointer-events: none;
+  }
+
+  // ---- texto, a la izquierda ----
+  &__texto {
+    position: absolute;
+    left: max(28px, calc(50vw - 560px));
+    top: 50%;
+    width: min(520px, 46vw);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(-55%);
+    animation: texto-entra 0.7s ease both;
+  }
+
+  &__etiqueta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+
+  &__ambito {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: @blanco;
+    font-weight: 700;
+    color: @verde-oscuro;
+  }
+
+  &__fuente {
+    padding: 4px 12px;
+    border: 1px solid fade(@blanco, 45%);
+    border-radius: 999px;
+    background: fade(@blanco, 14%);
+    backdrop-filter: blur(10px);
+  }
+
+  &__titular {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+    line-height: 1.2;
+    text-shadow: 0 2px 18px fade(#000, 35%);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__meta {
+    font-size: 0.85rem;
+    color: fade(@blanco, 80%);
+  }
+
+  &__resumen {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: fade(@blanco, 90%);
+  }
+
+  // Boton de vidrio, como una pildora.
+  &__leer {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 11px 22px;
+    border: 1px solid fade(@blanco, 55%);
+    border-radius: 999px;
+    background: fade(@blanco, 16%);
+    box-shadow: inset 0 1px 0 fade(@blanco, 45%);
+    backdrop-filter: blur(14px) saturate(160%);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: @blanco;
+    transition: background 0.25s ease, transform 0.25s ease;
+    .foco-visible();
+
+    &::after {
+      content: ' ↗';
+    }
+
+    &:hover {
+      background: fade(@blanco, 30%);
+      transform: translateY(-1px);
+    }
+  }
+
+  // ---- controles, abajo a la izquierda ----
+  &__controles {
+    position: absolute;
+    left: max(28px, calc(50vw - 560px));
+    bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__flecha {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1px solid fade(@blanco, 70%);
+    border-radius: 50%;
+    background: fade(@blanco, 8%);
+    font: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: @blanco;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s ease;
+    .foco-visible();
+
+    &:hover {
+      background: fade(@blanco, 25%);
+    }
+  }
+
+  &__pausa {
+    font-size: 0.7rem;
+    letter-spacing: -0.1em;
+  }
+
+  &__numero {
+    margin-left: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: fade(@blanco, 85%);
+  }
+
+  // ---- rueda de circulos, a la derecha ----
+  // El eje de la rueda queda fuera de la foto, a la derecha y a media altura. Cada circulo gira
+  // alrededor de el segun su lugar (--k: 0 es la noticia actual, las anteriores arriba, las que siguen abajo).
+  &__rueda {
+    position: absolute;
+    top: 50%;
+    right: calc(-@rueda-radio + clamp(110px, 16vw, 230px));
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.circulo {
+  --k: 0;
+  --lado: 92px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  // Gira alrededor del eje y se endereza, para que el circulo y su rotulo queden derechos.
+  transform: rotate(calc(var(--k) * @rueda-paso * -1)) translateX(-@rueda-radio) rotate(calc(var(--k) * @rueda-paso))
+    translate(-100%, -50%);
+  transform-origin: 0 0;
+  opacity: ~"calc(1 - max(var(--k), var(--k) * -1) * 0.18)";
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.8s ease;
+
+  &--sale {
+    opacity: 0;
+  }
+
+  &__boton {
+    position: relative;
+    width: var(--lado);
+    height: var(--lado);
+    flex: none;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid fade(@blanco, 70%);
+    border-radius: 50%;
+    background: @verde-medio;
+    box-shadow: 0 10px 30px fade(#000, 35%);
+    cursor: pointer;
+    transition: width 0.8s ease, height 0.8s ease, border-color 0.4s ease;
+    .foco-visible();
+  }
+
+  &__imagen {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // Rotulo a la izquierda del circulo: medio y alcance.
+  &__rotulo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    text-align: right;
+    text-shadow: 0 1px 8px fade(#000, 60%);
+    white-space: nowrap;
+
+    strong {
+      font-family: @fuente-titulo;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    span {
+      color: fade(@blanco, 80%);
+    }
+  }
+
+  &--actual {
+    --lado: 128px;
+
+    .circulo__boton {
+      border: 3px solid @blanco;
+      cursor: default;
+    }
+  }
+}
+
+@keyframes fondo-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fondo-acerca {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes texto-entra {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+// Tableta y celular: el texto arriba, sobre la foto; debajo la rueda pasa a una fila de circulos y al
+// final los controles. Todo cabe en una pantalla.
+@media (max-width: 900px) {
+  .destacada {
+    height: auto;
+    padding: 22px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    &__velo {
+      background: linear-gradient(180deg, fade(#0c1a10, 86%) 0%, fade(#0c1a10, 62%) 55%, fade(#0c1a10, 88%) 100%);
+    }
+
+    &__texto {
+      position: static;
+      width: auto;
+      gap: 8px;
+      transform: none;
+    }
+
+    &__etiqueta {
+      font-size: 0.74rem;
+    }
+
+    &__titular {
+      -webkit-line-clamp: 3;
+      font-size: 1.3rem;
+      line-height: 1.22;
+    }
+
+    &__meta {
+      font-size: 0.78rem;
+    }
+
+    &__resumen {
+      -webkit-line-clamp: 2;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    &__leer {
+      margin-top: 2px;
+      padding: 9px 18px;
+      font-size: 0.72rem;
+    }
+
+    &__controles {
+      position: static;
+      order: 3;
+    }
+
+    &__flecha {
+      width: 36px;
+      height: 36px;
+    }
+
+    &__rueda {
+      position: static;
+      order: 2;
+      display: flex;
+      gap: 10px;
+      width: auto;
+      height: auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+
+  .circulo {
+    --lado: 56px;
+    position: static;
+    flex: none;
+    transform: none;
+    opacity: 1;
+
+    &--actual {
+      --lado: 56px;
+      order: -1;
+    }
+
+    &__rotulo {
+      display: none;
+    }
+  }
+}
+
+// Celular: encabezado compacto (titulo, texto y filtros juntos arriba) y sin la linea de fuentes:
+// cada noticia ya dice de que medio viene.
+@media (max-width: @movil) {
+  .noticias {
+    &__filtros {
+      margin-bottom: 14px;
+    }
+
+    &__filtro {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+
+    &__pie {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destacada__fondo,
+  .destacada__fondo img,
+  .destacada__texto {
+    animation: none;
+  }
+
+  .circulo {
+    transition: none;
+  }
+}

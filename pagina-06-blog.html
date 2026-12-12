@@ -1,5 +1,316 @@
 {{#> Layout titulo="Blog"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Blog</h1>
+{{#with blog}}
+<section class="lab-portada" aria-labelledby="lab-titulo">
+    <div class="lab-portada__imagen" aria-hidden="true">
+        {{#each fotosPortada}}
+        <img class="lab-portada__foto" src="img/blog/portada/{{this}}-1920.webp"
+             srcset="img/blog/portada/{{this}}-960.webp 960w, img/blog/portada/{{this}}-1920.webp 1920w"
+             sizes="100vw" alt="" decoding="async" {{#if @first}}fetchpriority="high"{{/if}}>
+        {{/each}}
+    </div>
+    <div class="lab-portada__sombra" aria-hidden="true"></div>
+
+    <div class="lab-portada__contenido">
+        <div class="lab-portada__textos">
+            <p class="lab-portada__etiqueta">Toca · Mueve · Descubre</p>
+            <h1 class="lab-portada__titulo" id="lab-titulo">Conoce lo que pasa a tu alrededor</h1>
+            <p class="lab-portada__texto">
+                Prueba un poco de lo que mide un ingeniero ambiental, mira cómo se vive la carrera y entérate de lo que pasa en Honduras y el mundo.
+            </p>
+        </div>
+
+        <nav class="lab-portada__carrusel" aria-label="Secciones del blog">
+            <div class="lab-portada__flechas">
+                <button class="lab-portada__flecha" type="button" data-paso="-1" aria-label="Sección anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <button class="lab-portada__flecha" type="button" data-paso="1" aria-label="Sección siguiente">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+            </div>
+            <div class="lab-portada__ventana">
+                <ul class="lab-portada__pista">
+                    {{#each seccionesPortada}}
+                    <li class="lab-portada__seccion{{#if @first}} es-actual{{/if}}">
+                        <a class="lab-portada__enlace" href="#{{destino}}">
+                            <img src="img/blog/secciones/{{imagen}}.webp" alt="" width="520" height="340" loading="lazy" decoding="async">
+                            <span class="lab-portada__nombre">{{nombre}}</span>
+                            <span class="lab-portada__detalle">{{texto}}</span>
+                        </a>
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
+            <div class="lab-portada__puntos">
+                {{#each seccionesPortada}}
+                <button class="lab-portada__punto" type="button" data-indice="{{@index}}" aria-label="Ver {{nombre}}"{{#if @first}} aria-current="true"{{/if}}></button>
+                {{/each}}
+            </div>
+        </nav>
+    </div>
 </section>
+
+<section class="vivencias" id="vivencias" aria-labelledby="vivencias-titulo">
+    <h2 class="vivencias__titulo" id="vivencias-titulo">Nuestras vivencias</h2>
+    <p class="vivencias__intro">Giras de campo, eventos y el día a día de Ingeniería Ambiental, desde nuestro Instagram.</p>
+    <ul class="vivencias__tarjetas">
+        {{#each instagramPortada}}
+        <li class="vivencias__tarjeta">
+            <a class="vivencias__perfil" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">
+                <img src="img/compartido/Logo Ambiental.png" alt="">
+                <span class="vivencias__cuenta">ambientalunicah</span>
+                <span class="vivencias__ver-perfil">Ver perfil</span>
+            </a>
+            <blockquote class="instagram-media" data-instgrm-permalink="{{this}}?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14">
+                <a href="{{this}}" target="_blank" rel="noopener noreferrer">Ver publicación en Instagram</a>
+            </blockquote>
+            <a class="vivencias__abrir" href="{{this}}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="vivencias__ver" href="{{this}}" target="_blank" rel="noopener noreferrer">Ver en Instagram <span aria-hidden="true">↗</span></a>
+        </li>
+        {{/each}}
+    </ul>
+    <div class="vivencias__botones">
+        <a class="vivencias__boton" href="#laboratorio">Recorrer las estaciones</a>
+        <a class="vivencias__boton vivencias__boton--claro" href="{{@root.sitio.instagram}}" target="_blank" rel="noopener noreferrer">Síguenos en Instagram <span aria-hidden="true">↗</span></a>
+    </div>
+</section>
+
+<section class="laboratorio" id="laboratorio" aria-labelledby="laboratorio-titulo">
+    <h2 class="laboratorio__titulo" id="laboratorio-titulo">Recorre las estaciones</h2>
+    <p class="laboratorio__texto">Algunas de las cosas que mide un ingeniero ambiental: el agua de un río, la energía, el suelo, el territorio y la vida silvestre. Elige una y mueve los controles: los números son de ejemplo, para que veas cómo cambia todo.</p>
+
+    <ul class="bandas">
+        {{#each areas}}
+        <li class="banda" data-area="{{id}}" style="--respaldo: {{respaldo}}">
+            <div class="banda__fondo" aria-hidden="true">
+                <div class="banda__velo"></div>
+                <canvas class="banda__efectos"></canvas>
+            </div>
+            <button class="banda__boton" type="button" aria-expanded="false" aria-controls="panel-{{id}}">
+                <span class="banda__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{icono}}"/></svg></span>
+                <span class="banda__nombre">{{nombre}}</span>
+            </button>
+            <div class="banda__contenido" id="panel-{{id}}" role="region" aria-label="Estación: {{nombre}}" hidden>
+                <header class="banda__encabezado">
+                    <p class="banda__area">
+                        <span class="banda__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{icono}}"/></svg></span>
+                        {{nombre}}
+                    </p>
+                    <h3 class="banda__pregunta-abierta">{{pregunta}}</h3>
+                    <p class="banda__texto">{{texto}}</p>
+                </header>
+                <div class="banda__simulador" data-simulador="{{id}}"></div>
+            </div>
+        </li>
+        {{/each}}
+    </ul>
+
+    <template id="sim-agua">
+        <form class="simulador" novalidate>
+            <fieldset class="simulador__controles">
+                <legend class="simulador__leyenda">Condiciones del río</legend>
+                <label class="control">
+                    <span class="control__nombre">Temperatura del agua <output name="temperaturaValor"></output> °C</span>
+                    <input type="range" name="temperatura" min="10" max="35" step="1" value="24">
+                </label>
+                <label class="control">
+                    <span class="control__nombre">Aireación (rápidos, cascadas) <output name="aireacionValor"></output> %</span>
+                    <input type="range" name="aireacion" min="0" max="100" step="5" value="50">
+                </label>
+                <label class="control">
+                    <span class="control__nombre">Carga orgánica (aguas residuales) <output name="cargaValor"></output> %</span>
+                    <input type="range" name="carga" min="0" max="100" step="5" value="30">
+                </label>
+            </fieldset>
+            <div class="simulador__resultado">
+                <p class="medida"><output name="oxigeno" class="medida__valor"></output> <span class="medida__unidad">mg/L de oxígeno disuelto</span></p>
+                <div class="medidor" aria-hidden="true"><span class="medidor__relleno"></span></div>
+                <p class="estado" role="status"><span class="estado__chip"></span> <span class="estado__texto"></span></p>
+            </div>
+        </form>
+        <p class="simulador__nota">Modelo educativo simplificado. Oxígeno de saturación según la tabla de APHA (Standard Methods 4500-O).</p>
+    </template>
+
+    <template id="sim-sig">
+        <div class="simulador">
+            <fieldset class="simulador__controles">
+                <legend class="simulador__leyenda">Capas</legend>
+                <label class="interruptor"><input type="checkbox" name="cuenca" checked> Límite de la cuenca</label>
+                <label class="interruptor"><input type="checkbox" name="uso" checked> Uso de suelo</label>
+                <label class="interruptor"><input type="checkbox" name="riesgo"> Zona de inundación</label>
+                <label class="interruptor"><input type="checkbox" name="muestreo" checked> Puntos de muestreo</label>
+                <p class="simulador__ayuda">¿Quieres verlo sobre un mapa real? Explora el <a href="index.html#centro">modelo 3D de Tegucigalpa en Inicio</a>.</p>
+            </fieldset>
+            <div class="simulador__resultado">
+                <div class="mapa-sig">
+                    <svg class="mapa-sig__svg" viewBox="0 0 500 340" role="img" aria-label="Esquema de una cuenca con sus capas">
+                                                <g data-capa="uso">
+                            <path d="M20 20 H230 L200 150 L20 170Z" fill="#7fae6b"/>
+                            <path d="M200 150 L230 20 H360 L330 230 L170 260 L20 170Z" fill="#e3cf7a"/>
+                            <path d="M330 230 L360 20 H480 V320 H300Z" fill="#b9b9b2"/>
+                        </g>
+                        <g data-capa="riesgo">
+                            <path d="M300 200 C340 230 380 250 480 270 V320 H300 C290 280 280 240 300 200Z" fill="#c0392b" fill-opacity="0.35"/>
+                        </g>
+                        <path d="M60 40 C120 90 160 120 250 170 S360 240 470 300" fill="none" stroke="#3b82c4" stroke-width="6" stroke-linecap="round"/>
+                        <g data-capa="cuenca" fill="none" stroke="#1a2e1a" stroke-width="3">
+                            <path d="M15 15 H485 V325 H15Z" stroke-dasharray="10 6"/>
+                            <path d="M230 20 L200 150 L170 260" stroke-dasharray="4 6" stroke-width="2"/>
+                        </g>
+                    </svg>
+                    <div data-capa="muestreo">
+                        {{#each puntosMuestreo}}
+                        <button type="button" class="mapa-sig__punto" data-x="{{x}}" data-y="{{y}}"
+                            data-nombre="{{nombre}}" data-detalle="{{detalle}}" aria-label="{{nombre}}">{{numero}}</button>
+                        {{/each}}
+                    </div>
+                </div>
+                <p class="mapa-sig__leyenda"><span class="leyenda leyenda--bosque">Bosque</span><span class="leyenda leyenda--agricola">Agrícola</span><span class="leyenda leyenda--urbano">Urbano</span></p>
+                <div class="mapa-sig__info" role="status">
+                    <p class="mapa-sig__nombre">Toca un punto de muestreo</p>
+                    <p class="mapa-sig__detalle">Cada punto muestra lo que un ingeniero encontraría ahí y qué recomendaría.</p>
+                </div>
+            </div>
+        </div>
+        <p class="simulador__nota">Esquema educativo de una cuenca: no representa un lugar real.</p>
+    </template>
+
+    <template id="sim-energia">
+        <form class="simulador" novalidate>
+            <fieldset class="simulador__controles">
+                <legend class="simulador__leyenda">Fuente de energía</legend>
+                <div class="opciones">
+                    <label class="opcion"><input type="radio" name="fuente" value="solar" checked> ☀️ Solar</label>
+                    <label class="opcion"><input type="radio" name="fuente" value="eolica"> 🌬️ Eólica</label>
+                    <label class="opcion"><input type="radio" name="fuente" value="biogas"> ♻️ Biogás</label>
+                </div>
+                <label class="control">
+                    <span class="control__nombre"><span data-unidad>Capacidad instalada</span> <output name="cantidadValor"></output></span>
+                    <input type="range" name="cantidad" min="1" max="100" step="1" value="10">
+                </label>
+            </fieldset>
+            <div class="simulador__resultado">
+                <div class="cifras">
+                    <p class="cifra"><output name="kwh" class="cifra__valor"></output><span class="cifra__nombre">kWh al año</span></p>
+                    <p class="cifra"><output name="co2" class="cifra__valor"></output><span class="cifra__nombre">t de CO₂ evitadas al año</span></p>
+                    <p class="cifra"><output name="hogares" class="cifra__valor"></output><span class="cifra__nombre">hogares abastecidos</span></p>
+                </div>
+            </div>
+        </form>
+        <p class="simulador__nota">Valores aproximados con fines educativos: 5 horas de sol pico al día, 30 % de factor de planta eólico, 2 kWh por m³ de biogás, 0.5 t de CO₂ por MWh de la red y 150 kWh al mes por hogar.</p>
+    </template>
+
+    <template id="sim-suelos">
+        <form class="simulador" novalidate>
+            <fieldset class="simulador__controles">
+                <legend class="simulador__leyenda">Cobertura del suelo</legend>
+                <div class="opciones">
+                    <label class="opcion"><input type="radio" name="cobertura" value="bosque" checked> 🌳 Bosque</label>
+                    <label class="opcion"><input type="radio" name="cobertura" value="agricola"> 🌽 Agrícola</label>
+                    <label class="opcion"><input type="radio" name="cobertura" value="desnudo"> 🏗️ Desnudo o urbano</label>
+                </div>
+                <label class="control">
+                    <span class="control__nombre">Intensidad de la lluvia <output name="lluviaValor"></output> mm/h</span>
+                    <input type="range" name="lluvia" min="10" max="100" step="5" value="50">
+                </label>
+            </fieldset>
+            <div class="simulador__resultado">
+                <div class="barras">
+                    <p class="barra"><span class="barra__nombre">Se infiltra</span><span class="barra__pista"><span class="barra__relleno barra__relleno--infiltra"></span></span><output name="infiltra"></output></p>
+                    <p class="barra"><span class="barra__nombre">Escurre</span><span class="barra__pista"><span class="barra__relleno barra__relleno--escurre"></span></span><output name="escurre"></output></p>
+                </div>
+                <p class="estado" role="status"><span class="estado__texto"></span></p>
+            </div>
+        </form>
+        <p class="simulador__nota">Coeficientes de escorrentía del método racional; la erosión es un índice relativo para comparar coberturas.</p>
+    </template>
+
+    <template id="sim-biodiversidad">
+        <form class="simulador" novalidate>
+            <fieldset class="simulador__controles">
+                <legend class="simulador__leyenda">¿Qué encontraste en la muestra del río?</legend>
+                <div class="especies">
+                    {{#each bioindicadores}}
+                    <label class="especie"><input type="checkbox" name="especie" value="{{clave}}"> {{nombre}}</label>
+                    {{/each}}
+                </div>
+                <button type="reset" class="simulador__boton">Nueva muestra</button>
+            </fieldset>
+            <div class="simulador__resultado">
+                <p class="medida"><output name="puntaje" class="medida__valor">—</output> <span class="medida__unidad">puntos de sensibilidad promedio (1 a 10)</span></p>
+                <div class="medidor" aria-hidden="true"><span class="medidor__relleno"></span></div>
+                <p class="estado" role="status"><span class="estado__chip"></span> <span class="estado__texto">Marca al menos un organismo.</span></p>
+            </div>
+        </form>
+        <p class="simulador__nota">Versión simplificada de los índices de macroinvertebrados como el BMWP.</p>
+    </template>
+</section>
+
+<section class="calendario" id="calendario-ambiental" aria-labelledby="calendario-titulo">
+    <h2 class="calendario__titulo" id="calendario-titulo">Calendario ambiental</h2>
+    <p class="calendario__texto">Fechas ambientales de Honduras y del mundo. Toca un día marcado para saber qué se celebra y por qué.</p>
+    <div class="calendario__escenario">
+        <div class="calendario__vidrio">
+            <div class="calendario__mes">
+                <div class="calendario__barra">
+                    <button type="button" class="calendario__flecha" data-mover="-1" aria-label="Mes anterior">‹</button>
+                    <p class="calendario__nombre-mes" aria-live="polite"></p>
+                    <button type="button" class="calendario__flecha" data-mover="1" aria-label="Mes siguiente">›</button>
+                </div>
+                <table class="calendario__tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col" abbr="Domingo">D</th>
+                            <th scope="col" abbr="Lunes">L</th>
+                            <th scope="col" abbr="Martes">M</th>
+                            <th scope="col" abbr="Miércoles">M</th>
+                            <th scope="col" abbr="Jueves">J</th>
+                            <th scope="col" abbr="Viernes">V</th>
+                            <th scope="col" abbr="Sábado">S</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="calendario__pie">
+                    <button type="button" class="calendario__volver">Volver a hoy</button>
+                    <p class="calendario__leyenda">
+                        <span class="calendario__clave--honduras">Honduras</span>
+                        <span>Mundial</span>
+                    </p>
+                </div>
+            </div>
+            <div class="calendario__detalle" aria-live="polite"></div>
+        </div>
+    </div>
+</section>
+
+<section class="noticias" id="noticias" aria-labelledby="noticias-titulo">
+    <h2 class="noticias__titulo" id="noticias-titulo">Noticias ambientales</h2>
+    <p class="noticias__texto">Mantente al día: lo que pasa en Honduras y el mundo, de medios ambientales confiables, en un solo lugar.</p>
+    <div class="noticias__filtros" role="group" aria-label="Filtrar noticias">
+        <button type="button" class="noticias__filtro" data-ambito="todas" aria-pressed="true">Todas</button>
+        <button type="button" class="noticias__filtro" data-ambito="honduras" aria-pressed="false">Honduras</button>
+        <button type="button" class="noticias__filtro" data-ambito="mundial" aria-pressed="false">Mundo</button>
+    </div>
+    <div class="noticias__visor" aria-live="polite">
+        <p class="noticias__aviso">Cargando noticias…</p>
+    </div>
+    <p class="noticias__pie">
+        Fuentes: <a href="https://news.un.org/es/news/topic/climate-change" target="_blank" rel="noopener noreferrer">Noticias ONU</a>,
+        <a href="https://efeverde.com" target="_blank" rel="noopener noreferrer">EFEverde</a>,
+        <a href="https://elpais.com/clima-y-medio-ambiente/" target="_blank" rel="noopener noreferrer">El País</a>,
+        <a href="https://es.mongabay.com" target="_blank" rel="noopener noreferrer">Mongabay Latam</a>,
+        <a href="https://contracorriente.red" target="_blank" rel="noopener noreferrer">Contracorriente</a> y
+        <a href="https://proceso.hn" target="_blank" rel="noopener noreferrer">Proceso Digital</a>.
+        <span hidden>Actualizado el <time class="noticias__actualizado"></time>.</span>
+    </p>
+</section>
+
+<section class="oportunidades" id="oportunidades" aria-labelledby="oportunidades-titulo">
+    <h2 class="oportunidades__titulo" id="oportunidades-titulo">Oportunidades</h2>
+    <p class="oportunidades__texto">Échale un ojo: cursos, charlas, congresos, visitas técnicas y plazas para el perfil ambiental. Lo que cierra se va y lo nuevo aparece solo.</p>
+    <ul class="oportunidades__fila" id="oportunidades-lista" aria-describedby="oportunidades-estado"></ul>
+    <p class="oportunidades__estado" id="oportunidades-estado" role="status">Cargando oportunidades…</p>
+</section>
+{{/with}}
 {{/Layout}}
