@@ -1,0 +1,48 @@
+CAMBIOS REALIZADOS: GALERÍA Y CONTACTO
+Portal Web de Ingeniería Ambiental UNICAH
+
+
+1. PÁGINA DE GALERÍA
+
+Archivos nuevos
+- src/data/galeria.js              Lista de las fotos (descripción, lugar y tipo)
+- src/js/galeria.js                Amplía la foto al hacer clic
+- src/less/components/galeria.less Diseño de la galería y de la foto ampliada
+
+Archivos modificados
+- pagina-05-galeria.html           Contenido de la página
+- src/data/index.js                Se agregó la lista "galeria"
+- src/js/main.js                   Se agregó iniciarGaleria()
+- src/less/style.less              Se importó galeria.less
+
+
+2. PÁGINA DE CONTACTO
+
+Archivos nuevos
+- src/js/contacto-mapa.js                 Mapa del campus
+- src/js/contacto-fotos.js         Agranda las fotos al hacer clic
+- src/less/components/contacto.less Diseño de la página
+
+Archivos modificados
+- pagina-07-contacto.html          Canales de contacto, fotos, mapa y horario
+- src/js/main.js                   Se agregó iniciarMapa() e iniciarFotosContacto()
+- src/less/style.less              Se importó contacto.less
+- package.json                     Se agregó la librería Leaflet 1.9.4
+- package-lock.json                Se actualizó al instalar Leaflet
+
+
+
+3. CAMBIOS RESPECTO A LA VERSIÓN ANTERIOR (CONTACTO)
+
+- El ícono "H" del horario se cambió por un calendario (C18).
+- Se quitó la enredadera de hojas (D2).
+- Se corrigieron las coordenadas del mapa (src/js/contacto-mapa.js).
+- Se agregó el texto "¿Quieres conocer más?" con enlace al sitio de la UNICAH.
+
+
+4. PENDIENTE (lo agregan otros)
+
+- Video de cómo llegar (D5).
+- Enlace oficial de la carrera de Ingeniería Ambiental (C16).
+
+

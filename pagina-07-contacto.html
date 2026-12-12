@@ -1,5 +1,43 @@
 {{#> Layout titulo="Contacto"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Contacto</h1>
+<section class="contacto">
+    <h1 class="contacto__titulo">Contacto</h1>
+    <p class="contacto__intro">Elige el canal que prefieras y te respondemos ahí mismo.</p>
+
+    <div class="contacto__canales">
+        <ul class="contacto__lista">
+            <li><a class="contacto__canal" href="{{sitio.whatsapp}}" target="_blank" rel="noopener">
+                <strong>WhatsApp del Decanato</strong><span>Escríbele directo al Decano</span></a></li>
+            <li><a class="contacto__canal" href="{{sitio.instagram}}" target="_blank" rel="noopener">
+                <strong>Instagram</strong><span>@ambientalunicah</span></a></li>
+            <li><a class="contacto__canal" href="https://www.facebook.com/profile.php?id=100068132044734" target="_blank" rel="noopener">
+                <strong>Facebook</strong><span>Ingeniería Ambiental UNICAH</span></a></li>
+            <li><a class="contacto__canal" href="mailto:admisiones@unicah.edu">
+                <strong>Correo de admisiones</strong><span>admisiones@unicah.edu</span></a></li>
+            <li><a class="contacto__canal" href="mailto:admisionescj@unicah.edu">
+                <strong>Admisiones del Campus Sagrado Corazón</strong><span>admisionescj@unicah.edu</span></a></li>
+            <li><a class="contacto__canal" href="{{sitio.unicah}}" target="_blank" rel="noopener">
+                <strong>¿Quieres conocer más?</strong><span>Sitio web de la UNICAH</span></a></li>
+        </ul>
+
+        <div class="contacto__fotos">
+            <button type="button" class="contacto__foto"><img src="img/contacto/galeria-2.jpg" alt="Estudiantes de Ingeniería Ambiental leyendo en el campus"></button>
+            <button type="button" class="contacto__foto"><img src="img/contacto/galeria-1.jpg" alt="Grupo de estudiantes revisando material de estudio"></button>
+            <button type="button" class="contacto__foto"><img src="img/contacto/galeria-3.jpg" alt="Estudiantes con libros de la carrera en el campus"></button>
+            <button type="button" class="contacto__foto"><img src="img/contacto/galeria-4.jpg" alt="Grupo de estudiantes trabajando juntos en una laptop"></button>
+            <a class="contacto__ver" href="pagina-05-galeria.html">Ver galería completa</a>
+        </div>
+    </div>
+
+    <h2 class="contacto__subtitulo">Campus Sagrado Corazón de Jesús</h2>
+    <div class="contacto__mapa" id="contactoMapa"></div>
+    <p>Cl. Los Alcaldes, Comayagüela, Tegucigalpa, Honduras</p>
+
+    <div class="contacto__horario">
+        <svg class="contacto__calendario" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M3 10h18M8 3v4M16 3v4"/>
+        </svg>
+        <p>Horario de atención: lunes a viernes, 8:00 a.m. a 4:00 p.m.</p>
+    </div>
 </section>
 {{/Layout}}

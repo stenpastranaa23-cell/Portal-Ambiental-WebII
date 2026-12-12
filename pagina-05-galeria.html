@@ -1,5 +1,27 @@
 {{#> Layout titulo="Galería"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Galería</h1>
+<section class="galeria">
+    <h1 class="galeria__titulo">Galería</h1>
+    <p class="galeria__intro">Giras, prácticas y vida universitaria de Ingeniería Ambiental en la UNICAH.</p>
+
+    <div class="galeria__lista">
+        {{#each galeria}}
+        <figure class="galeria__item">
+            <a href="img/galeria/{{archivo}}" class="galeria__enlace">
+                <img src="img/galeria/{{archivo}}" alt="{{alt}}" class="galeria__foto" loading="lazy">
+            </a>
+            {{#if tipo}}
+            <figcaption class="galeria__pie">
+                {{#if lugar}}<strong>{{lugar}}</strong>{{/if}}
+                <span>{{tipo}}</span>
+            </figcaption>
+            {{/if}}
+        </figure>
+        {{/each}}
+    </div>
+
+        <dialog class="visor">
+        <button type="button" class="visor__cerrar" aria-label="Cerrar">×</button>
+        <img src="" alt="" class="visor__foto">
+    </dialog>
 </section>
 {{/Layout}}
