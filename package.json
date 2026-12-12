@@ -15,6 +15,7 @@
     "vite-plugin-handlebars": "^2.0.3"
   },
   "dependencies": {
-    "leaflet": "1.9.4"
+    "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.21.0"
   }
 }

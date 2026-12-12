@@ -7,7 +7,7 @@ export const preguntas = [
   },
   {
     pregunta: '¿Cuántas asignaturas tiene el plan de estudio?',
-    respuesta: '60 asignaturas en total. Puedes ver el detalle en la sección <a href="pagina-03-plan-estudio.html">Plan de Estudio</a>.',
+    respuesta: '80 asignaturas en total. Puedes ver el detalle en la sección <a href="pagina-03-plan-estudio.html">Plan de Estudio</a>.',
   },
   {
     pregunta: '¿Qué diferencia a nuestra facultad?',
