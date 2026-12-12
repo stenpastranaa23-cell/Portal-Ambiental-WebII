@@ -1,0 +1,1023 @@
+<svg class="paisaje__svg" viewBox="0 0 1400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+        <filter id="lapiz-rep" x="-2%" y="-5%" width="104%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="onda"/>
+            <feDisplacementMap in="SourceGraphic" in2="onda" scale="2.2" result="trazo"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="grano"/>
+            <feColorMatrix in="grano" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -0.6" result="granoAlfa"/>
+            <feComposite in="trazo" in2="granoAlfa" operator="in"/>
+        </filter>
+        <clipPath id="rep-c0"><path d="M560 216 L840 216 L1070 260 L330 260 Z"/></clipPath>
+        <clipPath id="rep-c1"><path d="M680 88 L720 88 L730 216 L670 216 Z"/></clipPath>
+        <clipPath id="rep-c2"><path d="M0 58.0 L10 57.2 L20 56.5 L30 55.9 L40 55.4 L50 55.0 L60 54.7 L70 54.6 L80 54.5 L90 54.7 L100 54.9 L110 55.3 L120 55.9 L130 56.6 L140 57.4 L150 58.4 L160 59.5 L170 60.8 L180 62.1 L190 63.5 L200 65.0 L210 66.5 L220 68.1 L230 69.7 L240 71.3 L250 72.9 L260 74.4 L270 75.9 L280 77.4 L290 78.8 L300 80.0 L310 81.2 L320 82.3 L330 83.3 L340 84.2 L350 85.0 L360 85.6 L370 86.2 L380 86.7 L390 87.1 L400 87.5 L410 87.8 L420 88.1 L430 88.3 L440 88.6 L450 88.8 L460 89.1 L470 89.5 L560 216 L330 260 L0 260 Z"/></clipPath>
+        <clipPath id="rep-c3"><path d="M930 92.8 L940 93.6 L950 94.3 L960 95.0 L970 95.6 L980 96.0 L990 96.4 L1000 96.5 L1010 96.6 L1020 96.4 L1030 96.1 L1040 95.5 L1050 94.8 L1060 93.9 L1070 92.9 L1080 91.6 L1090 90.3 L1100 88.8 L1110 87.2 L1120 85.5 L1130 83.8 L1140 82.1 L1150 80.4 L1160 78.7 L1170 77.1 L1180 75.6 L1190 74.2 L1200 72.9 L1210 71.7 L1220 70.7 L1230 69.9 L1240 69.2 L1250 68.7 L1260 68.3 L1270 68.0 L1280 67.8 L1290 67.8 L1300 67.8 L1310 67.8 L1320 67.9 L1330 67.9 L1340 67.9 L1350 67.9 L1360 67.7 L1370 67.5 L1380 67.1 L1390 66.5 L1400 65.8 L1400 260 L1070 260 L840 216 Z"/></clipPath>
+        <clipPath id="rep-c4"><path d="M470 80 L930 80 L840 216 L560 216 Z"/></clipPath>
+        <clipPath id="rep-c5"><path d="M0 58.0 L10 57.2 L20 56.5 L30 55.9 L40 55.4 L50 55.0 L60 54.7 L70 54.6 L80 54.5 L90 54.7 L100 54.9 L110 55.3 L120 55.9 L130 56.6 L140 57.4 L150 58.4 L160 59.5 L170 60.8 L180 62.1 L190 63.5 L200 65.0 L210 66.5 L220 68.1 L230 69.7 L240 71.3 L250 72.9 L260 74.4 L270 75.9 L280 77.4 L290 78.8 L300 80.0 L310 81.2 L320 82.3 L330 83.3 L340 84.2 L350 85.0 L360 85.6 L370 86.2 L380 86.7 L390 87.1 L400 87.5 L410 87.8 L420 88.1 L430 88.3 L440 88.6 L450 88.8 L460 89.1 L470 89.5 L560 216 L330 260 L0 260 Z"/></clipPath>
+        <clipPath id="rep-c6"><path d="M930 92.8 L940 93.6 L950 94.3 L960 95.0 L970 95.6 L980 96.0 L990 96.4 L1000 96.5 L1010 96.6 L1020 96.4 L1030 96.1 L1040 95.5 L1050 94.8 L1060 93.9 L1070 92.9 L1080 91.6 L1090 90.3 L1100 88.8 L1110 87.2 L1120 85.5 L1130 83.8 L1140 82.1 L1150 80.4 L1160 78.7 L1170 77.1 L1180 75.6 L1190 74.2 L1200 72.9 L1210 71.7 L1220 70.7 L1230 69.9 L1240 69.2 L1250 68.7 L1260 68.3 L1270 68.0 L1280 67.8 L1290 67.8 L1300 67.8 L1310 67.8 L1320 67.9 L1330 67.9 L1340 67.9 L1350 67.9 L1360 67.7 L1370 67.5 L1380 67.1 L1390 66.5 L1400 65.8 L1400 260 L1070 260 L840 216 Z"/></clipPath>
+    </defs>
+    <g filter="url(#lapiz-rep)">
+        <g class="paisaje__suelos">
+            <path class="paisaje__suelo" d="M0 58.0 L10 57.2 L20 56.5 L30 55.9 L40 55.4 L50 55.0 L60 54.7 L70 54.6 L80 54.5 L90 54.7 L100 54.9 L110 55.3 L120 55.9 L130 56.6 L140 57.4 L150 58.4 L160 59.5 L170 60.8 L180 62.1 L190 63.5 L200 65.0 L210 66.5 L220 68.1 L230 69.7 L240 71.3 L250 72.9 L260 74.4 L270 75.9 L280 77.4 L290 78.8 L300 80.0 L310 81.2 L320 82.3 L330 83.3 L340 84.2 L350 85.0 L360 85.6 L370 86.2 L380 86.7 L390 87.1 L400 87.5 L410 87.8 L420 88.1 L430 88.3 L440 88.6 L450 88.8 L460 89.1 L470 89.5 L560 216 L330 260 L0 260 Z"/>
+            <path class="paisaje__suelo" d="M930 92.8 L940 93.6 L950 94.3 L960 95.0 L970 95.6 L980 96.0 L990 96.4 L1000 96.5 L1010 96.6 L1020 96.4 L1030 96.1 L1040 95.5 L1050 94.8 L1060 93.9 L1070 92.9 L1080 91.6 L1090 90.3 L1100 88.8 L1110 87.2 L1120 85.5 L1130 83.8 L1140 82.1 L1150 80.4 L1160 78.7 L1170 77.1 L1180 75.6 L1190 74.2 L1200 72.9 L1210 71.7 L1220 70.7 L1230 69.9 L1240 69.2 L1250 68.7 L1260 68.3 L1270 68.0 L1280 67.8 L1290 67.8 L1300 67.8 L1310 67.8 L1320 67.9 L1330 67.9 L1340 67.9 L1350 67.9 L1360 67.7 L1370 67.5 L1380 67.1 L1390 66.5 L1400 65.8 L1400 260 L1070 260 L840 216 Z"/>
+            <path class="paisaje__suelo" d="M470 80 L930 80 L840 216 L560 216 Z"/>
+            <path class="paisaje__suelo" d="M560 216 L840 216 L1070 260 L330 260 Z"/>
+        </g>
+        <g id="rep-trazos" class="paisaje__trazos">
+            <path pathLength="1" style="--d:0ms" d="M135.0 40 c6.5 -14 32.5 -18 42.9 -8 c13.0 -16 45.5 -14 52.0 2 c23.4 -4 33.800000000000004 6 26.0 12 H148.0"/>
+            <path pathLength="1" style="--d:45ms" d="M1125.0 34 c5.5 -14 27.5 -18 36.300000000000004 -8 c11.0 -16 38.5 -14 44.0 2 c19.8 -4 28.6 6 22.0 12 H1136.0"/>
+            <path pathLength="1" style="--d:90ms" d="M655.0 30 c4.5 -14 22.5 -18 29.700000000000003 -8 c9.0 -16 31.499999999999996 -14 36.0 2 c16.2 -4 23.400000000000002 6 18.0 12 H664.0"/>
+            <path pathLength="1" style="--d:135ms" d="M0 58.2 L10 57.5 L20 56.2 L30 56.1 L40 55.6 L50 55.0 L60 55.0 L70 54.9 L80 54.7 L90 54.9 L100 55.0 L110 55.6 L120 55.6 L130 56.8 L140 57.6 L150 58.5 L160 59.4 L170 60.4 L180 62.2 L190 63.8 L200 64.8 L210 66.3 L220 67.9 L230 69.4 L240 71.4 L250 73.3 L260 74.7 L270 75.8 L280 77.5 L290 78.4 L300 80.3 L310 81.1 L320 81.9 L330 83.4 L340 83.9 L350 84.8 L360 85.3 L370 86.2 L380 86.8 L390 87.4 L400 87.1 L410 88.1 L420 87.8 L430 88.1 L440 88.7 L450 88.7 L460 89.0 L470 89.5"/>
+            <path pathLength="1" style="--d:180ms" d="M930 92.5 L940 93.8 L950 94.1 L960 95.3 L970 95.8 L980 96.1 L990 96.0 L1000 96.8 L1010 96.2 L1020 96.4 L1030 96.0 L1040 95.2 L1050 94.9 L1060 94.1 L1070 92.9 L1080 91.6 L1090 90.3 L1100 88.8 L1110 87.0 L1120 85.8 L1130 84.2 L1140 82.3 L1150 80.8 L1160 78.6 L1170 77.5 L1180 75.2 L1190 74.1 L1200 72.6 L1210 71.7 L1220 70.9 L1230 70.1 L1240 69.2 L1250 68.5 L1260 68.0 L1270 67.9 L1280 67.7 L1290 67.5 L1300 68.0 L1310 67.8 L1320 67.8 L1330 67.7 L1340 68.1 L1350 67.6 L1360 67.5 L1370 67.5 L1380 67.2 L1390 66.9 L1400 66.0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:225ms" d="M0 77.3 L16 76.1 L32 74.5 L48 73.0 L64 70.9 L80 69.6 L96 68.2 L112 68.1 L128 67.7 L144 68.0 L160 68.7 L176 70.4 L192 72.6 L208 75.9 L224 79.6 L240 82.8 L256 86.5 L272 90.5 L288 94.3 L304 98.0 L320 100.7 L336 102.6 L352 103.8 L368 104.6 L384 104.9 L400 105.0 L416 104.0 L432 103.5 L448 102.4"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:270ms" d="M946 113.3 L962 113.9 L978 114.4 L994 113.3 L1010 112.0 L1026 110.5 L1042 108.0 L1058 105.1 L1074 102.2 L1090 99.1 L1106 97.2 L1122 94.6 L1138 92.8 L1154 91.2 L1170 89.6 L1186 89.0 L1202 88.2 L1218 88.2 L1234 88.0 L1250 87.2 L1266 86.7 L1282 86.2 L1298 85.7 L1314 84.4 L1330 82.7 L1346 81.8 L1362 80.0 L1378 77.9 L1394 75.6"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:315ms" d="M0 87.7 L16 84.7 L32 82.0 L48 80.1 L64 78.9 L80 78.2 L96 77.8 L112 78.6 L128 79.8 L144 82.0 L160 85.4 L176 88.4 L192 91.8 L208 96.1 L224 99.5 L240 103.1 L256 106.5 L272 109.3 L288 111.4 L304 113.0 L320 113.6 L336 113.7 L352 114.1 L368 113.1 L384 112.8 L400 112.1 L416 111.9 L432 111.7"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:360ms" d="M963 122.3 L979 121.9 L995 121.1 L1011 120.1 L1027 119.0 L1043 118.7 L1059 117.7 L1075 116.5 L1091 115.8 L1107 115.4 L1123 113.8 L1139 112.6 L1155 111.5 L1171 109.8 L1187 107.7 L1203 105.6 L1219 102.7 L1235 100.4 L1251 98.9 L1267 96.6 L1283 94.2 L1299 92.7 L1315 91.7 L1331 91.6 L1347 90.7 L1363 91.0 L1379 91.4 L1395 91.3"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:405ms" d="M0 102.4 L16 102.1 L32 102.4 L48 102.6 L64 103.5 L80 103.2 L96 104.1 L112 104.0 L128 103.8 L144 104.5 L160 104.3 L176 105.2 L192 105.7 L208 107.4 L224 109.0 L240 110.9 L256 112.4 L272 115.7 L288 118.2 L304 121.4 L320 124.2 L336 127.2 L352 129.9 L368 132.4 L384 133.8 L400 135.4 L416 136.8"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:450ms" d="M982 143.6 L998 145.0 L1014 145.1 L1030 145.2 L1046 143.1 L1062 141.3 L1078 138.1 L1094 134.1 L1110 129.8 L1126 126.0 L1142 121.7 L1158 118.3 L1174 115.2 L1190 113.7 L1206 112.0 L1222 111.3 L1238 111.3 L1254 112.5 L1270 113.7 L1286 114.9 L1302 115.4 L1318 116.5 L1334 116.8 L1350 116.8 L1366 115.3 L1382 114.0 L1398 111.8"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:495ms" d="M0 116.5 L16 115.8 L32 116.2 L48 117.0 L64 118.4 L80 119.5 L96 120.8 L112 122.1 L128 123.4 L144 124.8 L160 126.0 L176 127.4 L192 128.3 L208 129.4 L224 130.6 L240 131.7 L256 132.8 L272 133.7 L288 135.9 L304 137.8 L320 139.5 L336 141.9 L352 143.6 L368 146.4 L384 148.2"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:540ms" d="M1004 160.7 L1020 161.5 L1036 161.9 L1052 161.4 L1068 159.9 L1084 157.3 L1100 154.4 L1116 151.0 L1132 146.5 L1148 142.4 L1164 138.1 L1180 134.3 L1196 131.3 L1212 128.8 L1228 126.9 L1244 126.3 L1260 126.7 L1276 127.3 L1292 128.9 L1308 131.1 L1324 132.7 L1340 133.5 L1356 134.6 L1372 134.6 L1388 133.9"/>
+            <path pathLength="1" style="--d:585ms" d="M70.1 68.6 L69.8 53.7 L69.9 38.6"/>
+            <path pathLength="1" style="--d:630ms" d="M63.4 64.7 L70.0 55.7 L76.6 64.7"/>
+            <path pathLength="1" style="--d:675ms" d="M65.0 57.2 L70.0 48.2 L75.0 57.2"/>
+            <path pathLength="1" style="--d:720ms" d="M66.7 49.7 L70.0 40.7 L73.3 49.7"/>
+            <path pathLength="1" style="--d:765ms" d="M109.9 85.3 L110.2 67.2 L110.0 49.4"/>
+            <path pathLength="1" style="--d:810ms" d="M102.1 80.6 L110.0 69.8 L117.9 80.6"/>
+            <path pathLength="1" style="--d:855ms" d="M104.1 71.6 L110.0 60.8 L115.9 71.6"/>
+            <path pathLength="1" style="--d:900ms" d="M106.0 62.6 L110.0 51.8 L114.0 62.6"/>
+            <path pathLength="1" style="--d:945ms" d="M160.0 81.7 L160.0 67.7 L160.1 53.7"/>
+            <path pathLength="1" style="--d:990ms" d="M153.8 77.9 L160.0 69.5 L166.2 77.9"/>
+            <path pathLength="1" style="--d:1035ms" d="M155.4 70.9 L160.0 62.5 L164.6 70.9"/>
+            <path pathLength="1" style="--d:1080ms" d="M156.9 63.9 L160.0 55.5 L163.1 63.9"/>
+            <path pathLength="1" style="--d:1125ms" d="M229.8 109.6 L229.9 92.9 L229.8 75.6"/>
+            <path pathLength="1" style="--d:1170ms" d="M222.5 105.3 L230.0 95.1 L237.5 105.3"/>
+            <path pathLength="1" style="--d:1215ms" d="M224.4 96.8 L230.0 86.6 L235.6 96.8"/>
+            <path pathLength="1" style="--d:1260ms" d="M226.3 88.3 L230.0 78.1 L233.7 88.3"/>
+            <path pathLength="1" style="--d:1305ms" d="M300.1 110.2 L299.9 95.0 L300.1 80.1"/>
+            <path pathLength="1" style="--d:1350ms" d="M293.4 106.1 L300.0 97.1 L306.6 106.1"/>
+            <path pathLength="1" style="--d:1395ms" d="M295.1 98.6 L300.0 89.6 L304.9 98.6"/>
+            <path pathLength="1" style="--d:1440ms" d="M296.7 91.1 L300.0 82.1 L303.3 91.1"/>
+            <path pathLength="1" style="--d:1485ms" d="M1010.1 112.7 L1009.9 96.5 L1009.8 80.6"/>
+            <path pathLength="1" style="--d:1530ms" d="M1003.0 108.4 L1010.0 98.8 L1017.0 108.4"/>
+            <path pathLength="1" style="--d:1575ms" d="M1004.7 100.4 L1010.0 90.8 L1015.3 100.4"/>
+            <path pathLength="1" style="--d:1620ms" d="M1006.5 92.4 L1010.0 82.8 L1013.5 92.4"/>
+            <path pathLength="1" style="--d:1665ms" d="M1089.9 124.2 L1090.2 105.3 L1090.0 86.3"/>
+            <path pathLength="1" style="--d:1710ms" d="M1081.6 119.3 L1090.0 107.9 L1098.4 119.3"/>
+            <path pathLength="1" style="--d:1755ms" d="M1083.7 109.8 L1090.0 98.4 L1096.3 109.8"/>
+            <path pathLength="1" style="--d:1800ms" d="M1085.8 100.3 L1090.0 88.9 L1094.2 100.3"/>
+            <path pathLength="1" style="--d:1845ms" d="M1180.0 99.7 L1179.9 84.4 L1179.8 69.4"/>
+            <path pathLength="1" style="--d:1890ms" d="M1173.4 95.7 L1180.0 86.7 L1186.6 95.7"/>
+            <path pathLength="1" style="--d:1935ms" d="M1175.0 88.2 L1180.0 79.2 L1185.0 88.2"/>
+            <path pathLength="1" style="--d:1980ms" d="M1176.7 80.7 L1180.0 71.7 L1183.3 80.7"/>
+            <path pathLength="1" style="--d:2025ms" d="M1289.9 97.6 L1289.8 80.8 L1290.2 63.8"/>
+            <path pathLength="1" style="--d:2070ms" d="M1282.5 93.3 L1290.0 83.1 L1297.5 93.3"/>
+            <path pathLength="1" style="--d:2115ms" d="M1284.4 84.8 L1290.0 74.6 L1295.6 84.8"/>
+            <path pathLength="1" style="--d:2160ms" d="M1286.3 76.3 L1290.0 66.1 L1293.7 76.3"/>
+            <path pathLength="1" style="--d:2205ms" d="M470 80 L930 80 L840 216 L560 216 Z"/>
+            <path pathLength="1" style="--d:2250ms" d="M469.8 88.2 L515.7 87.7 L561.8 87.9 L608.2 88.0 L654.2 87.7 L700.3 87.9 L746.3 87.6 L792.3 87.8 L838.3 88.2 L884.1 87.8 L929.6 87.8"/>
+            <path pathLength="1" style="--d:2295ms" d="M500.2 87.9 L500.1 77.0 L500.1 65.9"/>
+            <path pathLength="1" style="--d:2340ms" d="M496 66 h8"/>
+            <path pathLength="1" style="--d:2385ms" d="M535.9 87.8 L536.2 77.0 L536.1 66.0"/>
+            <path pathLength="1" style="--d:2430ms" d="M532 66 h8"/>
+            <path pathLength="1" style="--d:2475ms" d="M571.9 87.8 L571.8 77.1 L571.9 66.2"/>
+            <path pathLength="1" style="--d:2520ms" d="M568 66 h8"/>
+            <path pathLength="1" style="--d:2565ms" d="M607.9 88.1 L607.9 77.1 L607.9 65.9"/>
+            <path pathLength="1" style="--d:2610ms" d="M604 66 h8"/>
+            <path pathLength="1" style="--d:2655ms" d="M644.0 87.8 L643.9 77.1 L643.9 66.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M640 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M680.1 87.9 L679.9 76.9 L680.0 65.9"/>
+            <path pathLength="1" style="--d:2700ms" d="M676 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M716.1 88.0 L716.1 76.8 L716.1 66.1"/>
+            <path pathLength="1" style="--d:2700ms" d="M712 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M751.9 87.8 L752.0 76.8 L752.0 66.1"/>
+            <path pathLength="1" style="--d:2700ms" d="M748 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M787.8 87.8 L788.0 76.9 L787.9 66.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M784 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M823.8 87.8 L823.9 77.0 L824.2 66.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M820 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M859.8 87.9 L860.1 77.0 L860.1 66.2"/>
+            <path pathLength="1" style="--d:2700ms" d="M856 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M896.1 87.8 L896.2 77.0 L895.9 65.9"/>
+            <path pathLength="1" style="--d:2700ms" d="M892 66 h8"/>
+            <path pathLength="1" style="--d:2700ms" d="M574 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M586.1 55.9 L585.8 66.9 L586.2 78.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M616 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M628.1 55.8 L628.0 66.9 L627.9 78.1"/>
+            <path pathLength="1" style="--d:2700ms" d="M658 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M669.9 55.8 L670.2 67.0 L669.9 77.8"/>
+            <path pathLength="1" style="--d:2700ms" d="M700 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M712.1 56.0 L711.8 67.0 L712.1 78.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M742 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M753.9 56.0 L754.0 67.1 L753.9 78.1"/>
+            <path pathLength="1" style="--d:2700ms" d="M784 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M796.2 56.1 L796.1 66.9 L796.2 77.9"/>
+            <path pathLength="1" style="--d:2700ms" d="M826 78 v-22 h24 v22"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M837.9 56.0 L838.2 66.8 L837.9 77.8"/>
+            <path pathLength="1" style="--d:2700ms" d="M574.0 55.8 L619.8 56.1 L666.0 56.3 L711.9 56.1 L757.7 56.3 L803.8 56.0 L850.0 56.3"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M480.0 88.5 L508.7 129.7 L537.5 171.7 L566.3 214.0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M499.7 88.5 L525.8 129.9 L551.8 172.2 L577.5 213.9"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M519.7 88.3 L542.9 130.1 L566.6 172.0 L590.3 214.2"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M539.6 87.7 L560.4 130.5 L581.2 171.6 L602.4 214.1"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M560.4 87.6 L577.9 129.7 L596.5 172.0 L614.5 214.4"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M580.2 88.4 L603.9 150.8 L627.2 213.9"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M599.6 88.4 L619.1 150.5 L638.8 213.8"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M620.5 88.4 L635.5 151.0 L651.5 214.3"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M640.2 88.0 L651.3 150.7 L663.6 214.1"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M660.3 88.4 L668.3 150.7 L675.2 214.4"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M680.1 87.7 L684.1 150.8 L687.5 213.9"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M700.0 88.2 L699.6 151.2 L700.1 214.0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M720.2 88.3 L715.6 151.0 L712.4 214.2"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M740.1 87.7 L732.7 151.3 L724.1 213.9"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M760.5 87.7 L748.2 151.5 L737.0 213.7"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M780.2 87.9 L764.6 151.3 L748.4 213.7"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M799.7 87.8 L780.0 150.6 L760.9 213.9"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M819.6 88.1 L797.0 151.1 L773.1 214.2"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M839.9 87.7 L821.8 129.5 L803.8 171.7 L785.3 214.5"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M860.3 88.3 L839.3 130.1 L818.6 172.5 L797.3 214.3"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M879.8 87.8 L856.9 130.1 L833.5 172.4 L809.9 213.7"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M899.5 88.0 L874.2 129.8 L847.6 171.5 L821.7 214.2"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M919.5 87.7 L891.2 130.2 L863.3 171.5 L833.8 214.4"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M491.2 112 Q700 125 908.8 112"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M511.0 142 Q700 155 889.0 142"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M530.9 172 Q700 185 869.1 172"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M546.8 196 Q700 209 853.2 196"/>
+            <path pathLength="1" style="--d:2700ms" d="M770.4 149.7 L834.9 166.0 L899.9 181.9"/>
+            <path pathLength="1" style="--d:2700ms" d="M784.0 149.8 L848.6 165.7 L913.7 181.7"/>
+            <path pathLength="1" style="--d:2700ms" d="M890.0 182.0 L960.0 182.0 L960.0 216.0 L890.0 216.0 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M886.0 182.0 L925.0 164.0 L964.0 182.0 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M900 190 v14 h8 v-14 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M922 190 v14 h8 v-14 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M944 190 v14 h8 v-14 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M430.0 80.1 L429.9 125.5 L430.1 170.6 L430.0 215.9"/>
+            <path pathLength="1" style="--d:2700ms" d="M424.0 80.0 L430.0 80.0 L436.0 80.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M424.0 216.0 L430.0 216.0 L436.0 216.0"/>
+            <path pathLength="1" style="--d:2700ms" d="M427 94 L430 80 L433 94"/>
+            <path pathLength="1" style="--d:2700ms" d="M427 202 L430 216 L433 202"/>
+            <path pathLength="1" style="--d:2700ms" d="M559.6 216.2 L514.4 225.1 L467.7 233.1 L422.2 242.5 L375.6 250.8 L330.1 259.5"/>
+            <path pathLength="1" style="--d:2700ms" d="M840.2 215.7 L885.7 224.7 L932.0 233.9 L977.4 242.7 L1023.7 250.9 L1070.2 260.2"/>
+            <path pathLength="1" style="--d:2700ms" d="M560 216 L840 216 L1070 260 L330 260 Z"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M519 226 q14 -3 28 0 t28 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M607.3627482074135 226 q10 -3 21 0 t21 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M670.3301719997538 226 q14 -3 29 0 t29 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M748.8749210712813 226 q10 -3 20 0 t20 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M808.6129800448728 226 q15 -3 31 0 t31 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M477 234 q19 -4 37 0 t37 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M584.9893668390008 234 q20 -4 39 0 t39 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M684.8097005386259 234 q14 -4 28 0 t28 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M770.4865968652109 234 q11 -4 23 0 t23 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M842.45696090339 234 q12 -4 23 0 t23 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M430 243 q20 -5 39 0 t39 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M527.464585095031 243 q25 -5 51 0 t51 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M660.5655941093004 243 q19 -5 38 0 t38 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M756.0591369250654 243 q14 -5 29 0 t29 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M838.6390913206674 243 q20 -5 40 0 t40 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M940.3200795379535 243 q22 -5 45 0 t45 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M383 252 q27 -6 54 0 t54 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M509.26385090934 252 q16 -6 32 0 t32 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M596.1437274422452 252 q22 -6 45 0 t45 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M706.6527942450019 252 q25 -6 51 0 t51 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M828.2641210471311 252 q20 -6 40 0 t40 0"/>
+            <path class="paisaje__fina" pathLength="1" style="--d:2700ms" d="M932.3974180180012 252 q26 -6 52 0 t52 0"/>
+            <path pathLength="1" style="--d:2700ms" d="M680 88 L720 88 L730 216 L670 216 Z"/>
+            <path pathLength="1" style="--d:2700ms" d="M1023.9 155.5 L1030.7 120.8 L1036.9 85.3"/>
+            <path pathLength="1" style="--d:2700ms" d="M1056.0 155.6 L1049.5 120.3 L1043.5 85.8"/>
+            <path pathLength="1" style="--d:2700ms" d="M1021.9 85.5 L1040.0 85.5 L1057.8 85.6"/>
+            <path pathLength="1" style="--d:2700ms" d="M1018.1 101.5 L1039.8 101.5 L1061.8 101.7"/>
+            <path pathLength="1" style="--d:2700ms" d="M1058 85.53971803655463 Q1200 107.53971803655463 1440 93.53971803655463"/>
+            <path pathLength="1" style="--d:2700ms" d="M1022 85.53971803655463 Q946.0 99.53971803655463 870 95.53971803655463"/>
+            <path pathLength="1" style="--d:2700ms" d="M1062 101.53971803655463 Q1200 123.53971803655463 1440 109.53971803655463"/>
+            <path pathLength="1" style="--d:2700ms" d="M1018 101.53971803655463 Q944.0 115.53971803655463 870 111.53971803655463"/>
+        </g>
+        <use href="#rep-trazos" class="paisaje__repaso" transform="translate(1.6 1.1)"/>
+        <g class="paisaje__colores">
+            <g clip-path="url(#rep-c0)">
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2300ms" d="M122.1 262.0 L329.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2322ms" d="M127.1 262.0 L333.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2344ms" d="M130.6 262.0 L338.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2366ms" d="M135.6 262.0 L341.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2388ms" d="M140.9 262.0 L347.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2410ms" d="M144.1 262.0 L353.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2432ms" d="M147.7 262.0 L356.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2454ms" d="M154.1 262.0 L360.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2476ms" d="M158.6 262.0 L364.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2498ms" d="M163.1 262.0 L370.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2520ms" d="M165.7 262.0 L375.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2542ms" d="M170.5 262.0 L376.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2564ms" d="M173.2 262.0 L380.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2586ms" d="M178.2 262.0 L387.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2608ms" d="M182.2 262.0 L390.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2630ms" d="M186.2 262.0 L393.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2652ms" d="M192.5 262.0 L399.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2674ms" d="M195.7 262.0 L402.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2696ms" d="M201.1 262.0 L406.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2718ms" d="M205.8 262.0 L411.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2740ms" d="M209.0 262.0 L415.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2762ms" d="M212.5 262.0 L419.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2784ms" d="M218.2 262.0 L425.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2806ms" d="M223.9 262.0 L429.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2828ms" d="M229.1 262.0 L437.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2850ms" d="M233.8 262.0 L441.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2872ms" d="M237.4 262.0 L443.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2894ms" d="M241.3 262.0 L449.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2916ms" d="M246.7 262.0 L452.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2938ms" d="M251.7 262.0 L459.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2960ms" d="M255.5 262.0 L462.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2982ms" d="M259.6 262.0 L464.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3004ms" d="M264.4 262.0 L471.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3026ms" d="M268.8 262.0 L476.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3048ms" d="M272.7 262.0 L479.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3070ms" d="M276.3 262.0 L483.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3092ms" d="M281.1 262.0 L486.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3114ms" d="M283.1 262.0 L492.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3136ms" d="M287.7 262.0 L494.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3158ms" d="M293.5 262.0 L498.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3180ms" d="M298.0 262.0 L504.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3202ms" d="M302.7 262.0 L508.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3224ms" d="M307.4 262.0 L512.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3246ms" d="M312.4 262.0 L518.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3268ms" d="M315.8 262.0 L524.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3290ms" d="M320.0 262.0 L527.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3312ms" d="M325.6 262.0 L532.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3334ms" d="M329.1 262.0 L533.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3356ms" d="M332.6 262.0 L540.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3378ms" d="M336.1 262.0 L544.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3400ms" d="M342.4 262.0 L548.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3422ms" d="M346.1 262.0 L553.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3444ms" d="M350.1 262.0 L558.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3466ms" d="M353.3 262.0 L561.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3488ms" d="M358.1 262.0 L564.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3510ms" d="M363.1 262.0 L568.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3532ms" d="M367.0 262.0 L574.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3554ms" d="M371.6 262.0 L579.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3576ms" d="M375.7 262.0 L580.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3598ms" d="M380.3 262.0 L588.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3620ms" d="M384.9 262.0 L593.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3642ms" d="M388.0 262.0 L595.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3664ms" d="M394.8 262.0 L602.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3686ms" d="M399.2 262.0 L605.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3708ms" d="M402.2 262.0 L610.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3730ms" d="M406.3 262.0 L612.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3752ms" d="M409.8 262.0 L617.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3774ms" d="M413.4 262.0 L619.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3796ms" d="M418.7 262.0 L626.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3818ms" d="M421.5 262.0 L629.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3840ms" d="M425.9 262.0 L634.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3862ms" d="M429.6 262.0 L637.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3884ms" d="M434.7 262.0 L642.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3906ms" d="M438.8 262.0 L646.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3928ms" d="M442.5 262.0 L648.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3950ms" d="M444.2 262.0 L653.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3972ms" d="M449.0 262.0 L656.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3994ms" d="M455.3 262.0 L660.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4016ms" d="M458.6 262.0 L664.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4038ms" d="M462.6 262.0 L670.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4060ms" d="M466.0 262.0 L672.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4082ms" d="M469.6 262.0 L676.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4104ms" d="M473.9 262.0 L681.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4126ms" d="M479.7 262.0 L685.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4148ms" d="M483.8 262.0 L689.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4170ms" d="M487.7 262.0 L694.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4192ms" d="M492.3 262.0 L700.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4214ms" d="M495.7 262.0 L702.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4236ms" d="M500.4 262.0 L706.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4258ms" d="M504.4 262.0 L711.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4280ms" d="M507.7 262.0 L714.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4302ms" d="M511.3 262.0 L719.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4324ms" d="M515.0 262.0 L721.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4346ms" d="M519.9 262.0 L727.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4368ms" d="M524.0 262.0 L731.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4390ms" d="M530.3 262.0 L737.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4412ms" d="M534.0 262.0 L743.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4434ms" d="M538.6 262.0 L744.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4456ms" d="M543.1 262.0 L750.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4478ms" d="M545.4 262.0 L752.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4500ms" d="M549.8 262.0 L758.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4522ms" d="M554.1 262.0 L762.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4544ms" d="M558.6 262.0 L765.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4566ms" d="M562.9 262.0 L770.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4588ms" d="M566.3 262.0 L773.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4610ms" d="M571.4 262.0 L777.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4632ms" d="M574.2 262.0 L782.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4654ms" d="M578.5 262.0 L783.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4676ms" d="M581.0 262.0 L790.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4698ms" d="M585.0 262.0 L790.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4720ms" d="M589.8 262.0 L797.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4742ms" d="M595.4 262.0 L801.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4764ms" d="M598.7 262.0 L808.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4786ms" d="M603.1 262.0 L811.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4808ms" d="M608.5 262.0 L814.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4830ms" d="M614.2 262.0 L821.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4852ms" d="M618.0 262.0 L824.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4874ms" d="M621.6 262.0 L830.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4896ms" d="M626.3 262.0 L832.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4918ms" d="M631.0 262.0 L838.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4940ms" d="M635.7 262.0 L844.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4962ms" d="M639.9 262.0 L846.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:4984ms" d="M644.9 262.0 L852.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5006ms" d="M648.0 262.0 L854.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5028ms" d="M652.0 262.0 L860.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5050ms" d="M655.8 262.0 L863.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5072ms" d="M659.1 262.0 L867.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5094ms" d="M663.5 262.0 L872.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5116ms" d="M667.8 262.0 L874.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5138ms" d="M674.0 262.0 L881.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5160ms" d="M677.0 262.0 L883.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5182ms" d="M682.2 262.0 L886.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5204ms" d="M687.2 262.0 L893.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5226ms" d="M690.6 262.0 L896.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5248ms" d="M694.8 262.0 L902.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5270ms" d="M699.7 262.0 L907.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5292ms" d="M704.1 262.0 L910.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5314ms" d="M707.5 262.0 L916.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5336ms" d="M713.4 262.0 L921.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5358ms" d="M718.4 262.0 L924.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5380ms" d="M722.4 262.0 L930.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5402ms" d="M727.2 262.0 L933.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5424ms" d="M731.2 262.0 L935.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5446ms" d="M736.0 262.0 L941.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5468ms" d="M740.5 262.0 L949.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5490ms" d="M744.6 262.0 L953.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5512ms" d="M748.9 262.0 L953.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5534ms" d="M751.4 262.0 L960.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5556ms" d="M756.8 262.0 L962.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5578ms" d="M761.4 262.0 L966.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5600ms" d="M765.9 262.0 L971.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5622ms" d="M769.6 262.0 L976.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5644ms" d="M776.0 262.0 L984.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5666ms" d="M779.4 262.0 L987.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5688ms" d="M784.0 262.0 L992.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5710ms" d="M789.1 262.0 L995.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5732ms" d="M792.3 262.0 L997.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5754ms" d="M795.5 262.0 L1005.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5776ms" d="M801.3 262.0 L1006.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5798ms" d="M805.1 262.0 L1011.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5820ms" d="M809.3 262.0 L1017.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5842ms" d="M814.5 262.0 L1022.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5864ms" d="M817.2 262.0 L1024.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5886ms" d="M822.4 262.0 L1028.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5908ms" d="M826.4 262.0 L1032.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5930ms" d="M831.2 262.0 L1037.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5952ms" d="M835.9 262.0 L1041.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5974ms" d="M841.3 262.0 L1049.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:5996ms" d="M846.0 262.0 L1051.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6018ms" d="M850.5 262.0 L1059.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6040ms" d="M855.4 262.0 L1062.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6062ms" d="M860.0 262.0 L1065.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6084ms" d="M865.8 262.0 L1072.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6106ms" d="M869.4 262.0 L1076.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6128ms" d="M875.8 262.0 L1083.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6150ms" d="M878.9 262.0 L1085.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6172ms" d="M882.0 262.0 L1088.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6194ms" d="M886.9 262.0 L1093.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6216ms" d="M891.1 262.0 L1099.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6238ms" d="M894.7 262.0 L1104.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6260ms" d="M900.4 262.0 L1108.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6282ms" d="M903.3 262.0 L1112.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6304ms" d="M907.3 262.0 L1113.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6326ms" d="M910.0 262.0 L1116.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6348ms" d="M914.8 262.0 L1121.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6370ms" d="M920.0 262.0 L1126.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6392ms" d="M925.1 262.0 L1132.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6414ms" d="M930.1 262.0 L1136.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6436ms" d="M933.9 262.0 L1143.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6458ms" d="M939.1 262.0 L1143.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6480ms" d="M941.6 262.0 L1147.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6502ms" d="M945.1 262.0 L1154.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6524ms" d="M950.8 262.0 L1159.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6546ms" d="M956.0 262.0 L1163.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6568ms" d="M958.1 262.0 L1165.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6590ms" d="M963.9 262.0 L1171.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6612ms" d="M967.4 262.0 L1176.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6634ms" d="M972.7 262.0 L1177.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6656ms" d="M975.2 262.0 L1184.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6678ms" d="M980.2 262.0 L1185.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6700ms" d="M984.4 262.0 L1190.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6722ms" d="M989.4 262.0 L1197.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6744ms" d="M993.7 262.0 L1202.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6766ms" d="M997.1 262.0 L1202.7 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6788ms" d="M1000.0 262.0 L1207.9 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6810ms" d="M1006.4 262.0 L1214.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6832ms" d="M1010.3 262.0 L1215.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6854ms" d="M1014.8 262.0 L1221.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6876ms" d="M1019.3 262.0 L1225.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6898ms" d="M1022.7 262.0 L1230.8 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6920ms" d="M1027.6 262.0 L1235.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6942ms" d="M1032.9 262.0 L1239.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6964ms" d="M1036.2 262.0 L1242.4 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:6986ms" d="M1040.8 262.0 L1249.3 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7008ms" d="M1045.8 262.0 L1251.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7030ms" d="M1048.6 262.0 L1255.2 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7052ms" d="M1053.2 262.0 L1258.5 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7074ms" d="M1057.9 262.0 L1264.1 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7096ms" d="M1062.4 262.0 L1269.0 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7118ms" d="M1064.4 262.0 L1270.6 214.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:7140ms" d="M1068.5 262.0 L1276.9 214.0"/>
+            </g>
+            <g clip-path="url(#rep-c1)">
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2600ms" d="M656.0 220.0 L670.0 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2622ms" d="M660.2 220.0 L673.0 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2644ms" d="M663.8 220.0 L679.4 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2666ms" d="M668.0 220.0 L680.5 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2688ms" d="M670.3 220.0 L686.1 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2710ms" d="M674.3 220.0 L689.2 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2732ms" d="M678.0 220.0 L691.0 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2754ms" d="M681.5 220.0 L695.6 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2776ms" d="M684.1 220.0 L699.1 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2798ms" d="M688.6 220.0 L700.4 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2820ms" d="M691.7 220.0 L705.2 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2842ms" d="M695.6 220.0 L708.2 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2864ms" d="M701.2 220.0 L713.2 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2886ms" d="M703.8 220.0 L716.1 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2908ms" d="M707.4 220.0 L720.4 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2930ms" d="M709.3 220.0 L724.0 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2952ms" d="M715.5 220.0 L726.7 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2974ms" d="M718.3 220.0 L730.8 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:2996ms" d="M722.3 220.0 L737.2 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3018ms" d="M726.5 220.0 L740.6 86.0"/>
+                <path class="paisaje__color paisaje__color--azul" pathLength="1" style="--d:3040ms" d="M728.6 220.0 L742.9 86.0"/>
+            </g>
+            <g clip-path="url(#rep-c2)">
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2500ms" d="M-111.3 262.0 L0.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2522ms" d="M-104.9 262.0 L4.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2544ms" d="M-99.1 262.0 L10.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2566ms" d="M-95.4 262.0 L17.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2588ms" d="M-88.6 262.0 L24.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2610ms" d="M-82.5 262.0 L27.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2632ms" d="M-76.3 262.0 L33.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2654ms" d="M-71.1 262.0 L41.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2676ms" d="M-66.2 262.0 L47.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2698ms" d="M-60.1 262.0 L51.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2720ms" d="M-54.3 262.0 L56.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2742ms" d="M-47.3 262.0 L65.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2764ms" d="M-42.0 262.0 L70.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2786ms" d="M-36.1 262.0 L77.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2808ms" d="M-29.4 262.0 L81.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2830ms" d="M-25.4 262.0 L86.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2852ms" d="M-20.4 262.0 L91.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2874ms" d="M-14.9 262.0 L96.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2896ms" d="M-8.7 262.0 L102.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2918ms" d="M-3.3 262.0 L109.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2940ms" d="M3.0 262.0 L114.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2962ms" d="M8.8 262.0 L119.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2984ms" d="M15.5 262.0 L126.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3006ms" d="M20.4 262.0 L133.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3028ms" d="M27.0 262.0 L139.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3050ms" d="M31.8 262.0 L143.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3072ms" d="M36.8 262.0 L149.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3094ms" d="M42.7 262.0 L153.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3116ms" d="M50.0 262.0 L162.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3138ms" d="M56.0 262.0 L166.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3160ms" d="M59.9 262.0 L170.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3182ms" d="M67.0 262.0 L179.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3204ms" d="M74.4 262.0 L184.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3226ms" d="M78.2 262.0 L191.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3248ms" d="M85.2 262.0 L196.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3270ms" d="M90.2 262.0 L202.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3292ms" d="M97.6 262.0 L210.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3314ms" d="M102.2 262.0 L213.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3336ms" d="M108.6 262.0 L219.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3358ms" d="M115.1 262.0 L227.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3380ms" d="M120.2 262.0 L232.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3402ms" d="M124.3 262.0 L237.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3424ms" d="M129.5 262.0 L243.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3446ms" d="M135.6 262.0 L247.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3468ms" d="M139.8 262.0 L252.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3490ms" d="M145.2 262.0 L257.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3512ms" d="M152.1 262.0 L264.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3534ms" d="M157.8 262.0 L268.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3556ms" d="M164.7 262.0 L275.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3578ms" d="M170.1 262.0 L282.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3600ms" d="M174.5 262.0 L286.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3622ms" d="M178.6 262.0 L290.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3644ms" d="M185.7 262.0 L297.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3666ms" d="M189.6 262.0 L301.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3688ms" d="M195.4 262.0 L308.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3710ms" d="M201.3 262.0 L311.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3732ms" d="M206.3 262.0 L318.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3754ms" d="M211.3 262.0 L325.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3776ms" d="M218.1 262.0 L331.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3798ms" d="M225.2 262.0 L334.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3820ms" d="M229.0 262.0 L341.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3842ms" d="M236.5 262.0 L347.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3864ms" d="M241.8 262.0 L351.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3886ms" d="M246.8 262.0 L357.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3908ms" d="M252.3 262.0 L364.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3930ms" d="M257.0 262.0 L368.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3952ms" d="M262.4 262.0 L374.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3974ms" d="M267.9 262.0 L380.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3996ms" d="M275.0 262.0 L384.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4018ms" d="M279.6 262.0 L390.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4040ms" d="M285.6 262.0 L399.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4062ms" d="M291.1 262.0 L403.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4084ms" d="M296.8 262.0 L407.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4106ms" d="M303.8 262.0 L414.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4128ms" d="M310.1 262.0 L421.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4150ms" d="M316.0 262.0 L426.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4172ms" d="M321.6 262.0 L431.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4194ms" d="M325.4 262.0 L438.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4216ms" d="M332.0 262.0 L443.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4238ms" d="M337.7 262.0 L448.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4260ms" d="M343.3 262.0 L456.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4282ms" d="M347.5 262.0 L461.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4304ms" d="M354.5 262.0 L465.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4326ms" d="M359.1 262.0 L470.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4348ms" d="M366.1 262.0 L476.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4370ms" d="M371.0 262.0 L483.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4392ms" d="M376.5 262.0 L487.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4414ms" d="M381.6 262.0 L493.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4436ms" d="M387.5 262.0 L499.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4458ms" d="M394.4 262.0 L506.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4480ms" d="M400.8 262.0 L511.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4502ms" d="M406.8 262.0 L518.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4524ms" d="M412.1 262.0 L523.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4546ms" d="M419.8 262.0 L531.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4568ms" d="M424.1 262.0 L533.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4590ms" d="M431.5 262.0 L543.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4612ms" d="M436.3 262.0 L546.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4634ms" d="M442.1 262.0 L551.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4656ms" d="M448.5 262.0 L561.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4678ms" d="M454.8 262.0 L567.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4700ms" d="M460.5 262.0 L570.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4722ms" d="M463.8 262.0 L574.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4744ms" d="M469.0 262.0 L578.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4766ms" d="M473.1 262.0 L584.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4788ms" d="M481.0 262.0 L593.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4810ms" d="M486.9 262.0 L599.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4832ms" d="M493.0 262.0 L605.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4854ms" d="M497.8 262.0 L608.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4876ms" d="M505.1 262.0 L617.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4898ms" d="M510.9 262.0 L624.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4920ms" d="M517.7 262.0 L628.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4942ms" d="M522.9 262.0 L632.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4964ms" d="M528.9 262.0 L638.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4986ms" d="M534.2 262.0 L644.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5008ms" d="M540.2 262.0 L650.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5030ms" d="M545.0 262.0 L654.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5052ms" d="M551.7 262.0 L664.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5074ms" d="M555.9 262.0 L667.6 48.0"/>
+            </g>
+            <g clip-path="url(#rep-c3)">
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2700ms" d="M728.7 262.0 L839.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2722ms" d="M733.3 262.0 L847.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2744ms" d="M739.6 262.0 L852.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2766ms" d="M744.9 262.0 L855.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2788ms" d="M750.1 262.0 L861.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2810ms" d="M756.8 262.0 L868.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2832ms" d="M762.1 262.0 L874.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2854ms" d="M767.7 262.0 L877.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2876ms" d="M773.7 262.0 L885.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2898ms" d="M778.8 262.0 L892.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2920ms" d="M785.4 262.0 L897.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2942ms" d="M791.4 262.0 L902.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2964ms" d="M797.7 262.0 L907.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:2986ms" d="M801.3 262.0 L913.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3008ms" d="M805.7 262.0 L919.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3030ms" d="M810.9 262.0 L922.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3052ms" d="M816.8 262.0 L929.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3074ms" d="M823.0 262.0 L934.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3096ms" d="M828.6 262.0 L943.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3118ms" d="M833.6 262.0 L947.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3140ms" d="M840.4 262.0 L950.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3162ms" d="M846.3 262.0 L959.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3184ms" d="M851.7 262.0 L963.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3206ms" d="M856.9 262.0 L966.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3228ms" d="M863.3 262.0 L973.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3250ms" d="M869.1 262.0 L978.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3272ms" d="M875.9 262.0 L985.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3294ms" d="M879.3 262.0 L990.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3316ms" d="M884.8 262.0 L995.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3338ms" d="M889.8 262.0 L1001.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3360ms" d="M896.7 262.0 L1006.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3382ms" d="M900.2 262.0 L1012.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3404ms" d="M906.3 262.0 L1018.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3426ms" d="M912.2 262.0 L1022.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3448ms" d="M918.9 262.0 L1032.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3470ms" d="M924.0 262.0 L1034.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3492ms" d="M931.2 262.0 L1042.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3514ms" d="M937.2 262.0 L1049.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3536ms" d="M941.6 262.0 L1053.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3558ms" d="M948.6 262.0 L1061.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3580ms" d="M954.5 262.0 L1066.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3602ms" d="M959.7 262.0 L1072.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3624ms" d="M963.9 262.0 L1077.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3646ms" d="M970.1 262.0 L1083.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3668ms" d="M977.7 262.0 L1088.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3690ms" d="M981.3 262.0 L1094.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3712ms" d="M987.3 262.0 L1100.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3734ms" d="M994.3 262.0 L1103.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3756ms" d="M999.1 262.0 L1111.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3778ms" d="M1003.9 262.0 L1117.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3800ms" d="M1010.4 262.0 L1120.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3822ms" d="M1016.1 262.0 L1125.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3844ms" d="M1020.9 262.0 L1135.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3866ms" d="M1026.7 262.0 L1137.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3888ms" d="M1030.8 262.0 L1142.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3910ms" d="M1035.7 262.0 L1148.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3932ms" d="M1042.6 262.0 L1152.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3954ms" d="M1046.6 262.0 L1160.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3976ms" d="M1052.6 262.0 L1165.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:3998ms" d="M1058.2 262.0 L1168.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4020ms" d="M1061.4 262.0 L1173.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4042ms" d="M1068.3 262.0 L1180.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4064ms" d="M1074.7 262.0 L1185.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4086ms" d="M1080.7 262.0 L1194.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4108ms" d="M1087.0 262.0 L1199.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4130ms" d="M1092.0 262.0 L1204.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4152ms" d="M1099.2 262.0 L1211.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4174ms" d="M1104.9 262.0 L1219.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4196ms" d="M1110.0 262.0 L1222.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4218ms" d="M1114.6 262.0 L1225.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4240ms" d="M1119.5 262.0 L1230.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4262ms" d="M1124.6 262.0 L1235.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4284ms" d="M1130.3 262.0 L1240.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4306ms" d="M1136.5 262.0 L1247.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4328ms" d="M1142.4 262.0 L1251.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4350ms" d="M1147.1 262.0 L1261.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4372ms" d="M1153.5 262.0 L1266.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4394ms" d="M1157.1 262.0 L1270.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4416ms" d="M1164.3 262.0 L1274.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4438ms" d="M1168.9 262.0 L1280.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4460ms" d="M1174.7 262.0 L1285.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4482ms" d="M1179.9 262.0 L1289.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4504ms" d="M1186.0 262.0 L1296.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4526ms" d="M1190.7 262.0 L1302.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4548ms" d="M1196.7 262.0 L1308.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4570ms" d="M1203.1 262.0 L1317.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4592ms" d="M1211.1 262.0 L1323.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4614ms" d="M1215.8 262.0 L1327.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4636ms" d="M1221.1 262.0 L1332.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4658ms" d="M1226.6 262.0 L1336.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4680ms" d="M1232.4 262.0 L1343.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4702ms" d="M1238.3 262.0 L1350.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4724ms" d="M1244.3 262.0 L1357.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4746ms" d="M1249.7 262.0 L1362.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4768ms" d="M1254.9 262.0 L1366.3 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4790ms" d="M1262.4 262.0 L1374.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4812ms" d="M1268.4 262.0 L1380.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4834ms" d="M1273.8 262.0 L1385.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4856ms" d="M1279.0 262.0 L1393.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4878ms" d="M1287.0 262.0 L1400.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4900ms" d="M1292.7 262.0 L1402.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4922ms" d="M1298.7 262.0 L1411.6 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4944ms" d="M1305.4 262.0 L1415.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4966ms" d="M1311.0 262.0 L1421.9 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:4988ms" d="M1316.9 262.0 L1429.4 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5010ms" d="M1323.2 262.0 L1433.2 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5032ms" d="M1327.8 262.0 L1438.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5054ms" d="M1332.1 262.0 L1443.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5076ms" d="M1338.5 262.0 L1452.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5098ms" d="M1344.9 262.0 L1455.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5120ms" d="M1349.1 262.0 L1459.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5142ms" d="M1354.5 262.0 L1464.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5164ms" d="M1361.1 262.0 L1471.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5186ms" d="M1367.6 262.0 L1478.8 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5208ms" d="M1371.8 262.0 L1485.1 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5230ms" d="M1378.4 262.0 L1489.0 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5252ms" d="M1384.4 262.0 L1494.7 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5274ms" d="M1391.1 262.0 L1500.5 48.0"/>
+                <path class="paisaje__color paisaje__color--verde" pathLength="1" style="--d:5296ms" d="M1395.9 262.0 L1509.4 48.0"/>
+            </g>
+            <g clip-path="url(#rep-c4)">
+                <path class="paisaje__sombra" pathLength="1" style="--d:1500ms" d="M382.5 222.0 L470.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1514ms" d="M387.2 222.0 L475.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1528ms" d="M391.3 222.0 L478.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1542ms" d="M395.5 222.0 L482.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1556ms" d="M399.6 222.0 L487.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1570ms" d="M404.4 222.0 L492.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1584ms" d="M409.2 222.0 L497.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1598ms" d="M414.5 222.0 L502.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1612ms" d="M419.2 222.0 L506.1 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1626ms" d="M424.5 222.0 L511.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1640ms" d="M428.5 222.0 L515.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1654ms" d="M433.4 222.0 L522.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1668ms" d="M438.2 222.0 L526.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1682ms" d="M443.5 222.0 L531.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1696ms" d="M448.1 222.0 L535.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1710ms" d="M453.1 222.0 L540.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1724ms" d="M457.1 222.0 L544.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1738ms" d="M462.2 222.0 L548.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1752ms" d="M467.1 222.0 L555.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1766ms" d="M471.1 222.0 L557.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1780ms" d="M475.7 222.0 L562.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1794ms" d="M481.0 222.0 L570.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1808ms" d="M485.6 222.0 L573.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1822ms" d="M490.4 222.0 L576.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1836ms" d="M495.7 222.0 L582.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1850ms" d="M499.7 222.0 L587.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1864ms" d="M503.5 222.0 L591.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1878ms" d="M508.0 222.0 L596.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1892ms" d="M512.5 222.0 L601.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1906ms" d="M517.5 222.0 L605.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1920ms" d="M521.7 222.0 L608.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1934ms" d="M526.3 222.0 L613.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1948ms" d="M531.2 222.0 L618.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1962ms" d="M535.5 222.0 L623.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1976ms" d="M540.9 222.0 L627.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1990ms" d="M545.3 222.0 L631.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2004ms" d="M549.2 222.0 L635.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2018ms" d="M553.7 222.0 L642.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2032ms" d="M558.6 222.0 L647.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2046ms" d="M563.8 222.0 L651.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2060ms" d="M568.5 222.0 L654.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2074ms" d="M573.0 222.0 L659.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2088ms" d="M577.8 222.0 L663.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2102ms" d="M582.4 222.0 L669.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2116ms" d="M587.0 222.0 L674.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2130ms" d="M591.0 222.0 L679.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2144ms" d="M596.1 222.0 L683.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2158ms" d="M600.1 222.0 L687.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2172ms" d="M605.3 222.0 L694.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2186ms" d="M610.3 222.0 L696.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2200ms" d="M615.5 222.0 L703.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2214ms" d="M619.8 222.0 L708.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2228ms" d="M624.9 222.0 L713.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2242ms" d="M629.1 222.0 L716.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2256ms" d="M633.6 222.0 L720.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2270ms" d="M638.6 222.0 L726.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2284ms" d="M642.9 222.0 L730.5 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2298ms" d="M648.2 222.0 L735.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2312ms" d="M653.5 222.0 L741.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2326ms" d="M658.9 222.0 L744.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2340ms" d="M663.4 222.0 L751.1 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2354ms" d="M668.4 222.0 L757.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2368ms" d="M673.2 222.0 L760.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2382ms" d="M678.0 222.0 L765.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2396ms" d="M683.0 222.0 L771.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2410ms" d="M686.8 222.0 L773.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2424ms" d="M692.0 222.0 L778.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2438ms" d="M697.1 222.0 L783.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2452ms" d="M701.9 222.0 L790.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2466ms" d="M706.1 222.0 L793.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2480ms" d="M710.3 222.0 L798.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2494ms" d="M715.0 222.0 L802.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2508ms" d="M719.3 222.0 L807.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2522ms" d="M724.6 222.0 L813.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2536ms" d="M730.0 222.0 L816.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2550ms" d="M734.6 222.0 L821.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2564ms" d="M739.0 222.0 L827.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2578ms" d="M743.1 222.0 L830.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2592ms" d="M748.1 222.0 L836.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2606ms" d="M752.0 222.0 L838.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2620ms" d="M756.6 222.0 L845.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2634ms" d="M760.6 222.0 L849.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2648ms" d="M765.1 222.0 L852.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2662ms" d="M770.4 222.0 L856.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2676ms" d="M774.7 222.0 L861.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2690ms" d="M778.8 222.0 L865.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2704ms" d="M783.7 222.0 L871.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2718ms" d="M787.7 222.0 L876.1 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2732ms" d="M792.3 222.0 L878.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2746ms" d="M797.5 222.0 L885.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2760ms" d="M801.6 222.0 L890.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2774ms" d="M806.7 222.0 L893.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2788ms" d="M810.5 222.0 L899.1 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2802ms" d="M815.7 222.0 L901.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2816ms" d="M820.7 222.0 L909.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2830ms" d="M825.5 222.0 L914.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2844ms" d="M830.9 222.0 L917.9 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2858ms" d="M836.0 222.0 L924.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2872ms" d="M840.4 222.0 L928.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2886ms" d="M845.3 222.0 L933.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2900ms" d="M850.0 222.0 L936.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2914ms" d="M854.2 222.0 L941.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2928ms" d="M858.2 222.0 L946.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2942ms" d="M863.5 222.0 L950.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2956ms" d="M868.4 222.0 L956.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2970ms" d="M872.4 222.0 L960.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2984ms" d="M877.4 222.0 L964.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2998ms" d="M881.4 222.0 L968.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3012ms" d="M886.5 222.0 L973.8 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3026ms" d="M891.6 222.0 L978.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3040ms" d="M895.6 222.0 L982.6 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3054ms" d="M900.8 222.0 L987.2 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3068ms" d="M904.7 222.0 L993.0 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3082ms" d="M908.7 222.0 L996.7 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3096ms" d="M912.6 222.0 L999.4 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3110ms" d="M917.5 222.0 L1006.1 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3124ms" d="M922.0 222.0 L1009.3 78.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3138ms" d="M925.9 222.0 L1012.9 78.0"/>
+            </g>
+            <g clip-path="url(#rep-c5)">
+                <path class="paisaje__sombra" pathLength="1" style="--d:1500ms" d="M-180.1 262.0 L0.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1514ms" d="M-174.6 262.0 L6.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1528ms" d="M-169.4 262.0 L11.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1542ms" d="M-164.9 262.0 L14.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1556ms" d="M-160.2 262.0 L19.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1570ms" d="M-154.6 262.0 L24.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1584ms" d="M-149.8 262.0 L29.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1598ms" d="M-144.0 262.0 L36.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1612ms" d="M-138.9 262.0 L40.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1626ms" d="M-133.1 262.0 L48.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1640ms" d="M-128.0 262.0 L52.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1654ms" d="M-122.3 262.0 L57.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1668ms" d="M-117.6 262.0 L61.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1682ms" d="M-112.5 262.0 L68.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1696ms" d="M-107.9 262.0 L71.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1710ms" d="M-102.0 262.0 L78.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1724ms" d="M-97.0 262.0 L84.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1738ms" d="M-91.2 262.0 L88.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1752ms" d="M-86.8 262.0 L93.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1766ms" d="M-81.2 262.0 L100.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1780ms" d="M-75.8 262.0 L103.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1794ms" d="M-70.7 262.0 L108.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1808ms" d="M-65.6 262.0 L114.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1822ms" d="M-59.8 262.0 L121.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1836ms" d="M-53.9 262.0 L126.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1850ms" d="M-48.0 262.0 L131.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1864ms" d="M-42.1 262.0 L138.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1878ms" d="M-36.3 262.0 L143.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1892ms" d="M-30.3 262.0 L148.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1906ms" d="M-24.6 262.0 L156.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1920ms" d="M-19.7 262.0 L161.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1934ms" d="M-15.1 262.0 L165.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1948ms" d="M-10.0 262.0 L169.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1962ms" d="M-5.4 262.0 L175.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1976ms" d="M0.1 262.0 L179.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1990ms" d="M6.1 262.0 L185.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2004ms" d="M11.0 262.0 L190.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2018ms" d="M16.2 262.0 L197.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2032ms" d="M22.1 262.0 L202.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2046ms" d="M27.0 262.0 L205.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2060ms" d="M31.4 262.0 L211.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2074ms" d="M36.7 262.0 L216.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2088ms" d="M42.6 262.0 L222.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2102ms" d="M47.5 262.0 L227.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2116ms" d="M52.1 262.0 L233.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2130ms" d="M57.3 262.0 L237.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2144ms" d="M62.3 262.0 L241.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2158ms" d="M67.1 262.0 L247.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2172ms" d="M72.2 262.0 L253.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2186ms" d="M77.4 262.0 L256.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2200ms" d="M81.7 262.0 L260.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2214ms" d="M86.6 262.0 L267.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2228ms" d="M92.4 262.0 L271.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2242ms" d="M98.0 262.0 L277.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2256ms" d="M103.2 262.0 L283.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2270ms" d="M107.5 262.0 L286.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2284ms" d="M113.0 262.0 L293.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2298ms" d="M117.9 262.0 L299.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2312ms" d="M123.6 262.0 L303.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2326ms" d="M127.9 262.0 L308.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2340ms" d="M133.3 262.0 L312.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2354ms" d="M137.6 262.0 L317.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2368ms" d="M142.0 262.0 L322.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2382ms" d="M147.3 262.0 L326.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2396ms" d="M152.3 262.0 L331.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2410ms" d="M156.9 262.0 L336.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2424ms" d="M162.6 262.0 L342.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2438ms" d="M168.1 262.0 L347.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2452ms" d="M173.7 262.0 L354.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2466ms" d="M179.1 262.0 L358.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2480ms" d="M184.4 262.0 L363.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2494ms" d="M190.3 262.0 L370.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2508ms" d="M195.5 262.0 L376.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2522ms" d="M199.9 262.0 L379.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2536ms" d="M204.6 262.0 L385.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2550ms" d="M208.9 262.0 L388.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2564ms" d="M214.6 262.0 L395.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2578ms" d="M220.1 262.0 L399.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2592ms" d="M224.8 262.0 L405.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2606ms" d="M229.6 262.0 L410.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2620ms" d="M234.4 262.0 L415.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2634ms" d="M239.7 262.0 L420.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2648ms" d="M245.7 262.0 L425.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2662ms" d="M251.6 262.0 L430.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2676ms" d="M257.4 262.0 L436.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2690ms" d="M262.6 262.0 L442.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2704ms" d="M268.2 262.0 L447.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2718ms" d="M272.8 262.0 L453.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2732ms" d="M278.1 262.0 L458.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2746ms" d="M283.2 262.0 L461.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2760ms" d="M288.8 262.0 L468.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2774ms" d="M293.8 262.0 L472.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2788ms" d="M298.5 262.0 L479.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2802ms" d="M304.1 262.0 L484.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2816ms" d="M309.2 262.0 L489.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2830ms" d="M314.6 262.0 L493.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2844ms" d="M319.8 262.0 L500.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2858ms" d="M325.3 262.0 L504.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2872ms" d="M330.1 262.0 L509.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2886ms" d="M334.5 262.0 L514.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2900ms" d="M340.0 262.0 L520.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2914ms" d="M344.6 262.0 L525.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2928ms" d="M349.0 262.0 L529.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2942ms" d="M353.5 262.0 L532.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2956ms" d="M358.2 262.0 L538.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2970ms" d="M363.0 262.0 L544.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2984ms" d="M368.8 262.0 L548.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2998ms" d="M374.4 262.0 L555.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3012ms" d="M379.6 262.0 L559.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3026ms" d="M385.5 262.0 L567.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3040ms" d="M389.8 262.0 L569.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3054ms" d="M394.6 262.0 L573.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3068ms" d="M399.6 262.0 L580.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3082ms" d="M403.9 262.0 L585.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3096ms" d="M408.7 262.0 L587.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3110ms" d="M414.5 262.0 L593.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3124ms" d="M419.2 262.0 L598.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3138ms" d="M424.1 262.0 L603.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3152ms" d="M428.6 262.0 L608.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3166ms" d="M433.9 262.0 L613.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3180ms" d="M438.7 262.0 L618.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3194ms" d="M444.3 262.0 L625.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3208ms" d="M449.1 262.0 L630.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3222ms" d="M454.8 262.0 L635.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3236ms" d="M459.8 262.0 L639.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3250ms" d="M464.3 262.0 L645.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3264ms" d="M469.6 262.0 L648.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3278ms" d="M475.5 262.0 L656.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3292ms" d="M479.8 262.0 L660.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3306ms" d="M484.5 262.0 L664.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3320ms" d="M490.2 262.0 L669.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3334ms" d="M495.3 262.0 L675.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3348ms" d="M499.9 262.0 L680.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3362ms" d="M504.9 262.0 L686.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3376ms" d="M509.5 262.0 L690.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3390ms" d="M513.8 262.0 L693.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3404ms" d="M518.3 262.0 L697.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3418ms" d="M523.4 262.0 L702.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3432ms" d="M529.1 262.0 L707.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3446ms" d="M534.4 262.0 L715.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3460ms" d="M538.9 262.0 L718.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3474ms" d="M544.5 262.0 L724.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3488ms" d="M550.4 262.0 L729.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:3502ms" d="M555.3 262.0 L736.8 58.0"/>
+            </g>
+            <g clip-path="url(#rep-c6)">
+                <path class="paisaje__sombra" pathLength="1" style="--d:1500ms" d="M1020.1 262.0 L841.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1514ms" d="M1025.9 262.0 L844.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1528ms" d="M1031.1 262.0 L852.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1542ms" d="M1035.6 262.0 L856.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1556ms" d="M1041.2 262.0 L861.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1570ms" d="M1046.5 262.0 L865.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1584ms" d="M1052.4 262.0 L871.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1598ms" d="M1058.0 262.0 L878.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1612ms" d="M1062.8 262.0 L883.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1626ms" d="M1067.8 262.0 L888.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1640ms" d="M1072.1 262.0 L893.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1654ms" d="M1077.0 262.0 L897.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1668ms" d="M1082.1 262.0 L903.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1682ms" d="M1086.9 262.0 L906.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1696ms" d="M1091.2 262.0 L911.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1710ms" d="M1095.6 262.0 L916.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1724ms" d="M1101.0 262.0 L920.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1738ms" d="M1107.0 262.0 L928.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1752ms" d="M1112.9 262.0 L931.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1766ms" d="M1118.4 262.0 L939.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1780ms" d="M1123.7 262.0 L942.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1794ms" d="M1129.5 262.0 L949.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1808ms" d="M1134.8 262.0 L955.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1822ms" d="M1139.6 262.0 L958.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1836ms" d="M1145.4 262.0 L964.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1850ms" d="M1149.7 262.0 L968.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1864ms" d="M1155.7 262.0 L976.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1878ms" d="M1160.4 262.0 L979.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1892ms" d="M1166.2 262.0 L986.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1906ms" d="M1171.4 262.0 L990.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1920ms" d="M1176.4 262.0 L997.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1934ms" d="M1180.7 262.0 L1000.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1948ms" d="M1185.0 262.0 L1006.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1962ms" d="M1189.5 262.0 L1010.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1976ms" d="M1195.2 262.0 L1015.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:1990ms" d="M1199.5 262.0 L1020.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2004ms" d="M1204.6 262.0 L1024.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2018ms" d="M1209.1 262.0 L1029.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2032ms" d="M1214.8 262.0 L1033.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2046ms" d="M1220.6 262.0 L1040.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2060ms" d="M1225.3 262.0 L1044.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2074ms" d="M1230.3 262.0 L1050.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2088ms" d="M1235.6 262.0 L1056.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2102ms" d="M1240.7 262.0 L1060.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2116ms" d="M1246.7 262.0 L1065.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2130ms" d="M1251.0 262.0 L1070.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2144ms" d="M1255.8 262.0 L1074.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2158ms" d="M1260.8 262.0 L1079.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2172ms" d="M1266.6 262.0 L1086.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2186ms" d="M1272.4 262.0 L1092.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2200ms" d="M1277.9 262.0 L1098.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2214ms" d="M1282.7 262.0 L1103.3 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2228ms" d="M1287.3 262.0 L1107.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2242ms" d="M1292.6 262.0 L1113.4 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2256ms" d="M1297.2 262.0 L1116.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2270ms" d="M1302.9 262.0 L1123.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2284ms" d="M1308.8 262.0 L1127.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2298ms" d="M1313.4 262.0 L1132.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2312ms" d="M1318.9 262.0 L1139.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2326ms" d="M1324.3 262.0 L1145.1 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2340ms" d="M1329.5 262.0 L1149.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2354ms" d="M1335.3 262.0 L1155.7 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2368ms" d="M1340.7 262.0 L1160.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2382ms" d="M1345.9 262.0 L1166.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2396ms" d="M1351.1 262.0 L1169.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2410ms" d="M1356.1 262.0 L1175.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2424ms" d="M1361.1 262.0 L1181.2 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2438ms" d="M1366.0 262.0 L1185.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2452ms" d="M1371.0 262.0 L1190.5 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2466ms" d="M1376.9 262.0 L1195.6 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2480ms" d="M1381.2 262.0 L1201.8 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2494ms" d="M1386.2 262.0 L1205.9 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2508ms" d="M1391.5 262.0 L1211.0 58.0"/>
+                <path class="paisaje__sombra" pathLength="1" style="--d:2522ms" d="M1396.1 262.0 L1214.6 58.0"/>
+            </g>
+        </g>
+    </g>
+</svg>

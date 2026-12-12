@@ -1,0 +1,11 @@
+{{!-- Llamado al final de una pagina: invita a sumarse y a seguir la carrera en Instagram.
+     Uso: {{> Llamado id="x-llamado" titulo="Pregunta"}} --}}
+<section class="llamado" aria-labelledby="{{id}}">
+    {{> Encabezado id=id titulo=titulo}}
+    <div class="llamado__botones" data-revelar>
+        <a class="llamado__boton" href="pagina-08-sumate.html">Súmate</a>
+        <a class="llamado__boton llamado__boton--secundario" href="{{sitio.instagram}}" target="_blank" rel="noopener">
+            Síguenos en Instagram: @ambientalunicah<span class="solo-lector"> (se abre en una pestaña nueva)</span>
+        </a>
+    </div>
+</section>

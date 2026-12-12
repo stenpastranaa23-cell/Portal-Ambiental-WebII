@@ -1,0 +1,18 @@
+<article class="vida-fila">
+    {{#if imagen}}
+    <div class="vida-fila__marco" data-revelar="imagen" data-parallax="0.035">
+        <img class="vida-fila__imagen" src="{{imagen}}" alt="{{alt}}" width="800" height="600" loading="lazy">
+    </div>
+    {{/if}}
+    <div class="vida-fila__cuerpo" data-revelar>
+        <h2 class="vida-fila__titulo">{{titulo}}</h2>
+        {{#if pendiente}}
+        <p>{{> DatoPendiente}}</p>
+        {{else}}
+        <p>{{texto}}</p>
+        {{/if}}
+    </div>
+    {{#if paneles}}
+    <div class="vida-fila__acordeon">{{> Acordeon paneles=paneles}}</div>
+    {{/if}}
+</article>
