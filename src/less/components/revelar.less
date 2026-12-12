@@ -1,0 +1,48 @@
+// Aparecer al bajar la pagina. Se activa con data-revelar en cualquier elemento:
+//   data-revelar            sube 14px y aparece (texto, listas)
+//   data-revelar="trazo"    solo marca cuando entra (lo usan los dibujos de fondo)
+//   data-revelar="imagen"   en un contenedor: la imagen de adentro se destapa de arriba hacia abajo
+// Los hijos de un data-revelar-grupo entran uno tras otro (el retraso lo pone revelar.js).
+// Sin JavaScript, o con "reducir movimiento", todo se ve de una vez.
+
+.js-revelar [data-revelar] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.4s ease-out, transform 0.5s @ease-fuerte;
+  transition-delay: var(--retraso, 0ms);
+}
+
+.js-revelar [data-revelar='imagen'],
+.js-revelar [data-revelar='trazo'] {
+  opacity: 1;
+  transform: none;
+}
+
+.js-revelar [data-revelar='imagen'] > img {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.7s @ease-fuerte;
+  transition-delay: var(--retraso, 0ms);
+}
+
+.js-revelar [data-revelar].revelar--visible {
+  opacity: 1;
+  transform: none;
+}
+
+.js-revelar [data-revelar='imagen'].revelar--visible > img {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-revelar [data-revelar],
+  .js-revelar [data-revelar='imagen'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js-revelar [data-revelar='imagen'] > img {
+    clip-path: none;
+    transition: none;
+  }
+}

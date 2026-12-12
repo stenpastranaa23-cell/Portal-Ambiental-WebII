@@ -1,0 +1,76 @@
+// Pagina Vida Estudiantil.
+
+.vida-filas {
+  .seccion();
+  display: grid;
+  gap: 72px;
+
+  @media (max-width: @movil) {
+    gap: 48px;
+  }
+}
+
+// Filas abiertas (sin cajas): foto y texto lado a lado, y la foto cambia de lado en las filas pares.
+.vida-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+
+  &__marco {
+    .marco-foto(14px);
+  }
+
+  // La foto es un poco mas grande que su marco (16%) y se desplaza apenas al bajar (profundidad suave).
+  &__imagen {
+    .imagen-llena();
+    aspect-ratio: 4 / 3;
+    scale: 1.16;
+    translate: 0 var(--desplazo, 0px);
+  }
+
+  &:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+
+    .vida-fila__marco {
+      order: 2;
+    }
+  }
+
+  &__titulo {
+    .titulo-seccion();
+    margin-bottom: 12px;
+  }
+
+  &__cuerpo p {
+    max-width: 52ch;
+    color: @texto-oscuro;
+    line-height: 1.6;
+  }
+
+  // La fila de giras no lleva foto grande: el texto arriba y el acordeon a todo el ancho.
+  &__acordeon {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: @movil) {
+    &,
+    &:nth-child(even) {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    &:nth-child(even) .vida-fila__marco {
+      order: 0;
+    }
+  }
+}
+
+.vida-semana {
+  .seccion();
+  background: @fondo-alterno;
+
+  &__texto {
+    color: @texto-suave;
+  }
+}

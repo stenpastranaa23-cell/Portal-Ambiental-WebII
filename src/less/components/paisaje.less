@@ -1,0 +1,116 @@
+// Paisajes dibujados a lapiz (energia eolica y solar, y una represa) anclados al borde inferior de una seccion.
+// El dibujo "nace" del borde: las colinas se rellenan con el color de la seccion que sigue, asi parece
+// que la pagina de abajo es el suelo. Se dibuja solo cuando llega a pantalla: primero el grafito
+// y luego el color, rayita por rayita. El grano de lapiz sale del filtro #lapiz del SVG.
+//
+// Uso (la seccion lleva "con-paisaje" y el modificador del color de la seccion que sigue):
+//   <section class="con-paisaje">
+//       ...contenido...
+//       <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeEnergia}}</div>
+//   </section>
+
+@fondo-general: #f5f5f5; // fondo del cuerpo (globals.less)
+@paisaje-alto: clamp(150px, 19vw, 270px);
+
+.con-paisaje {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(@paisaje-alto + 24px);
+
+  > :not(.paisaje) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.paisaje {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 0;
+  height: @paisaje-alto;
+  color: @verde-oscuro; // el grafito toma el verde del sitio, no un gris neutro
+  pointer-events: none;
+
+  // Color de la seccion que sigue (las colinas se rellenan con el)
+  &--suelo-claro {
+    --suelo: @fondo-general;
+  }
+
+  &--suelo-alterno {
+    --suelo: @fondo-alterno;
+  }
+
+  &__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__suelo {
+    fill: var(--suelo, @fondo-general);
+    stroke: none;
+  }
+
+  &__fina {
+    stroke-width: 0.6;
+    opacity: 0.7;
+  }
+
+  // El mismo dibujo corrido un poco y mas suave: el repaso del lapiz.
+  &__repaso {
+    opacity: 0.35;
+  }
+
+  // Sombreado de grafito y color de lapices de colores (rayitas inclinadas).
+  &__sombra {
+    stroke-width: 0.6;
+    opacity: 0.5;
+  }
+
+  &__color {
+    stroke-width: 1.5;
+    opacity: 0.7;
+
+    &--azul {
+      stroke: #5a9fc0;
+    }
+
+    &--verde {
+      stroke: #7aae5c;
+    }
+
+    &--dorado {
+      stroke: #d9a441;
+      opacity: 0.8;
+    }
+  }
+
+  @media (max-width: @movil) {
+    opacity: 0.9;
+  }
+}
+
+// Se dibuja trazo por trazo (con JavaScript activo y sin "reducir movimiento").
+// Cada trazo trae su retraso en --d: los primeros son el grafito y los ultimos el color.
+.js-revelar .paisaje__trazos path,
+.js-revelar .paisaje__colores path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.js-revelar .paisaje__colores path,
+.js-revelar .paisaje__sombra {
+  transition-duration: 0.45s;
+}
+
+.js-revelar .paisaje.revelar--visible .paisaje__trazos path,
+.js-revelar .paisaje.revelar--visible .paisaje__colores path {
+  stroke-dashoffset: 0;
+}

@@ -10,6 +10,9 @@ import { iniciarPlanEstudio } from './plan-estudio.js';
 import { iniciarGaleria } from './galeria.js';
 import { iniciarMapaContacto } from './contacto-mapa.js';
 import { iniciarFotosContacto } from './contacto-fotos.js';
+import { iniciarRevelarCarrera } from './revelar-carrera.js';
+import { iniciarParallax } from './parallax.js';
+import { iniciarAcordeon } from './acordeon.js';
 
 // Las animaciones de entrada solo ocultan contenido si el JavaScript esta activo.
 document.documentElement.classList.add('con-js');
@@ -21,6 +24,9 @@ iniciarPlanEstudio();
 iniciarGaleria();
 iniciarMapaContacto();
 iniciarFotosContacto();
+iniciarRevelarCarrera();
+iniciarParallax();
+iniciarAcordeon();
 
 // Ejecuta "cargar" cuando el elemento se acerca a la pantalla (o de una vez si el navegador
 // no tiene IntersectionObserver).
