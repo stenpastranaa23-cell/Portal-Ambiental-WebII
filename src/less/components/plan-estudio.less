@@ -1,0 +1,1671 @@
+// Pagina: Plan de Estudio (pagina-03-plan-estudio.html + PlanCurso.hbs + js/plan-estudio.js)
+// Usa variables de variables.less, mixins y funciones de color de Less.
+
+@plan-fondo: lighten(@tarjeta-fondo, 2.5%);
+@plan-superficie-bloqueada: mix(@tarjeta-fondo, @blanco, 62%);
+@plan-borde-suave: darken(@tarjeta-borde, 4%);
+@plan-aprobada-fondo: mix(@resaltado, @blanco, 13%);
+@plan-aprobada-borde: darken(@resaltado, 18%);
+@plan-dorado-claro: lighten(@dorado, 10%);
+@plan-tablet: 1080px;
+@plan-grid-movil: 540px;
+
+// Mixins reutilizables (patron visto en clase)
+.plan-transicion(@propiedad: all; @duracion: 0.22s) {
+  transition: @propiedad @duracion cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plan-sombra-elevada() {
+  box-shadow: 0 12px 28px fade(@verde-oscuro, 12%);
+}
+
+.plan-enfoque() {
+  outline: 2px solid @dorado;
+  outline-offset: 2px;
+}
+
+.plan-pildora() {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-family: @fuente-texto;
+  font-weight: 700;
+}
+
+// Permite position: sticky en esta pagina sin modificar globals.less
+html:has(.plan),
+body:has(.plan) {
+  overflow-x: clip;
+}
+
+.plan {
+  min-height: 100vh;
+  background: @plan-fondo;
+  color: @texto-oscuro;
+
+  ::selection {
+    background: fade(@resaltado, 32%);
+    color: @verde-oscuro;
+  }
+
+  button,
+  input {
+    font-family: inherit;
+    caret-color: @verde-medio;
+
+    &:focus-visible {
+      .plan-enfoque();
+    }
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+
+// ---------- Hero ----------
+.plan-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 132px 40px 52px;
+  background: @verde-oscuro;
+  color: @blanco;
+
+  &__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+    filter: saturate(0.86) contrast(1.04);
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse at 50% 40%, fade(@verde-oscuro, 58%) 0%, fade(@verde-oscuro, 82%) 100%),
+      linear-gradient(180deg, fade(@verde-oscuro, 74%) 0%, fade(@verde-oscuro, 56%) 46%, fade(@verde-oscuro, 88%) 100%);
+  }
+
+  &__interior {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(3.5rem, 7vw, 5.4rem);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    color: @blanco;
+    text-shadow: 0 2px 14px fade(#000, 35%);
+  }
+
+  &__descripcion {
+    max-width: 64ch;
+    margin: 14px auto 0;
+    font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+    line-height: 1.65;
+    color: fade(@blanco, 92%);
+    text-shadow: 0 1px 8px fade(#000, 35%);
+  }
+
+  &__cifras {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 860px;
+    margin: 34px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid fade(@blanco, 22%);
+  }
+
+  &__cifra {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 4px;
+    padding: 0 16px;
+    border-right: 1px solid fade(@blanco, 18%);
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  &__cifra-valor {
+    font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: @plan-dorado-claro;
+    text-shadow: 0 1px 10px fade(#000, 38%);
+  }
+
+  &__cifra-etiqueta {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: fade(@blanco, 86%);
+    text-shadow: 0 1px 6px fade(#000, 35%);
+  }
+}
+
+// ---------- Barra sticky de avance, filtros y timeline ----------
+.plan-controles {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: fade(@tarjeta-fondo, 96%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid @tarjeta-borde;
+  .plan-transicion(box-shadow, 0.25s);
+
+  &--fijado {
+    box-shadow: 0 8px 24px fade(@verde-oscuro, 10%);
+  }
+
+  &__interior {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 14px 24px 12px;
+  }
+}
+
+.plan-avance {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  &__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__etiqueta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @verde-oscuro;
+  }
+
+  &__datos {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__detalle {
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    color: @texto-suave;
+  }
+
+  &__porcentaje {
+    min-width: 42px;
+    text-align: right;
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: @verde-oscuro;
+  }
+
+  &__reiniciar {
+    .plan-pildora();
+    padding: 4px 11px;
+    border: 1px solid darken(@tarjeta-borde, 8%);
+    background: @blanco;
+    color: @texto-oscuro;
+    font-size: 0.76rem;
+    cursor: pointer;
+    .plan-transicion();
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      border-color: @dorado;
+      color: @verde-oscuro;
+      background: lighten(@dorado, 40%);
+    }
+  }
+
+  &__barra {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: darken(@tarjeta-fondo, 8%);
+    overflow: hidden;
+  }
+
+  &__barra-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, @verde-medio, darken(@resaltado, 6%));
+    .plan-transicion(width, 0.45s);
+  }
+}
+
+.plan-herramientas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.plan-busqueda {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 340px;
+
+  &__icono {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: @texto-suave;
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 8px 34px 8px 36px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 999px;
+    background: @blanco;
+    color: @texto-oscuro;
+    font-size: 0.88rem;
+    .plan-transicion(border-color);
+
+    &::placeholder {
+      color: @texto-suave;
+    }
+
+    &:hover,
+    &:focus {
+      border-color: @verde-medio;
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  &__limpiar {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: @fondo-alterno;
+    color: @verde-oscuro;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: darken(@fondo-alterno, 8%);
+    }
+  }
+}
+
+.plan-filtros {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.plan-filtro {
+  .plan-pildora();
+  padding: 7px 14px;
+  border: 1px solid @tarjeta-borde;
+  background: @blanco;
+  color: @texto-oscuro;
+  font-size: 0.82rem;
+  cursor: pointer;
+  .plan-transicion();
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover {
+    border-color: @verde-medio;
+    color: @verde-oscuro;
+  }
+
+  &__conteo {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: @fondo-alterno;
+    color: @verde-oscuro;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--activo {
+    border-color: @verde-oscuro;
+    background: @verde-oscuro;
+    color: @blanco;
+
+    &:hover {
+      color: @blanco;
+    }
+
+    .plan-filtro__conteo {
+      background: fade(@blanco, 18%);
+      color: @blanco;
+    }
+  }
+}
+
+// ---------- Timeline de períodos ----------
+.plan-timeline {
+  overflow-x: auto;
+  padding: 4px 2px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: @tarjeta-borde transparent;
+
+  &::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: @tarjeta-borde;
+  }
+
+  &__pista {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    min-width: 580px;
+    padding: 0 8px;
+  }
+
+  &__linea,
+  &__linea-fill {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    height: 2px;
+    pointer-events: none;
+  }
+
+  &__linea {
+    right: 20px;
+    background: @tarjeta-borde;
+  }
+
+  &__linea-fill {
+    width: 0%;
+    max-width: calc(100% - 40px);
+    background: darken(@resaltado, 12%);
+    .plan-transicion(width, 0.4s);
+  }
+
+  &__punto {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 34px;
+    padding: 4px 2px 2px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover .plan-timeline__nodo {
+      border-color: @verde-medio;
+      transform: scale(1.2);
+    }
+
+    &:hover .plan-timeline__texto {
+      color: @verde-oscuro;
+    }
+  }
+
+  &__nodo {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid @plan-borde-suave;
+    background: @tarjeta-fondo;
+    .plan-transicion();
+  }
+
+  &__texto {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: @texto-suave;
+    .plan-transicion(color);
+  }
+
+  &__punto--practica &__nodo {
+    border-color: @dorado;
+  }
+
+  &__punto--activo &__nodo {
+    border-color: @dorado;
+    background: @dorado;
+    transform: scale(1.22);
+  }
+
+  &__punto--activo &__texto {
+    color: @verde-oscuro;
+  }
+
+  &__punto--completado &__nodo {
+    border-color: @verde-medio;
+    background: darken(@resaltado, 10%);
+  }
+
+  &__punto--completado &__texto {
+    color: @verde-medio;
+  }
+}
+
+// ---------- Guía y leyenda ----------
+.plan-guia {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 22px 24px 8px;
+
+  &__texto {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: @texto-suave;
+  }
+
+  &__leyenda {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: @texto-suave;
+  }
+
+  &__marca {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    border: 1.5px solid @tarjeta-borde;
+    background: @blanco;
+
+    &--pendiente {
+      border-style: dashed;
+      background: @plan-superficie-bloqueada;
+    }
+
+    &--aprobada {
+      border-color: @plan-aprobada-borde;
+      background: @plan-aprobada-fondo;
+    }
+  }
+}
+
+// ---------- Malla curricular ----------
+.plan-malla {
+  position: relative;
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 12px 24px 72px;
+
+  &__lineas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+  }
+
+  &__flecha-base {
+    fill: fade(@verde-medio, 65%);
+  }
+
+  &__flecha-aprobada {
+    fill: darken(@resaltado, 18%);
+  }
+
+  &__flecha-activa {
+    fill: @dorado;
+  }
+
+  &__linea {
+    fill: none;
+    stroke: fade(@verde-medio, 45%);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    .plan-transicion(opacity, 0.2s);
+
+    &--aprobada {
+      stroke: darken(@resaltado, 18%);
+      stroke-width: 2;
+      opacity: 0.85;
+    }
+
+    &--activa {
+      stroke: @dorado;
+      stroke-width: 2.25;
+      opacity: 1;
+    }
+
+    &--atenuada {
+      opacity: 0.14;
+    }
+
+    &--animando {
+      animation: plan-dibujar-linea 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  }
+
+  &--filtrada &__lineas {
+    display: none;
+  }
+
+  &__cabeceras {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) clamp(236px, 18vw, 276px);
+    column-gap: 28px;
+    align-items: center;
+    padding: 6px 18px 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid fade(@tarjeta-borde, 85%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @texto-suave;
+  }
+
+  &__vacio {
+    margin: 32px auto;
+    padding: 40px 24px;
+    max-width: 480px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 14px;
+    background: @blanco;
+    text-align: center;
+  }
+
+  &__vacio-texto {
+    font-size: 0.98rem;
+    color: @texto-suave;
+    margin-bottom: 16px;
+  }
+
+  &__vacio-btn {
+    .plan-pildora();
+    padding: 9px 18px;
+    border: 1px solid @verde-oscuro;
+    background: @verde-oscuro;
+    color: @blanco;
+    font-size: 0.84rem;
+    cursor: pointer;
+    .plan-transicion();
+
+    &:hover {
+      background: @verde-medio;
+      border-color: @verde-medio;
+    }
+  }
+}
+
+.plan-periodo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) clamp(236px, 18vw, 276px);
+  column-gap: 28px;
+  row-gap: 14px;
+  align-items: start;
+  padding: 18px 18px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: transparent;
+  scroll-margin-top: 158px;
+
+  &:nth-of-type(even) {
+    background: fade(@fondo-alterno, 52%);
+  }
+
+  &--oculto {
+    display: none;
+  }
+
+  &--practica {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 28px 24px 32px;
+    border-top: 1px solid fade(@dorado, 45%);
+    background: fade(@dorado, 8%);
+
+    .plan-periodo__cabecera {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 0;
+    }
+
+    .plan-periodo__romano {
+      color: @dorado-hover;
+    }
+  }
+
+  &__cabecera {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding-top: 4px;
+  }
+
+  &__romano {
+    font-family: @fuente-texto;
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1;
+    color: @verde-oscuro;
+  }
+
+  &__meta {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: @texto-suave;
+  }
+
+  &__creditos {
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: @texto-suave;
+  }
+
+  &__cursos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+
+    &--seis {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+
+      .plan-curso__trigger {
+        padding: 9px 2px 9px 9px;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.78rem;
+        line-height: 1.24;
+        overflow-wrap: normal;
+      }
+
+      .plan-curso__check {
+        width: 28px;
+        padding: 0 3px;
+      }
+
+      .plan-curso__aro {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    &--practica {
+      width: 100%;
+      max-width: 620px;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__complementos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__complementos-etiqueta {
+    display: none;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: @texto-suave;
+  }
+
+  &__complementos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+// ---------- Tarjeta de asignatura (PlanCurso.hbs) ----------
+.plan-curso {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  min-height: 98px;
+  border: 1px solid @tarjeta-borde;
+  border-radius: 12px;
+  background: @blanco;
+  .plan-transicion();
+
+  &:hover {
+    border-color: @verde-medio;
+    transform: translateY(-2px);
+    .plan-sombra-elevada();
+  }
+
+  &__trigger {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 10px 2px 10px 11px;
+    border: none;
+    border-radius: 12px 0 0 12px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  &__encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  &__meta-sup {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  &__codigo {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: @fondo-alterno;
+    color: @verde-medio;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__creditos {
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: @texto-suave;
+  }
+
+  &__abre {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: @fondo-alterno;
+    color: @verde-medio;
+    font-size: 0.66rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__nombre {
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: @verde-oscuro;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  &__descripcion {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: @texto-suave;
+  }
+
+  &__pie {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__requisito {
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: @texto-suave;
+
+    &--libre {
+      color: fade(@verde-medio, 78%);
+    }
+  }
+
+  &__correquisito {
+    font-size: 0.69rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: darken(@dorado-hover, 8%);
+  }
+
+  &__check {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    padding: 0 4px;
+    border: none;
+    border-radius: 0 12px 12px 0;
+    background: transparent;
+    cursor: pointer;
+
+    // Amplia el area clickeable 4px hacia el centro sin restarle ancho al texto ni salirse de la tarjeta.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 -4px;
+    }
+
+    &:hover .plan-curso__aro {
+      border-color: @verde-medio;
+      background: @plan-aprobada-fondo;
+      color: @verde-medio;
+    }
+
+    &:hover .plan-curso__check-icono {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+  }
+
+  &__aro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid darken(@tarjeta-borde, 8%);
+    border-radius: 50%;
+    background: @blanco;
+    color: @blanco;
+    pointer-events: none;
+    .plan-transicion();
+  }
+
+  &__check-icono {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.75);
+    .plan-transicion();
+  }
+
+  // Estados interactivos
+  &--bloqueada {
+    border-style: dashed;
+    background: @plan-superficie-bloqueada;
+
+    .plan-curso__nombre {
+      color: @texto-oscuro;
+    }
+
+    .plan-curso__check {
+      cursor: not-allowed;
+
+      &:hover .plan-curso__aro {
+        border-color: fade(@texto-suave, 35%);
+        background: fade(@tarjeta-fondo, 80%);
+        color: transparent;
+      }
+
+      &:hover .plan-curso__check-icono {
+        opacity: 0;
+      }
+    }
+
+    .plan-curso__aro {
+      border-style: dashed;
+      border-color: fade(@texto-suave, 35%);
+      background: fade(@tarjeta-fondo, 80%);
+    }
+  }
+
+  &--aprobada {
+    border-style: solid;
+    border-color: @plan-aprobada-borde;
+    background: @plan-aprobada-fondo;
+
+    .plan-curso__aro {
+      border-color: @verde-medio;
+      background: @verde-medio;
+      color: @blanco;
+    }
+
+    .plan-curso__check:hover .plan-curso__aro {
+      border-color: @verde-oscuro;
+      background: @verde-oscuro;
+      color: @blanco;
+    }
+
+    .plan-curso__check-icono,
+    .plan-curso__check:hover .plan-curso__check-icono {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .plan-curso__requisito {
+      color: @verde-medio;
+    }
+  }
+
+  &--complemento {
+    min-height: 52px;
+
+    .plan-curso__trigger {
+      padding: 7px 2px 7px 9px;
+      gap: 3px;
+    }
+
+    .plan-curso__nombre {
+      font-size: 0.77rem;
+      line-height: 1.22;
+    }
+
+    .plan-curso__requisito,
+    .plan-curso__correquisito {
+      font-size: 0.65rem;
+    }
+
+    .plan-curso__check {
+      width: 32px;
+      padding: 0 4px;
+    }
+
+    .plan-curso__aro {
+      width: 22px;
+      height: 22px;
+    }
+
+    &[data-tipo='laboratorio'] {
+      border-left: 3px solid fade(@verde-medio, 65%);
+    }
+
+    &[data-tipo='ingles'] {
+      border-left: 3px solid fade(@dorado, 75%);
+    }
+
+    &.plan-curso--aprobada[data-tipo='laboratorio'],
+    &.plan-curso--aprobada[data-tipo='ingles'] {
+      border-left-color: @plan-aprobada-borde;
+    }
+  }
+
+  &--practica {
+    border-style: solid;
+    border-width: 1.5px;
+    border-color: fade(@dorado, 75%);
+    background: @blanco;
+
+    &.plan-curso--bloqueada {
+      border-style: solid;
+      background: @blanco;
+    }
+
+    .plan-curso__creditos {
+      color: @dorado-hover;
+    }
+
+    .plan-curso__nombre {
+      font-size: 1rem;
+    }
+  }
+
+  &--cadena {
+    border-style: solid;
+    border-color: @dorado;
+    box-shadow: 0 6px 20px fade(@dorado, 22%);
+  }
+
+  &--atenuada {
+    opacity: 0.42;
+  }
+
+  &--oculta {
+    display: none;
+  }
+}
+
+// ---------- Modal de detalle ----------
+.plan-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: fade(@verde-oscuro, 62%);
+  backdrop-filter: blur(4px);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &__dialogo {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    padding: 28px 26px 24px;
+    border-radius: 16px;
+    background: @tarjeta-fondo;
+    color: @texto-oscuro;
+    box-shadow: 0 24px 60px fade(#000, 32%);
+    animation: plan-modal-entrar 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__cerrar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 50%;
+    background: @blanco;
+    color: @verde-oscuro;
+    cursor: pointer;
+    .plan-transicion();
+
+    &:hover {
+      border-color: @verde-medio;
+      background: @fondo-alterno;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-right: 40px;
+    margin-bottom: 10px;
+  }
+
+  &__periodo {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @texto-suave;
+  }
+
+  &__estado {
+    .plan-pildora();
+    padding: 3px 10px;
+    font-size: 0.74rem;
+    background: @fondo-alterno;
+    color: @verde-oscuro;
+
+    &--aprobada {
+      background: @plan-aprobada-fondo;
+      color: @verde-medio;
+    }
+
+    &--bloqueada {
+      background: fade(@dorado, 18%);
+      color: darken(@dorado-hover, 16%);
+    }
+  }
+
+  &__nombre {
+    font-family: @fuente-texto;
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: @verde-oscuro;
+  }
+
+  &__creditos {
+    margin-top: 6px;
+    font-size: 0.96rem;
+    font-style: italic;
+    color: @texto-suave;
+  }
+
+  &__bloque {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid @tarjeta-borde;
+  }
+
+  &__etiqueta {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @texto-suave;
+  }
+
+  &__valor {
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: @texto-oscuro;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__chip {
+    .plan-pildora();
+    padding: 5px 12px;
+    border: 1px solid @tarjeta-borde;
+    background: @blanco;
+    color: @verde-oscuro;
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+
+  &__aviso-correquisito {
+    padding: 10px 12px;
+    border-left: 3px solid @dorado;
+    border-radius: 6px;
+    background: fade(@dorado, 10%);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: @verde-oscuro;
+  }
+
+  &__acciones {
+    margin-top: 22px;
+  }
+
+  &__toggle {
+    width: 100%;
+    padding: 11px 18px;
+    border: 1px solid @verde-oscuro;
+    border-radius: 10px;
+    background: @verde-oscuro;
+    color: @blanco;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    .plan-transicion();
+
+    &:hover {
+      background: @verde-medio;
+      border-color: @verde-medio;
+    }
+
+    &--aprobada {
+      background: @blanco;
+      color: @verde-oscuro;
+      border-color: @tarjeta-borde;
+
+      &:hover {
+        border-color: @dorado;
+        background: lighten(@dorado, 42%);
+      }
+    }
+
+    &--bloqueada,
+    &:disabled {
+      border-color: @tarjeta-borde;
+      background: @plan-superficie-bloqueada;
+      color: @texto-suave;
+      cursor: not-allowed;
+
+      &:hover {
+        border-color: @tarjeta-borde;
+        background: @plan-superficie-bloqueada;
+      }
+    }
+  }
+}
+
+// ---------- Animaciones ----------
+@keyframes plan-dibujar-linea {
+  from {
+    stroke-dashoffset: var(--longitud-linea, 200);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes plan-modal-entrar {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// ---------- Responsive ----------
+@media (max-width: @plan-tablet) {
+  .plan-malla__lineas,
+  .plan-malla__cabeceras {
+    display: none;
+  }
+
+  .plan-periodo {
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 14px 18px;
+
+    &--practica {
+      grid-template-columns: 1fr;
+    }
+
+    &__cursos,
+    &__cursos--seis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+
+      .plan-curso__trigger {
+        padding: 10px 2px 10px 11px;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.84rem;
+        line-height: 1.28;
+        overflow-wrap: break-word;
+      }
+
+      .plan-curso__check {
+        width: 34px;
+        padding: 0 4px;
+      }
+
+      .plan-curso__aro {
+        width: 28px;
+        height: 28px;
+      }
+
+      &--practica {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &__complementos {
+      grid-column: 2;
+      margin-top: 2px;
+    }
+
+    &__complementos-etiqueta {
+      display: block;
+    }
+
+    &__complementos-lista {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+}
+
+@media (max-width: @movil) {
+  .plan-hero {
+    padding: 108px 20px 40px;
+
+    &__cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+
+    &__cifra {
+      padding: 0 10px;
+
+      &:nth-child(2n) {
+        border-right: none;
+      }
+    }
+  }
+
+  .plan-controles__interior {
+    padding: 10px 14px 8px;
+    gap: 8px;
+  }
+
+  .plan-avance {
+    gap: 5px;
+
+    &__detalle {
+      font-size: 0.78rem;
+    }
+  }
+
+  .plan-herramientas {
+    gap: 8px;
+  }
+
+  .plan-busqueda {
+    max-width: none;
+
+    &__input {
+      padding: 6px 32px 6px 32px;
+      font-size: 0.84rem;
+    }
+  }
+
+  .plan-filtro {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  .plan-timeline__pista {
+    min-width: 500px;
+  }
+
+  .plan-guia {
+    padding: 16px 16px 6px;
+  }
+
+  .plan-malla {
+    padding: 8px 16px 56px;
+  }
+
+  .plan-periodo {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 14px;
+    scroll-margin-top: 190px;
+
+    &__cabecera {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    &__romano {
+      font-size: 1.5rem;
+    }
+
+    &__cursos,
+    &__cursos--seis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+
+      &--practica {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &__complementos {
+      grid-column: auto;
+    }
+  }
+}
+
+@media (max-width: @plan-grid-movil) {
+  .plan-periodo__cursos,
+  .plan-periodo__cursos--seis,
+  .plan-periodo__complementos-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-curso {
+    min-height: 86px;
+  }
+
+  .plan-modal__dialogo {
+    padding: 24px 20px 20px;
+  }
+}
+
+// ---------- Selector Lista / Mapa (solo pantallas sin lineas de escritorio) ----------
+.plan-vista {
+  display: none;
+  padding: 3px;
+  border: 1px solid @tarjeta-borde;
+  border-radius: 999px;
+  background: @blanco;
+
+  &__btn {
+    .plan-pildora();
+    padding: 5px 14px;
+    border: none;
+    background: transparent;
+    color: @texto-oscuro;
+    font-size: 0.8rem;
+    cursor: pointer;
+    .plan-transicion();
+
+    &--activo {
+      background: @verde-oscuro;
+      color: @blanco;
+    }
+  }
+}
+
+@media (max-width: @plan-tablet) {
+  .plan-vista {
+    display: inline-flex;
+  }
+}
+
+// ---------- Modo Mapa: reproduce la malla de escritorio con scroll horizontal ----------
+.plan--mapa {
+  .plan-mapa-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .plan-malla {
+    width: 1480px;
+    max-width: none;
+    padding: 12px 24px 72px;
+  }
+
+  .plan-malla__lineas {
+    display: block;
+  }
+
+  .plan-malla__cabeceras {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 268px;
+    column-gap: 28px;
+  }
+
+  .plan-periodo {
+    grid-template-columns: 72px minmax(0, 1fr) 268px;
+    column-gap: 28px;
+    row-gap: 14px;
+    padding: 18px 18px;
+
+    &--practica {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .plan-periodo__cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .plan-periodo--practica .plan-periodo__cabecera {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .plan-periodo__romano {
+    font-size: 1.85rem;
+  }
+
+  .plan-periodo__cursos {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .plan-periodo__cursos--seis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    .plan-curso__trigger {
+      padding: 9px 2px 9px 9px;
+    }
+
+    .plan-curso__nombre {
+      font-size: 0.78rem;
+      line-height: 1.24;
+      overflow-wrap: normal;
+    }
+
+    .plan-curso__check {
+      width: 28px;
+      padding: 0 3px;
+    }
+
+    .plan-curso__aro {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .plan-periodo__complementos {
+    grid-column: auto;
+    margin-top: 0;
+  }
+
+  .plan-periodo__complementos-etiqueta {
+    display: none;
+  }
+
+  .plan-periodo__complementos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .plan-periodo__cursos--practica {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-curso {
+    min-height: 98px;
+
+    &--complemento {
+      min-height: 52px;
+    }
+  }
+}
+
+.plan-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 110;
+  transform: translateX(-50%);
+  max-width: min(540px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border: 1px solid fade(@dorado, 60%);
+  border-radius: 12px;
+  background: @verde-oscuro;
+  color: @blanco;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 28px fade(@verde-oscuro, 28%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan *,
+  .plan-modal * {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
