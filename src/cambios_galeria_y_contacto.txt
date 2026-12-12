@@ -19,7 +19,7 @@ Archivos modificados
 2. PÁGINA DE CONTACTO
 
 Archivos nuevos
-- src/js/mapa.js                   Mapa del campus
+- src/js/contacto-mapa.js                 Mapa del campus
 - src/js/contacto-fotos.js         Agranda las fotos al hacer clic
 - src/less/components/contacto.less Diseño de la página
 
@@ -36,7 +36,7 @@ Archivos modificados
 
 - El ícono "H" del horario se cambió por un calendario (C18).
 - Se quitó la enredadera de hojas (D2).
-- Se corrigieron las coordenadas del mapa (src/js/mapa.js).
+- Se corrigieron las coordenadas del mapa (src/js/contacto-mapa.js).
 - Se agregó el texto "¿Quieres conocer más?" con enlace al sitio de la UNICAH.
 
 

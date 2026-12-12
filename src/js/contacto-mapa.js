@@ -1,4 +1,4 @@
-export async function iniciarMapa() {
+export async function iniciarMapaContacto() {
     const contenedor = document.getElementById('contactoMapa');
     if (!contenedor) return;
 
