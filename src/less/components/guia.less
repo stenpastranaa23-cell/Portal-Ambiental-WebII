@@ -1,0 +1,197 @@
+// Kai, la tortuga guia de Inicio (src/js/guia.js): nada en la esquina inferior derecha,
+// suelta burbujas y comenta cada bloque en un globo de vidrio.
+
+.guia {
+  position: fixed;
+  right: 18px;
+  bottom: 14px;
+  z-index: 15; // sobre el contenido, debajo del menu (header usa 10 y 20)
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+  transform: translate(140%, 40px) rotate(-12deg);
+  transition: transform 0.9s cubic-bezier(0.34, 1.4, 0.5, 1);
+
+  &[hidden] { display: none; }
+
+  &--visible { transform: none; }
+
+  // Asomada: baja un poco para estorbar menos
+  &--visible.guia--asomada { transform: translateY(34px); }
+
+  &__ave {
+    position: relative;
+    flex: none;
+    width: 132px;
+    height: 120px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    animation: guia-nadar 4s ease-in-out infinite;
+
+    &:hover { animation-play-state: paused; }
+    &:hover .guia__imagen { transform: scaleX(-1) rotate(-6deg) scale(1.06); }
+    &:focus-visible { outline: 3px solid @dorado; outline-offset: 2px; border-radius: 16px; }
+  }
+
+  // Mira hacia la pagina (la imagen original mira a la derecha)
+  &__imagen {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 12px 14px rgba(26, 46, 26, 0.35));
+    transition: transform 0.3s ease;
+  }
+
+  &--hablando &__imagen { animation: guia-saludar 0.5s ease-in-out 3; }
+
+  // Burbujas que suben desde la tortuga
+  &__burbujas span {
+    position: absolute;
+    bottom: 60%;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid rgba(125, 211, 252, 0.9);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(186, 230, 253, 0.35) 60%);
+    opacity: 0;
+    animation: guia-burbuja 4.5s ease-in infinite;
+
+    &:nth-child(1) { left: 22%; }
+    &:nth-child(2) { left: 34%; width: 7px; height: 7px; animation-delay: 1.2s; }
+    &:nth-child(3) { left: 16%; width: 12px; height: 12px; animation-delay: 2.4s; }
+    &:nth-child(4) { left: 28%; width: 6px; height: 6px; animation-delay: 3.3s; }
+  }
+
+  // Globo de dialogo de vidrio
+  &__globo {
+    position: relative;
+    width: min(300px, calc(100vw - 140px));
+    margin-bottom: 64px;
+    padding: 14px 16px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 18px 18px 4px 18px;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 18px 40px -16px rgba(26, 46, 26, 0.45);
+    color: @texto-oscuro;
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    transform-origin: bottom right;
+    visibility: hidden;
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.4, 0.5, 1), visibility 0.3s;
+  }
+
+  &--abierta &__globo {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  &__nombre {
+    margin: 0 0 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #2f7d3a;
+  }
+
+  &__texto {
+    min-height: 2.9em;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  &__acciones {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  &__siguiente,
+  &__silenciar {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font: 600 0.78rem system-ui, 'Segoe UI', Roboto, sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+
+    &:hover { transform: translateY(-1px); }
+    &:focus-visible { outline: 2px solid @dorado; outline-offset: 2px; }
+  }
+
+  &__siguiente {
+    border: 0;
+    background: @verde-oscuro;
+    color: @blanco;
+
+    &:hover { background: @verde-medio; }
+  }
+
+  &__silenciar {
+    border: 1px solid @tarjeta-borde;
+    background: transparent;
+    color: @texto-suave;
+  }
+}
+
+@keyframes guia-nadar {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3px, -6px) rotate(-3deg); }
+  50% { transform: translate(0, -9px) rotate(0deg); }
+  75% { transform: translate(3px, -4px) rotate(3deg); }
+}
+
+@keyframes guia-saludar {
+  50% { transform: scaleX(-1) rotate(-8deg) translateY(-6px); }
+}
+
+@keyframes guia-burbuja {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-14px, -90px) scale(1.1); }
+}
+
+@media (max-width: @movil) {
+  .guia {
+    right: 8px;
+    bottom: 8px;
+
+    &__ave {
+      width: 96px;
+      height: 87px;
+    }
+
+    &__globo {
+      width: min(260px, calc(100vw - 96px));
+      margin-bottom: 48px;
+    }
+
+    &__texto { font-size: 0.84rem; }
+    &--visible.guia--asomada { transform: translateY(26px); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia,
+  .guia__globo { transition: none; }
+
+  .guia__ave,
+  .guia--hablando .guia__imagen { animation: none; }
+
+  .guia__burbujas { display: none; }
+}
+
+@media print {
+  .guia { display: none; }
+}
