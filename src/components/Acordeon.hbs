@@ -1,0 +1,15 @@
+{{!-- Acordeon de fotos (idea de la pagina de Vida Estudiantil de Portales Web 1).
+     Recibe "paneles": [{ titulo, texto, src, alt }]. El primero empieza abierto; acordeon.js hace el resto. --}}
+<div class="acordeon" data-acordeon data-revelar>
+    {{#each paneles}}
+    <article class="acordeon__panel{{#if @first}} acordeon__panel--activo{{/if}}">
+        <img class="acordeon__foto" src="{{src}}" alt="{{alt}}" width="800" height="600" loading="lazy">
+        <div class="acordeon__info">
+            <h3 class="acordeon__titulo">
+                <button type="button" class="acordeon__boton" aria-expanded="{{#if @first}}true{{else}}false{{/if}}">{{titulo}}</button>
+            </h3>
+            <p class="acordeon__texto">{{texto}}</p>
+        </div>
+    </article>
+    {{/each}}
+</div>

@@ -1,0 +1,117 @@
+// Piezas comunes de la pagina Laboratorio de Areas Ambientales (pagina-06-blog.html).
+// Se importa antes que laboratorio.less, calendario.less, noticias.less y oportunidades.less.
+
+@ancho-contenido: 1120px;
+@radio: 16px;
+@radio-chico: 10px;
+@sombra-suave: 0 6px 20px rgba(26, 46, 26, 0.08);
+@sombra-fuerte: 0 14px 36px rgba(26, 46, 26, 0.18);
+@azul-agua: #3b82c4;
+@estado-optimo: #3f8f4a;
+@estado-estres: #d19a2b;
+@estado-critico: #b5402f;
+
+.seccion-blog() {
+  padding: 72px 40px;
+
+  > * {
+    max-width: @ancho-contenido;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  // Celular: margenes cortos para que cada seccion quepa en una pantalla.
+  @media (max-width: @movil) {
+    padding: 28px 16px;
+  }
+}
+
+// Todos los titulos de seccion del blog: la letra cursiva de la portada, en verde y centrados.
+.titulo-seccion() {
+  font-family: @fuente-titulo;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: @verde-oscuro;
+
+  @media (max-width: @movil) {
+    font-size: 2.5rem;
+  }
+}
+
+// Centrado y en una columna angosta para que se lea comodo bajo el titulo.
+.texto-seccion() {
+  max-width: 680px;
+  margin-top: 6px;
+  margin-bottom: 28px;
+  text-align: center;
+  color: @texto-suave;
+
+  @media (max-width: @movil) {
+    margin-bottom: 14px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+}
+
+.foco-visible() {
+  &:focus-visible {
+    outline: 3px solid @resaltado;
+    outline-offset: 3px;
+  }
+}
+
+.tarjeta() {
+  border: 1px solid @tarjeta-borde;
+  border-radius: @radio;
+  background: @blanco;
+  box-shadow: @sombra-suave;
+}
+
+.pastilla() {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+// Colores de los estados Optimo / Estres / Critico, que comparten varios simuladores.
+.color-estado() {
+  &[data-estado='optimo'] {
+    background: @estado-optimo;
+  }
+
+  &[data-estado='estres'] {
+    background: @estado-estres;
+  }
+
+  &[data-estado='critico'] {
+    background: @estado-critico;
+  }
+}
+
+// Oculta a la vista pero lo sigue leyendo el lector de pantalla.
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Salto de la portada: al bajar desde la portada se llega de una vez a la seccion de abajo; del resto
+// de la pagina para abajo el scroll es libre. Con mouse lo hace js/secciones.js; con el dedo, este
+// ajuste suave (proximity) que solo tiene dos paradas: la portada y la seccion que le sigue.
+@media (pointer: coarse) {
+  html:has(.lab-portada) {
+    scroll-snap-type: y proximity;
+  }
+
+  .lab-portada,
+  .lab-portada + section {
+    scroll-snap-align: start;
+  }
+}

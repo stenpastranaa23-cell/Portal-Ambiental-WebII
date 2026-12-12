@@ -1,0 +1,33 @@
+// Efectos compartidos por cualquier pagina: vidrio (glassmorphism) y aparicion al hacer scroll.
+
+// Vidrio: fondo translucido con desenfoque. Usar sobre fotos o fondos con color.
+.vidrio {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+// Aparicion: src/js/revelar.js agrega "revelar--visible" cuando el elemento entra en pantalla.
+.con-js .revelar {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--retraso, 0) * 120ms);
+}
+
+.con-js .revelar--visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .con-js .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

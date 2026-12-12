@@ -7,11 +7,23 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "oportunidades": "node scripts/generar-oportunidades.js",
+    "instagram": "node scripts/generar-instagram.js",
+    "noticias": "node scripts/generar-noticias.js",
+    "datos": "npm run oportunidades && npm run instagram && npm run noticias",
+    "predev": "npm run datos",
+    "prebuild": "npm run datos",
+    "videos": "node scripts/preparar-videos.js",
+    "fotos": "node scripts/preparar-fotos.js"
   },
   "devDependencies": {
     "less": "^4.9.1",
     "vite": "^8.4.1",
     "vite-plugin-handlebars": "^2.0.3"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.21.0"
   }
 }

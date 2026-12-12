@@ -1,5 +1,71 @@
-{{#> Layout titulo="Sobre la Carrera"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Sobre la Carrera</h1>
+{{#> Layout titulo="Sobre la Carrera" estilos="/src/less/paginas/carrera.less" descripcion="Ingeniería Ambiental en la UNICAH: qué es la carrera, el perfil del graduado, el campo laboral, la duración y sus 80 asignaturas."}}
+{{> Portada carrera.portada}}
+
+<section class="carrera-perfil" aria-labelledby="carrera-perfil-titulo">
+    {{> Encabezado id="carrera-perfil-titulo" etiqueta="Al graduarte" titulo="Perfil del graduado"}}
+    <p class="carrera-perfil__texto" data-revelar>{{carrera.perfil.intro}}</p>
+    <ul class="carrera-perfil__lista" data-revelar-grupo>
+        {{#each carrera.perfil.competencias}}
+        <li class="carrera-perfil__item" data-revelar><strong>{{titulo}}:</strong> {{texto}}</li>
+        {{/each}}
+    </ul>
+    <p class="carrera-perfil__cierre" data-revelar>{{carrera.perfil.cierre}}</p>
 </section>
+
+<section class="carrera-que-es" aria-labelledby="carrera-que-es-titulo">
+    {{> Encabezado id="carrera-que-es-titulo" etiqueta="Conoce la carrera" titulo="¿Qué es la Ingeniería Ambiental?"}}
+    <div data-revelar-grupo>
+        {{#each carrera.queEs}}
+        <p class="carrera-que-es__texto" data-revelar>{{this}}</p>
+        {{/each}}
+    </div>
+</section>
+
+<section class="carrera-areas con-paisaje" aria-labelledby="carrera-areas-titulo">
+    {{> Encabezado id="carrera-areas-titulo" etiqueta="Lo que vas a estudiar" titulo="Qué estudia la Ingeniería Ambiental"}}
+    <ul class="carrera-areas__lista" data-revelar-grupo>
+        {{#each carrera.areas}}
+        <li class="carrera-areas__item" data-revelar>
+            <svg class="carrera-areas__icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{icono}}"/></svg>
+            <span>{{nombre}}</span>
+        </li>
+        {{/each}}
+    </ul>
+    <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeEnergia}}</div>
+</section>
+
+<section class="carrera-galeria con-paisaje" aria-label="Fotos de la carrera">
+    <div class="carrera-galeria__mosaico" data-revelar-grupo>
+        {{#each carrera.galeria}}
+        <figure class="carrera-galeria__foto" data-revelar="imagen">
+            <img src="{{src}}" alt="{{alt}}" width="{{ancho}}" height="{{alto}}" loading="lazy">
+        </figure>
+        {{/each}}
+    </div>
+    <div class="paisaje paisaje--suelo-claro" data-revelar="trazo" aria-hidden="true">{{> PaisajeRepresa}}</div>
+</section>
+
+<section class="carrera-laboral" aria-labelledby="carrera-laboral-titulo">
+    {{> Encabezado id="carrera-laboral-titulo" etiqueta="Dónde vas a trabajar" titulo="Campo laboral"}}
+    <div class="carrera-laboral__tarjetas" data-revelar-grupo>
+        {{#each carrera.campoLaboral}}
+        <article class="carrera-laboral__tarjeta" data-revelar>
+            <h3 class="carrera-laboral__titulo">{{titulo}}</h3>
+            <p class="carrera-laboral__texto">{{texto}}</p>
+        </article>
+        {{/each}}
+    </div>
+</section>
+
+<section class="carrera-duracion" aria-labelledby="carrera-duracion-titulo">
+    {{> Encabezado id="carrera-duracion-titulo" etiqueta="Cuánto dura" titulo="Duración y modalidad"}}
+    <p class="carrera-duracion__texto" data-revelar>{{carrera.duracion}}</p>
+</section>
+
+<section class="carrera-plan" aria-labelledby="carrera-plan-titulo">
+    {{> Encabezado id="carrera-plan-titulo" etiqueta="Plan de estudio" titulo="¿Quieres ver el plan de estudio completo?"}}
+    <p class="carrera-plan__texto" data-revelar>El flujograma con todas las asignaturas, prerrequisitos y años de la carrera está en la página de Plan de Estudio.</p>
+    <a class="carrera-plan__enlace" href="pagina-03-plan-estudio.html" data-revelar>Ver el plan de estudio</a>
+</section>
+{{> Llamado id="carrera-llamado-titulo" titulo="¿Te interesa la carrera?"}}
 {{/Layout}}

@@ -1,5 +1,41 @@
-{{#> Layout titulo="Súmate"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Súmate</h1>
+{{#> Layout titulo="Súmate" descripcion="Apoya a la carrera de Ingeniería Ambiental de UNICAH: becas, equipo de laboratorio, alianzas de investigación, visitas de colegios y estudiantes en práctica."}}
+<section class="sumate-hero">
+    <h1 class="sumate-hero__titulo">Tú también puedes ser parte de esta historia</h1>
+    <p class="sumate-hero__texto">Cada aporte <span>suma</span> una nueva página a esta historia</p>
+</section>
+
+<section class="sumate-apoyos" aria-labelledby="titulo-apoyos">
+    <h2 id="titulo-apoyos" class="sumate-titulo">Formas de apoyar</h2>
+    <div class="sumate-apoyos__lista">
+        {{#each apoyos}}
+        {{>ApoyoCard}}
+        {{/each}}
+    </div>
+</section>
+
+<section class="sumate-vinculo" aria-labelledby="titulo-vinculo">
+    <h2 id="titulo-vinculo" class="sumate-titulo">Investigación, vinculación y extensión</h2>
+    <p class="sumate-vinculo__intro">La carrera sale del aula para trabajar con instituciones, colegios y comunidades, con el desarrollo sostenible como eje.</p>
+
+    <div class="sumate-vinculo__lista">
+        {{#each acciones}}
+        {{>AccionCard}}
+        {{/each}}
+    </div>
+</section>
+
+<section class="sumate-historia">
+    <div class="sumate-historia__texto">
+        <h2 class="sumate-titulo">La siguiente historia la escribes tú</h2>
+        <p>Honduras y el mundo necesitan más manos, más ideas y más <strong>aliados</strong>.</p>
+        <p>Cada beca, cada equipo donado y cada alianza es un capítulo más de esta historia.</p>
+    </div>
+    <img src="img/Inicio/mapa-intibucua-agua-potable.jpeg" alt="Estudiantes en una gira comunitaria a una planta potabilizadora de agua en Intibucá">
+</section>
+
+<section class="sumate-mas">
+    <h2 class="sumate-titulo">¿Quieres conocer más?</h2>
+    <a class="sumate-boton" href="https://www.unicah.edu/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">Plan de estudio y cómo aplicar</a>
+    <a class="sumate-boton" href="{{sitio.whatsapp}}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
 </section>
 {{/Layout}}

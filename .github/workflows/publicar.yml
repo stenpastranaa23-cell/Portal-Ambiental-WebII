@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Cada hora se vuelve a publicar con lo ultimo de Instagram, las oportunidades y las noticias nuevas.
+  schedule:
+    - cron: '0 * * * *'
+  # Permite publicar a mano desde la pestana Actions de GitHub.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,6 +33,9 @@ jobs:
       - run: npm run build
         env:
           DEPLOY_BASE_URL: /${{ github.event.repository.name }}/
+          # Secreto del repositorio (Settings → Secrets and variables → Actions). Sin el, la seccion
+          # de Instagram muestra solo el enlace al perfil.
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

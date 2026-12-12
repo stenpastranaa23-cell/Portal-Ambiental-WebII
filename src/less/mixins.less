@@ -1,0 +1,100 @@
+// Piezas de estilo que se repiten entre paginas. Se usan con .nombre();
+
+// Centra el contenido a un ancho comodo de lectura y deja margen en el celular.
+.contenido-centrado() {
+  padding-inline: max(40px, calc((100% - 1100px) / 2));
+
+  @media (max-width: @movil) {
+    padding-inline: 20px;
+  }
+}
+
+// Seccion completa: ancho de lectura, colores del sitio y aire arriba y abajo.
+.seccion() {
+  .contenido-centrado();
+  .superficies-del-sitio();
+  padding-block: 72px;
+
+  @media (max-width: @movil) {
+    padding-block: 48px;
+  }
+}
+
+// Etiqueta corta en mayusculas sobre un titulo (MAS QUE UN AULA).
+.etiqueta() {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: @dorado-texto;
+}
+
+// Boton redondo. Primario: dorado. Secundario (@primario: false): solo borde.
+.boton(@primario: true) {
+  display: inline-block;
+  padding: 13px 26px;
+  border: 2px solid @dorado;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease-out;
+
+  & when (@primario = true) {
+    background: @dorado;
+    color: @verde-oscuro;
+  }
+
+  & when (@primario = false) {
+    background: transparent;
+    color: @verde-medio;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: @verde-medio;
+      background: @verde-medio;
+      color: @blanco;
+    }
+  }
+}
+
+// Titulo de seccion con la tipografia del sitio.
+.titulo-seccion() {
+  margin-bottom: 20px;
+  font-family: @fuente-titulo;
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  line-height: 1.05;
+  color: @verde-medio;
+  text-wrap: balance;
+}
+
+// Detalles del navegador con los colores del sitio (seleccion de texto y foco de teclado).
+.superficies-del-sitio() {
+  ::selection {
+    background: fade(@dorado, 35%);
+    color: @verde-oscuro;
+  }
+
+  a:focus-visible {
+    outline: 3px solid @dorado;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+// Marco de foto: recorta la imagen con esquinas redondeadas.
+.marco-foto(@radio: 12px) {
+  overflow: hidden;
+  border-radius: @radio;
+}
+
+// Imagen que llena su caja sin deformarse.
+.imagen-llena() {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}

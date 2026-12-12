@@ -2,7 +2,7 @@
     <div class="pie-sitio__redes">
         {{#each redes}}
         <a href="{{href}}" target="_blank" rel="noopener" class="pie-sitio__red" aria-label="{{texto}}">
-            <img src="{{icono}}" alt="{{texto}}" class="pie-sitio__red-icono">
+            <img src="{{icono}}" alt="{{texto}}" class="pie-sitio__red-icono" loading="lazy" decoding="async">
         </a>
         {{/each}}
     </div>

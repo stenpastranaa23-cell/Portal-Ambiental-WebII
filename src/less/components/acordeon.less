@@ -1,0 +1,130 @@
+// Acordeon de fotos (Acordeon.hbs). En compu los paneles van en fila y el abierto se ensancha;
+// en celular van en columna y el abierto crece hacia abajo.
+
+@ease-acordeon: cubic-bezier(0.22, 1, 0.36, 1);
+
+.acordeon {
+  display: flex;
+  gap: 12px;
+  height: 460px;
+
+  &__panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    .marco-foto(14px);
+    background: @verde-oscuro;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    transition: flex-grow 0.6s @ease-acordeon;
+
+    // Degradado para que el texto blanco se lea sobre cualquier foto.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top, fade(@verde-oscuro, 95%) 0%, fade(@verde-oscuro, 70%) 25%, transparent 60%);
+    }
+
+    &--activo {
+      flex-grow: 5;
+    }
+  }
+
+  &__foto {
+    position: absolute;
+    inset: 0;
+    .imagen-llena();
+    height: 100%;
+    filter: grayscale(0.4) brightness(0.75);
+    transition: filter 0.6s ease;
+  }
+
+  &__panel--activo &__foto {
+    filter: none;
+  }
+
+  &__info {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    padding: 24px;
+    color: @blanco;
+  }
+
+  &__titulo {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  &__boton {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+
+    // Todo el panel responde al clic.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+    }
+
+    &:focus-visible {
+      outline: 3px solid @resaltado;
+      outline-offset: 6px;
+    }
+  }
+
+  &__texto {
+    max-width: 46ch;
+    margin-top: 10px;
+    line-height: 1.6;
+    color: fade(@blanco, 92%);
+  }
+
+  &__panel:not(&__panel--activo) &__titulo {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    white-space: nowrap;
+  }
+
+  &__panel:not(&__panel--activo) &__texto {
+    display: none;
+  }
+
+  @media (max-width: @movil) {
+    flex-direction: column;
+    height: auto;
+
+    &__panel {
+      flex: none;
+      height: 84px;
+      transition: height 0.5s @ease-acordeon;
+
+      &--activo {
+        height: 340px;
+      }
+    }
+
+    &__panel:not(&__panel--activo) &__titulo {
+      writing-mode: horizontal-tb;
+      rotate: none;
+    }
+
+    &__info {
+      padding: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__panel,
+    &__foto {
+      transition: none;
+    }
+  }
+}

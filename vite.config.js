@@ -19,11 +19,17 @@ export default defineConfig({
   base: process.env.DEPLOY_BASE_URL || '/',
   build: {
     rolldownOptions: { input: paginas },
+    // MapLibre (mapa 3D del Inicio) es grande, pero se descarga aparte y solo al llegar al mapa.
+    chunkSizeWarningLimit: 1300,
   },
+  // El worker de MapLibre es un modulo ES.
+  worker: { format: 'es' },
   plugins: [
     handlebars({
       partialDirectory: resolve(raiz, 'src/components'),
       context: getPageContext,
+      // {{#if (igual tipo "mapa")}}: elegir que mostrar segun un dato.
+      helpers: { igual: (a, b) => a === b },
     }),
   ],
 });

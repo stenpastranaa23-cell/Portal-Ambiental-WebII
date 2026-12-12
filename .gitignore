@@ -10,3 +10,11 @@ dist/
 # Basura de sistema operativo
 Thumbs.db
 .DS_Store
+
+# Los genera "npm run datos"; en GitHub se crean al publicar
+public/data/
+
+# Videos originales sin preparar (pesan mucho); los listos van en public/video/
+videos-originales/
+# Fotos originales sin preparar; las listas (npm run fotos) van en public/img/blog/
+fotos-originales/
