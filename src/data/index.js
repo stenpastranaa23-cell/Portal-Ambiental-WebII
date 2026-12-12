@@ -3,6 +3,7 @@ import { apoyos, acciones } from './sumate.js';
 import { preguntas } from './preguntas.js';
 import { planEstudio } from './plan-estudio.js';
 import { galeria } from './galeria.js';
+import * as blog from './blog.js';
 import * as inicio from './inicio.js';
 import * as simulaciones from './simulaciones.js';
 import { carrera } from './carrera.js';
@@ -28,6 +29,7 @@ const getPageContext = (pagePath) => {
     preguntas,
     planEstudio,
     galeria,
+    blog,
     inicio: {
       ...inicio,
       // El mapa lee sus datos de este atributo (ver src/js/mapa.js).
