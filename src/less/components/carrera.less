@@ -1,0 +1,214 @@
+// Pagina Sobre la Carrera.
+
+.carrera-que-es,
+.carrera-areas,
+.carrera-galeria,
+.carrera-perfil,
+.carrera-laboral,
+.carrera-duracion,
+.carrera-plan {
+  .seccion();
+}
+
+// Que es la carrera: dos parrafos a ancho de lectura.
+.carrera-que-es__texto {
+  max-width: 65ch;
+  margin-bottom: 20px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: @texto-oscuro;
+}
+
+// Mosaico de fotos: una grande y tres chicas, con proporciones distintas (no una fila de cajas iguales).
+.carrera-galeria {
+  // Abajo queda lugar para el paisaje (lo pone .con-paisaje).
+  padding-top: 0;
+
+  &__mosaico {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 220px 220px;
+    gap: 12px;
+    padding-block: 72px 0;
+    box-sizing: content-box;
+
+    @media (max-width: @movil) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 200px 140px 140px;
+      padding-block: 40px 0;
+    }
+  }
+
+  &__foto {
+    .marco-foto();
+
+    &:first-child {
+      grid-row: 1 / 3;
+
+      @media (max-width: @movil) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+    }
+
+    &:nth-child(4) {
+      grid-column: 2 / 4;
+
+      @media (max-width: @movil) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    img {
+      .imagen-llena();
+      height: 100%;
+      transition: transform 0.35s @ease-fuerte;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover img {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+// Areas: una lista a dos columnas con lineas finas, sin cajas. Cada area lleva su trazo dibujado.
+.carrera-areas {
+  background: @fondo-alterno;
+
+  &__lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    list-style: none;
+
+    @media (max-width: @movil) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 4px;
+    border-bottom: 1px solid @tarjeta-borde;
+    font-size: 1.3rem;
+    color: @verde-oscuro;
+  }
+
+  &__icono {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: @verde-medio;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s ease, transform 0.25s @ease-fuerte;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &__item:hover &__icono {
+      stroke: @dorado-hover;
+      transform: translateY(-2px) rotate(-6deg);
+    }
+  }
+}
+
+.carrera-perfil {
+  background: @fondo-alterno;
+
+  &__texto {
+    max-width: 65ch;
+    margin-bottom: 24px;
+    color: @texto-suave;
+  }
+
+  // Cada competencia en una franja blanca con borde dorado a la izquierda.
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 760px;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 14px 18px;
+    border-left: 4px solid @dorado;
+    border-radius: 8px;
+    background: @blanco;
+    line-height: 1.5;
+    color: @texto-oscuro;
+
+    strong {
+      color: @verde-oscuro;
+    }
+  }
+
+  &__cierre {
+    max-width: 65ch;
+    margin-top: 24px;
+    color: @texto-suave;
+  }
+}
+
+// Campo laboral: cuatro tarjetas que suben un poco al pasar el cursor.
+.carrera-laboral {
+  &__tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+
+  &__tarjeta {
+    padding: 28px 24px;
+    border: 1px solid @tarjeta-borde;
+    border-radius: 12px;
+    background: @tarjeta-fondo;
+    transition: transform 0.3s @ease-fuerte, box-shadow 0.3s ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  &__titulo {
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    color: @verde-oscuro;
+  }
+
+  &__texto {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: @texto-suave;
+  }
+}
+
+.carrera-duracion {
+  background: @fondo-alterno;
+
+  &__texto {
+    max-width: 65ch;
+    line-height: 1.7;
+    color: @texto-oscuro;
+  }
+}
+
+.carrera-plan__texto {
+  max-width: 60ch;
+  margin-bottom: 24px;
+  color: @texto-suave;
+}
+
+// Texto oscuro sobre dorado (contraste suficiente); al pasar el cursor pasa a verde.
+.carrera-plan__enlace {
+  .boton();
+}

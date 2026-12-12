@@ -2,12 +2,13 @@
 
 export const sitio = {
   nombre: 'Ingeniería Ambiental · UNICAH',
-  logo: 'img/compartido/Logo Ambiental.png',
+  logo: 'img/optimizadas/logo-ambiental.webp',
   whatsapp: 'https://wa.me/50495000315',
   instagram: 'https://www.instagram.com/ambientalunicah',
-  unicah: 'https://www.unicah.edu/',
   carrera: 'https://www.unicah.edu/carrera/ingenieria-ambiental/',
   becas: 'https://www.unicah.edu/becas-pregrado/',
+  // Enlace directo a la carrera en el sitio oficial (no a la portada de la UNICAH)
+  unicah: 'https://www.unicah.edu/carrera/ingenieria-ambiental/',
 };
 
 // Menu de hamburguesa: grupos con sus enlaces. La pagina actual se marca sola.
@@ -18,6 +19,7 @@ export const menu = [
       { texto: 'Inicio', href: 'index.html' },
       { texto: 'Sobre la Carrera', href: 'pagina-02-carrera.html' },
       { texto: 'Plan de Estudio', href: 'pagina-03-plan-estudio.html' },
+      { texto: 'Simulaciones', href: 'pagina-10-simulaciones.html' },
     ],
   },
   {
@@ -40,7 +42,7 @@ export const menu = [
 
 // Redes del pie de pagina.
 export const redes = [
-  { texto: 'WhatsApp', href: sitio.whatsapp, icono: 'img/compartido/Logo de Wha.png' },
-  { texto: 'Instagram', href: sitio.instagram, icono: 'img/compartido/Instagram-Logo.png' },
-  { texto: 'UNICAH', href: sitio.unicah, icono: 'img/compartido/Logo Unicah.png' },
+  { texto: 'WhatsApp', href: sitio.whatsapp, icono: 'img/optimizadas/red-whatsapp.webp' },
+  { texto: 'Instagram', href: sitio.instagram, icono: 'img/optimizadas/red-instagram.webp' },
+  { texto: 'UNICAH', href: sitio.unicah, icono: 'img/optimizadas/red-unicah.webp' },
 ];
