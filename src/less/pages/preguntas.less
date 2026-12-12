@@ -1,0 +1,124 @@
+.faq-hero {
+  padding: 130px 24px 60px;
+  background: @verde-oscuro;
+  text-align: center;
+
+  &__turbina {
+    width: 90px;
+    height: 116px;
+  }
+
+  &__torre {
+    fill: @blanco;
+  }
+
+  &__aspas {
+    fill: @resaltado;
+    animation: carga-giro 6s linear infinite;
+  }
+
+  &__titulo {
+    font-family: @fuente-titulo;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 1.1;
+    color: @dorado;
+  }
+}
+
+.faq {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 60px 24px;
+
+  &__item {
+    margin-bottom: 14px;
+    border: 2px solid @tarjeta-borde;
+    border-radius: 14px;
+    background: @tarjeta-fondo;
+    color: @texto-oscuro;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+      border-color: @dorado;
+    }
+
+    &[open] {
+      border-color: @dorado;
+      background: @blanco;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  &__pregunta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      font-size: 1.5rem;
+      color: @dorado;
+    }
+  }
+
+  &__item[open] &__pregunta::after {
+    content: '−';
+  }
+
+  &__respuesta {
+    padding: 0 20px 20px;
+    line-height: 1.6;
+
+    a {
+      color: @verde-medio;
+      font-weight: 700;
+    }
+  }
+}
+
+.faq-contacto {
+  padding: 60px 24px;
+  background: @fondo-alterno;
+  color: @verde-medio;
+  text-align: center;
+
+  p {
+    margin-top: 8px;
+  }
+
+  &__botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  &__boton {
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: @dorado;
+    color: @blanco;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: @dorado-hover;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-hero__aspas {
+    animation: none;
+  }
+}

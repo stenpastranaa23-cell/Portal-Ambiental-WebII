@@ -1,5 +1,28 @@
-{{#> Layout titulo="Preguntas Frecuentes"}}
-<section class="pagina-base">
-    <h1 class="pagina-base__titulo">Preguntas Frecuentes</h1>
+{{#> Layout titulo="Preguntas Frecuentes" descripcion="Respuestas a las preguntas frecuentes sobre la carrera de Ingeniería Ambiental de UNICAH: duración, asignaturas, requisitos y campo laboral."}}
+<section class="faq-hero">
+    <svg class="faq-hero__turbina" viewBox="-70 -70 140 180" aria-hidden="true" focusable="false">
+        <path class="faq-hero__torre" d="M-3,110 L-1.5,0 L1.5,0 L3,110 Z" />
+        <g class="faq-hero__aspas">
+            <path d="M0,0 C-4,-14 -3,-40 0,-62 C3,-40 4,-14 0,0 Z" />
+            <path d="M0,0 C-4,-14 -3,-40 0,-62 C3,-40 4,-14 0,0 Z" transform="rotate(120)" />
+            <path d="M0,0 C-4,-14 -3,-40 0,-62 C3,-40 4,-14 0,0 Z" transform="rotate(240)" />
+        </g>
+    </svg>
+    <h1 class="faq-hero__titulo">Todo lo que quieres saber</h1>
+</section>
+
+<section class="faq" aria-label="Preguntas frecuentes">
+    {{#each preguntas}}
+    {{>PreguntaItem}}
+    {{/each}}
+</section>
+
+<section class="faq-contacto">
+    <h2>¿Quieres conocer más?</h2>
+    <p>Si tu pregunta no está aquí, escríbenos.</p>
+    <div class="faq-contacto__botones">
+        <a class="faq-contacto__boton" href="https://www.unicah.edu/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">Plan de estudio y cómo aplicar</a>
+        <a class="faq-contacto__boton" href="{{sitio.whatsapp}}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+    </div>
 </section>
 {{/Layout}}
